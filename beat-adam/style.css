@@ -52,7 +52,7 @@ dialog h2 { font-size: clamp(44px, 6vw, 68px); max-width: 8em; padding-right: 90
 
 @media (max-aspect-ratio: 1/1) {
   .intro::before { background: linear-gradient(0deg, rgb(227 234 244 / .95) 40%, rgb(227 234 244 / 0) 60%); }
-  #intro { top: auto; bottom: max(24px, env(safe-area-inset-bottom)); transform: none; width: auto; right: var(--pad); } h1 { font-size: clamp(64px, 20vw, 150px); max-width: none; width: auto; } #intro p { margin: .9em 0; font-size: 17px; }
+  #intro { top: auto; bottom: max(24px, env(safe-area-inset-bottom)); transform: none; width: auto; right: var(--pad); } h1 { font-size: clamp(52px, min(20vw, 12.4vh), 150px); max-width: none; width: auto; } #intro p { margin: .9em 0; font-size: 17px; }
   #clock { font-size: 68px; } #meter { top: 21vh; bottom: 30vh; } #net { width: 118px; right: 14px; bottom: 14px; padding: 6px 6px 8px; } #net b { font-size: 19px; } #net small { font-size: 14px; } .intro #net, .done #net { display: none; }
   #result { top: auto; bottom: max(20px, env(safe-area-inset-bottom)); transform: none; width: auto; right: var(--pad); } #result { padding: 18px 18px 14px; } #result h2 { font-size: clamp(42px, 11vw, 80px); } #board { margin: 14px 0 10px; } #board li { padding: 7px 0; } #note { font-size: 16px; margin-bottom: 12px; } button { padding: 0 16px; }
 }
