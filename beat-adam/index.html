@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Beat Adam: ski down a neural network's mistakes</title>
+<meta name="description" content="A ski race down the error of a real neural network, trained in your browser. Your rivals are SGD, Momentum and Adam, and none of you can see through the fog.">
+<meta property="og:title" content="Beat Adam: ski down a neural network's mistakes">
+<meta property="og:description" content="The mountain is the error of a real neural network. Your rivals are three training algorithms. Nobody can see through the fog.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tringytrongy.github.io/overnight-lab/beat-adam/">
+<meta property="og:image" content="https://tringytrongy.github.io/overnight-lab/beat-adam/media/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="media/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/bc-700i.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="intro">
+<canvas id="view" tabindex="0" aria-label="The ski slope. Steer with the left and right arrow keys."></canvas>
+<div id="tags" aria-hidden="true"></div>
+
+<main id="intro">
+  <h1>Can you <span>out-ski</span> Adam?</h1>
+  <p>This mountain is the error of a real neural network. The higher you stand, the more it gets wrong. You and three training algorithms start from the same spot in the same fog, and <b>the first to reach the orange flags wins</b>.</p>
+  <div class="row"><button id="go" class="main" disabled>Building the mountain</button><button id="why" class="plain">What is this?</button></div>
+  <p class="keys"><span class="desk">Steer with <kbd>←</kbd> <kbd>→</kbd>, brake with <kbd>↓</kbd>.</span><span class="touch">Hold the left or right side of the screen to steer.</span></p>
+</main>
+
+<section id="hud" aria-hidden="true">
+  <div id="clock">0.0</div>
+  <div id="meter"><i class="goal"><b>Finish</b></i></div>
+</section>
+<figure id="net"><canvas width="96" height="96"></canvas><figcaption><b id="acc">50%</b> <span>right</span><small id="err">error 2.00</small></figcaption></figure>
+
+<section id="result" hidden aria-live="polite">
+  <h2 id="verdict"></h2>
+  <ol id="board"></ol>
+  <p id="note"></p>
+  <div class="row"><button id="again" class="main">Ski it again</button><button id="fresh">New mountain</button><button id="copy" class="plain">Copy result</button></div>
+</section>
+
+<a id="code" href="https://github.com/TringyTrongy/overnight-lab/tree/main/beat-adam">Code</a>
+<dialog id="how">
+  <form method="dialog"><button class="main">Close</button></form>
+  <h2>You are standing on a neural network</h2>
+  <p>A neural network is a list of numbers called weights. This one has 151 of them, and its job is to tell two spirals of dots apart. The little picture in the corner shows what it currently believes.</p>
+  <p>Change the weights and it makes more mistakes, or fewer. Here, moving left, right, up or down the map changes all 151 weights at once, and <b>your height is how wrong the network is</b> with the weights at that spot. Skiing downhill is training it.</p>
+  <h3>Your rivals</h3>
+  <p><b class="c-sgd">SGD</b> steps straight downhill, in bigger steps where it is steeper. <b class="c-momentum">Momentum</b> keeps some of its speed, like you do. <b class="c-adam">Adam</b> adjusts its stride to the terrain, and is what most networks are trained with today. All three feel only the slope under their feet. That is why you get fog.</p>
+  <h3>What is real here</h3>
+  <p>Each mountain comes from three networks trained in your browser when the page opens. Their weights fix a flat slice through the 151 dimensions, and the page measures the true error at 25,600 points on it. The rivals follow the exact gradient inside that slice. A real training run is free to use all 151 directions, and usually has millions.</p>
+  <p>Height is the error raised to the power 0.42, which keeps the last bit of the descent visible. The finish flags stand at an error of 0.05. All three rivals take the same number of steps per second, set for each mountain so that Adam and a sensible skier arrive at about the same time.</p>
+</dialog>
+<noscript>This page needs JavaScript to build the mountain.</noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>

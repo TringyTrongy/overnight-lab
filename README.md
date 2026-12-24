@@ -10,3 +10,4 @@ Things built in one night. Each folder is a self-contained project, and every pu
 | [one-good-driver](one-good-driver/) | A traffic jam that nobody caused, and the one car that can make it disappear |
 | [firing-order](firing-order/) | Slow an engine down to a drum beat, move the bangs, and hear why a V8 burbles |
 | [regrow](regrow/) | A 3D creature of thousands of cells sharing one tiny neural network. Slice it and it grows back |
+| [beat-adam](beat-adam/) | Ski down the error of a real neural network, in fog, against the algorithms that train them |

@@ -1,0 +1,13 @@
+{
+  "name": "beat-adam",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --format=esm --outfile=app.js --log-level=warning && esbuild src/worker.js --bundle --minify --format=esm --outfile=worker.js --log-level=warning",
+    "test": "node test/net.test.mjs"
+  },
+  "dependencies": { "three": "0.188.0" },
+  "devDependencies": { "esbuild": "0.28.2" }
+}
