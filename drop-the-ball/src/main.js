@@ -87,7 +87,7 @@ addEventListener('keyup', (e) => down.delete(LETTERS.indexOf(e.key.toLowerCase()
 // ---------- the camera ----------
 function room4() { const top = $('say').getBoundingClientRect().bottom, deck = $('deck').getBoundingClientRect(); free = W > H * 1.25 ? [0.05, s.mode === 'tap' ? Math.max(0.4, deck.top / H) : 0.97] : [Math.min(0.5, (s.mode === 'fall' ? 70 : top + 8) / H), Math.max(0.5, deck.top / H)]; }
 function fit() { // the whole run, in the part of the screen that's free
-  const xs = s.run.bars.flatMap((b) => [b.x - b.long / 2, b.x + b.long / 2]).concat(0, s.run.cup.x), ys = s.run.bars.map((b) => b.y).concat(0.05, s.run.cup.y - 0.1), a = Math.min(...xs), b = Math.max(...xs), lo = Math.min(...ys), hi = Math.max(...ys), open = free[1] - free[0];
+  const xs = s.run.bars.flatMap((b) => [b.x - b.long / 2, b.x + b.long / 2]).concat(0, s.run.cup.x), ys = s.run.bars.map((b) => b.y).concat(0.05, s.run.cup.y - 0.1), a = Math.min(...xs), b = Math.max(...xs), lo = Math.min(...ys), hi = Math.max(...ys), open = Math.max(0.2, free[1] - free[0]);
   return { x: (a + b) / 2, y: (lo + hi) / 2, high: Math.max(((hi - lo) * 1.08) / open, ((b - a) * 1.12 * H) / W) };
 }
 function aim() {
@@ -110,5 +110,5 @@ function size() { W = innerWidth; H = innerHeight; art.size(W, H, Math.min(2, de
 try { if (new URLSearchParams(location.search).has('flat')) throw 0; art = stage($('stage')); } catch { const old = $('stage'), fresh = old.cloneNode(); old.replaceWith(fresh); art = flat(fresh); }
 function load() { const h = location.hash.slice(1), sent = h in TUNES ? null : unpack(h); if (sent && ((s.key = 'sent'), build(sent))) return; pick(h in TUNES ? h : 'jingle'); }
 W = innerWidth; H = innerHeight; load(); size(); Object.assign(view, aim()); document.fonts?.ready.then(size); addEventListener('resize', size); addEventListener('hashchange', load);
-window.lab = { s, view, tick, pick, build, let_go, go, strike, room, clunk, WAYS, tap };
+window.lab = { free: (a, b) => { free = [a, b]; }, s, view, tick, pick, build, let_go, go, strike, room, clunk, WAYS, tap };
 if (!byHand) { let was = performance.now(); const loop = (n) => { tick(Math.min(0.1, (n - was) / 1000)); was = n; requestAnimationFrame(loop); }; requestAnimationFrame(loop); }

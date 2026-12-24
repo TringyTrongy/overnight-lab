@@ -23,7 +23,7 @@ jobs:
       # repository is served as is. A project that needs a build step can add
       # one above this line that writes into its own folder.
       - name: Stamp module addresses with this commit
-        run: node .github/stamp.mjs "$GITHUB_SHA" standstill hold-still one-good-driver firing-order fall-there outrun-the-wind reverse-swing any-wheel drop-the-ball
+        run: node .github/stamp.mjs "$GITHUB_SHA" standstill hold-still one-good-driver firing-order fall-there outrun-the-wind reverse-swing any-wheel drop-the-ball grow-a-bridge
       # Sixteen Tunnels compiles its solver and bundles its page, then takes the
       # place of its own source folder. If it fails, the other projects still go out.
       - uses: actions/setup-node@v4

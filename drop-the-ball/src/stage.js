@@ -25,7 +25,7 @@ export function stage(canvas) {
   const sun = new DirectionalLight('#fff4de', 2.7); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 4; sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.02; scene.add(sun, sun.target); scene.add(new HemisphereLight('#efe8ff', '#8d74dd', 1.25));
 
   const holes = peg(), wall = new Mesh(new PlaneGeometry(1, 1), new MeshStandardMaterial({ map: holes, roughness: 0.92 })); wall.receiveShadow = true; scene.add(wall);
-  const brass = new MeshStandardMaterial({ color: '#ffc02e', metalness: 0.72, roughness: 0.2, envMapIntensity: 1.7 }), ball = new Mesh(new SphereGeometry(BALL * S, 40, 28), brass); ball.castShadow = true; scene.add(ball);
+  const brass = new MeshStandardMaterial({ color: '#ffc02e', metalness: 0.5, roughness: 0.22, envMapIntensity: 1.5 }), ball = new Mesh(new SphereGeometry(BALL * S, 40, 28), brass); ball.castShadow = true; scene.add(ball);
   const pin = new MeshStandardMaterial({ color: '#f4efff', roughness: 0.4, metalness: 0.1 }), pins = new InstancedMesh(new CylinderGeometry(0.035, 0.035, Z + DEEP * 0.45, 10).rotateX(Math.PI / 2), pin, 260); pins.castShadow = true; pins.frustumCulled = false; scene.add(pins);
   const dots = new InstancedMesh(new SphereGeometry(0.036, 8, 6), new MeshBasicMaterial({ color: '#ffffff' }), 6000); dots.frustumCulled = false; dots.count = 0; scene.add(dots);
   const rings = Array.from({ length: 8 }, () => { const m = new Mesh(new TorusGeometry(1, 0.045, 6, 40), new MeshBasicMaterial({ transparent: true, depthWrite: false })); m.visible = false; scene.add(m); return m; });

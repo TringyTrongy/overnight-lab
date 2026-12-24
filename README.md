@@ -14,5 +14,6 @@ Things built in one night. Each folder is a self-contained project, and every pu
 | [reverse-swing](reverse-swing/) | Bowl a cricket ball a little faster and it bends the other way, seen from behind the stumps |
 | [any-wheel](any-wheel/) | Draw a wheel of any shape and get the road it rides on without a bump |
 | [drop-the-ball](drop-the-ball/) | Tap a tune and get a marble run that plays it, one bounce for every note |
+| [grow-a-bridge](grow-a-bridge/) | A root bridge that works out its own shape, and heals when you cut it |
 | [regrow](regrow/) | A 3D creature of thousands of cells sharing one tiny neural network. Slice it and it grows back |
 | [beat-adam](beat-adam/) | Ski down the error of a real neural network, in fog, against the algorithms that train them |
