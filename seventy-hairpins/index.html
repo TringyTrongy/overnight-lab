@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Seventy Hairpins</title>
+<meta name="description" content="Drive an auto up seventy hairpin bends, from rain in the dark to sunrise above the clouds. Try to keep all three wheels on the road.">
+<meta name="theme-color" content="#101c33">
+<meta property="og:title" content="Seventy Hairpins">
+<meta property="og:description" content="Drive an auto up seventy hairpin bends. Try to keep all three wheels on the road.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://tringytrongy.github.io/overnight-lab/seventy-hairpins/docs/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="docs/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/bungee.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="src/main.js"></script>
+</head>
+<body data-mode="show">
+<canvas id="stage" role="img" aria-label="A yellow and green auto rickshaw climbing a mountain road, seen from behind."></canvas>
+<div id="thumbs" aria-hidden="true"></div>
+<p id="wait">Laying the road…</p>
+<section id="hud" aria-hidden="true"><p id="bends"><b id="count">0</b><span>of 70</span></p><p id="right"><b id="time">0:00.0</b><span><i id="speed">0</i> km/h</span></p></section>
+<p id="note" role="status"></p>
+<main id="card">
+  <h1>Seventy Hairpins</h1>
+  <p>Take an auto up the hill. It has three wheels, so go too fast into a bend and it tips.</p>
+  <div id="pick"><p><b id="where"></b> <span id="best"></span></p><div id="legs" role="group" aria-label="Start from bend"></div></div>
+  <button type="button" id="go">Drive</button>
+</main>
+<section id="end"><p id="top"></p><h2 id="took"></h2><p id="how"></p><div><button type="button" id="next"></button><button type="button" id="again">Again</button><button type="button" id="menu">Menu</button></div></section>
+<nav><button type="button" id="quit">Stop</button><button type="button" id="mute">Sound is on</button><a href="https://github.com/TringyTrongy/overnight-lab/tree/main/seventy-hairpins">How it works</a></nav>
+<p id="no3d">This one needs 3D graphics, and this browser doesn’t have them switched on.</p>
+</body>
+</html>
