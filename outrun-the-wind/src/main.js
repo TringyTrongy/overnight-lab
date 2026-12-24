@@ -1,5 +1,6 @@
 import { scene } from './scene.js';
 import { CART, forces, step } from './cart.js';
+import { flat } from './flat.js';
 import { spool } from './spool.js';
 
 const $ = (id) => document.getElementById(id);
@@ -9,7 +10,7 @@ const s = { V: 0, W: WIND, G: 0, x: 0, b: 0, t: 0, wake: 0, goal: GOAL, pace: PA
 const kmh = (v) => Math.round(v * 3.6);
 
 let view = null;
-try { view = scene($('stage')); } catch { document.body.classList.add('plain'); }
+try { view = scene($('stage')); } catch { view = flat($('stage')); }
 
 // ---------- the lever ----------
 

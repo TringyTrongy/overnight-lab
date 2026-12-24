@@ -60,7 +60,6 @@ main a { color: var(--sky); font-weight: 700; text-underline-offset: 3px; }
 .key span::before { content: ''; display: inline-block; width: 26px; height: 8px; border-radius: 4px; margin-right: 8px; vertical-align: 3px; background: var(--flame); }
 .key .hand::before { background: #2b50e6; }
 #back { display: inline-block; padding: 10px 0; }
-.plain #stage { display: none; }
 
 @media (max-width: 760px) and (orientation: portrait) {
   header { top: 14px; left: 16px; right: 16px; }
