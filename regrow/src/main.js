@@ -1,7 +1,7 @@
 import { Stage } from './scene.js';
 
 const SPECIES = {
-  axolotl: { name: 'axolotl', bg: '#0f5f66', dish: '#1d7f86', shade: '#02282c', yaw: .5, line: 'Real axolotls regrow lost legs. This one regrows from anything you leave it.' },
+  axolotl: { name: 'axolotl', bg: '#0f5f66', dish: '#1d7f86', shade: '#02282c', yaw: .5, line: 'Real axolotls regrow lost legs. This one regrows a face.' },
   tree: { name: 'Christmas tree', bg: '#232a63', dish: '#3d468f', shade: '#070a2c', yaw: .35, light: '#ffe9c9', line: 'Baubles, snow and star included. Nobody told the cells where those go.' },
   mushroom: { name: 'mushroom', bg: '#3f5d33', dish: '#5d7f4b', shade: '#13220c', yaw: .6, line: 'Two small ones grow beside it, fed through the grass they share.' },
   cactus: { name: 'cactus', bg: '#c4622f', dish: '#e08a50', shade: '#4d1c05', yaw: .3, line: 'Three flowers, two arms and a pot, all from the same rule.' },
