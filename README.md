@@ -8,3 +8,4 @@ Things built in one night. Each folder is a self-contained project, and every pu
 | [hold-still](hold-still/) | Three seconds of your own video, squeezed into one still picture and 256 colours that change |
 | [sixteen-tunnels](sixteen-tunnels/) | Start with a brick, and sixteen wind tunnels breed it into a car |
 | [one-good-driver](one-good-driver/) | A traffic jam that nobody caused, and the one car that can make it disappear |
+| [firing-order](firing-order/) | Slow an engine down to a drum beat, move the bangs, and hear why a V8 burbles |

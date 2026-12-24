@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Firing Order: an engine is a rhythm</title>
+<meta name="description" content="Slow an engine down and you can hear its rhythm. Speed it up and the rhythm becomes a note. Move the bangs around and build your own.">
+<meta name="theme-color" content="#d9dfe3">
+<meta property="og:title" content="Firing Order">
+<meta property="og:description" content="Every engine is a rhythm, played too fast to count. Slow it down, move the bangs, and hear why a V8 burbles.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://tringytrongy.github.io/overnight-lab/firing-order/docs/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="docs/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="src/main.js"></script>
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+<h1>Firing Order</h1>
+<div id="dial" role="group" aria-label="The bangs in two turns of the crank. Arrow keys move one, Enter sends it to the other pipe."></div>
+<div id="hub">
+  <button type="button" id="start">Start the engine</button>
+  <p id="read" hidden><b id="rpm">80</b> rpm</p>
+  <div id="count" hidden>
+    <button type="button" id="less" aria-label="Take a bang away">&minus;</button>
+    <span id="many">8 bangs</span>
+    <button type="button" id="more" aria-label="Add a bang">+</button>
+  </div>
+</div>
+<section id="words" aria-live="polite">
+  <h2 id="name"></h2>
+  <p id="say"></p>
+  <p id="hear"></p>
+</section>
+<section id="desk">
+  <div id="engines" role="group" aria-label="Engines"></div>
+  <div id="speed">
+    <label for="throttle"><span>A rhythm</span><span id="mid">How fast?</span><span>A note</span></label>
+    <input type="range" id="throttle" min="0" max="1000" value="60" aria-label="Engine speed">
+  </div>
+  <button type="button" id="rev">Hold to rev</button>
+</section>
+<noscript>Firing Order needs JavaScript.</noscript>
+</body>
+</html>
