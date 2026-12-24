@@ -27,7 +27,7 @@ export function makeScreen(canvas) {
       canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h);
       gl.activeTexture(gl.TEXTURE0);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, w, h, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, index);
-      stats.pictures++;
+      stats.pictures++; stats.colours = 0;
     },
     setPalette(pal) {
       gl.activeTexture(gl.TEXTURE1);
@@ -42,7 +42,7 @@ function fallback(canvas, stats) {
   const c = canvas.getContext('2d'); let img, idx, out;
   return {
     stats,
-    setPicture(w, h, index) { canvas.width = w; canvas.height = h; idx = index; img = c.createImageData(w, h); out = new Uint32Array(img.data.buffer); stats.pictures++; },
+    setPicture(w, h, index) { canvas.width = w; canvas.height = h; idx = index; img = c.createImageData(w, h); out = new Uint32Array(img.data.buffer); stats.pictures++; stats.colours = 0; },
     setPalette(pal) { const p = new Uint32Array(pal.buffer.slice(pal.byteOffset, pal.byteOffset + 1024)); for (let i = 0; i < idx.length; i++) out[i] = p[idx[i]]; c.putImageData(img, 0, 0); stats.colours += 256; },
   };
 }

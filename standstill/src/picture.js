@@ -211,8 +211,9 @@ function overlay(pic, index, entries, spec, mood) {
   const area = new Float64Array(n);
   for (let i = 0; i < want.length; i += 2) area[index[want[i]]]++;
 
-  const envs = [0, 5.6, 6.6, 9, 13, 17, 18.3, 19.4].map((hour) => makeEnv({ hour, time: 4, mood }));
-  envs.push(makeEnv({ hour: 13, rain: 1, time: 4, mood }), makeEnv({ hour: 22, rain: 1, time: 4, mood }));
+  // Each sample uses a different moment too, so a ripple only matches a ripple in step with it.
+  const envs = [0, 5.6, 6.6, 9, 13, 17, 18.3, 19.4, 7, 17.8].map((hour, i) => makeEnv({ hour, time: 4 + i * 1.13, mood }));
+  envs.push(makeEnv({ hour: 13, rain: 1, time: 9.7, mood }), makeEnv({ hour: 22, rain: 1, time: 15.1, mood }));
   const D = envs.length * 3, V = new Float32Array(n * D), o = [0, 0, 0];
   for (let i = 0; i < n; i++) envs.forEach((e, k) => { entries[i].fn(e, o); for (let c = 0; c < 3; c++) V[i * D + k * 3 + c] = enc(o[c]); });
   const gap = (a, b) => { let m = 0; for (let d = 0; d < D; d++) m = Math.max(m, Math.abs(V[a * D + d] - V[b * D + d])); return m; };

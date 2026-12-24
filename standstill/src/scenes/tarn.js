@@ -34,8 +34,8 @@ export const tarn = {
     paintSky(pic, W, hy, noise, { en: 15, xn: 3 });
     paintStars(pic, W, hy, noise, rand, { density: 0.008, milky: false });
     paintClouds(pic, W, hy, noise, { cover: 0.06, at: 0.72, scale: 190, fall: 0.8 });
-    paintSuns(pic, W, hy, 23, 5);
-    const moon = clearSpot(pic, Math.round(W * (side > 0 ? 0.17 : 0.83)), Math.round(hy * 0.2), 8, W * 0.12);
+    paintSuns(pic, W, hy, 17, 5);
+    const moon = clearSpot(pic, Math.round(W * (side > 0 ? 0.28 : 0.8)), Math.round(hy * 0.2), 8, W * 0.12);
     paintMoon(pic, moon[0], moon[1], 8, noise);
 
     const haze = (Z) => clamp(1 - Math.exp(-Z / 5200)) * 0.85;
@@ -131,7 +131,7 @@ function aurora(pic, hy, noise, mirrored) {
     make: (f, k, key) => {
       const l = Math.floor(k / 10), p = k % 10, m = /sky:(\d+)\/(\d+)/.exec(key), e = m ? m[1] / m[2] : 0.3;
       const t = clamp((e - 0.36) * 1.9), col = LOW.map((v, c) => (t < 0.5 ? lerp(v, MID[c], t * 2) : lerp(MID[c], HIGH[c], t * 2 - 1)));
-      return (env, o) => { f(env, o); const v = env.stars * (1 - env.rain * 0.9) * (0.28 + 0.9 * pulse(env.time * 0.12, p / N, 1.2)) * Math.pow(l / 3, 1.35) * (mirrored ? 0.34 : 0.95); for (let q = 0; q < 3; q++) o[q] += col[q] * v; };
+      return (env, o) => { f(env, o); const v = env.stars * (1 - env.rain * 0.9) * (0.28 + 0.9 * pulse(env.time * 0.12, p / N, 1.2)) * Math.pow(l / 3, 1.35) * (mirrored ? 0.4 : 1.2); for (let q = 0; q < 3; q++) o[q] += col[q] * v; };
     },
     scatter(W, H, put) {
       for (let y = 0; y < hy; y++) for (let x = 0; x < W; x++) {

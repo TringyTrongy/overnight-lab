@@ -179,7 +179,7 @@ export const street = {
     if (!vert && w > Math.abs(sxOf(hw, z) - sxOf(0, z)) * 0.62) return null;
     let y0 = Math.round(syOf(s.Y + (vert ? 3.2 : 1), z)); y0 = Math.max(6, y0);
     const r = { x0: x0 - 3, x1: x0 + w + 3, y0: y0 - 3, y1: y0 + h + 3 };
-    if (y0 + h > syOf(2.7, z) || taken.some((t) => r.x0 < t.x1 && r.x1 > t.x0 && r.y0 < t.y1 && r.y1 > t.y0)) return null;
+    if (x0 < 3 || x0 + w > W - 3 || y0 + h > syOf(2.7, z) || taken.some((t) => r.x0 < t.x1 && r.x1 > t.x0 && r.y0 < t.y1 && r.y1 > t.y0)) return null;
     taken.push(r);
     return { ...s, S, cw, chh, w, h, wallX, gap, x0, y0 };
   },

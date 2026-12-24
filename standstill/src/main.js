@@ -2,6 +2,7 @@ import { makeScreen } from './screen.js';
 import { indexedPNG } from './save.js';
 import { makeSound } from './sound.js';
 import { makeEnv, sky } from './light.js';
+import { flat } from './numbers.js';
 import { menu } from './scenes/menu.js';
 
 const $ = (id) => document.getElementById(id);
@@ -50,13 +51,7 @@ worker.onmessage = ({ data: m }) => {
     art = m; S.fade = 0; S.fadeTo = 1;
     screen.setPicture(m.w, m.h, m.index);
     place();
-    for (let i = 0; i < 256; i++) {
-      // Flat colours for "Paint by numbers": one hue per material, a different
-      // shade for each number.
-      const e = m.info[i] || { group: '', light: 0 }, base = HUES[e.group] ?? 210, vivid = ['sun', 'moon', 'window'].includes(e.group);
-      const [r, gg, b] = vivid ? hsl(48, 0.95, 0.62) : hsl((base + ((i * 7) % 5) * 7 - 14 + 360) % 360, 0.42 + ((i * 3) % 4) * 0.07, 0.24 + e.light * 0.42 + ((i * 5) % 7) * 0.024);
-      numbers.set([r, gg, b, 255], i * 4);
-    }
+    numbers.set(flat(m.info));
     $('ideas').textContent = m.ideas.toLocaleString('en');
     $('wait').hidden = true;
   } else if (m.type === 'shaded') {
@@ -66,10 +61,6 @@ worker.onmessage = ({ data: m }) => {
   }
 };
 function place() { const f = fit(), c = $('picture'); c.style.width = `${art.w * f.css}px`; c.style.height = `${art.h * f.css}px`; }
-function hsl(h, s, l) { const f = (n) => { const k = (n + h / 30) % 12; return 255 * (l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1))); }; return [f(0), f(8), f(4)]; }
-
-// The hue each material wears in "Paint by numbers".
-const HUES = { sky: 214, cloud: 196, star: 230, moon: 50, sun: 48, milky: 260, rock: 18, forest: 128, grass: 92, bank: 140, wood: 150, leaf: 112, bark: 28, mirror: 204, ripple: 188, falls: 176, foam: 172, fly: 70, glow: 34, smoke: 280, bird: 330, wall: 16, roof: 4, rain: 250, snowfall: 250, snow: 200, ice: 184, aurora: 158, beam: 46, sand: 40, neon: 318, lamp: 36, road: 236, board: 300, people: 350, auto: 54, metal: 222, tower: 26, gold: 44, concrete: 270, train: 288, car: 50, cloth: 340, cloth2: 356, wire: 240, glass: 200, splash: 262, lighthouse: 356 };
 
 // ---------- the clock ----------
 
@@ -126,7 +117,7 @@ function chrome() {
   const only = S.over >= 0 ? S.over : S.pick;
   $('count').textContent = only >= 0 && art
     ? `Colour ${only}, ${words[art.info[only]?.group] || art.info[only]?.group}: ${(art.info[only]?.count || 0).toLocaleString('en')} pixels`
-    : !screen.stats.pictures ? '' : `Picture sent ${screen.stats.pictures === 1 ? 'once' : `${screen.stats.pictures} times, one per scene`}. ${screen.stats.colours.toLocaleString('en')} colours sent since.`;
+    : !screen.stats.pictures ? '' : `Picture sent once. ${screen.stats.colours.toLocaleString('en')} colours sent since.`;
   sound?.mix({ hour: S.hour, rain: S.rain, voice: menu[S.scene].voice });
 }
 const words = { sky: 'sky', cloud: 'cloud', star: 'stars', moon: 'moon', sun: 'one of the suns', rock: 'rock', forest: 'forest', grass: 'grass', bank: 'near bank', wood: 'trees', leaf: 'leaves', bark: 'bark', mirror: 'reflection', ripple: 'ripples', falls: 'white water', fly: 'fireflies', glow: 'lamplight', smoke: 'smoke', bird: 'a bird, one wingbeat', window: 'lit window', wall: 'wall', roof: 'roof', rain: 'rain', snowfall: 'falling snow', snow: 'snow', aurora: 'aurora', beam: 'lighthouse beam', foam: 'surf', sand: 'sand', neon: 'neon', street: 'street', train: 'a passing train', car: 'headlights', cloth: 'cloth', ice: 'ice', void: 'dark', lamp: 'lamplight', road: 'wet road', people: 'people', auto: 'auto-rickshaw', metal: 'metal', board: 'sign board', tower: 'temple tower', gold: 'temple finials', concrete: 'metro viaduct', wire: 'wires', glass: 'windscreen', cloth2: 'awning', splash: 'raindrops landing', lighthouse: 'lighthouse', milky: 'Milky Way' };

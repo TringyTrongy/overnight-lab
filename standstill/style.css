@@ -1,7 +1,7 @@
 @font-face { font-family: Departure; src: url(fonts/departure-mono.woff2) format('woff2'); font-display: swap; }
 
 /* --paper and --ink are borrowed from the scene's own sky and change with the hour. */
-:root { --paper: #10142a; --ink: #f3ead8; --dim: #a7a3b5; --cell: 11px; }
+:root { color-scheme: dark; --paper: #10142a; --ink: #f3ead8; --dim: #a7a3b5; --cell: 11px; }
 * { box-sizing: border-box; margin: 0; }
 html, body { height: 100%; }
 body { display: grid; grid-template-rows: minmax(0, 1fr) auto; height: 100dvh; overflow: hidden; background: var(--paper); color: var(--ink); font: 11px/16px Departure, ui-monospace, monospace; -webkit-font-smoothing: none; font-smooth: never; }
