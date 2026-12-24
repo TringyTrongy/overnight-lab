@@ -21,7 +21,36 @@ typedef float v16 __attribute__((vector_size(64), aligned(4)));
 static inline v16 ld(const float* p) { v16 v; memcpy(&v, p, 64); return v; }
 static inline void st(float* p, v16 v) { memcpy(p, &v, 64); }
 #include <immintrin.h>
-static inline float hsum(v16 v) { return _mm512_reduce_add_ps((__m512)v); }
+#ifndef __AVX512F__  // the few 512-bit operations used below, as pairs of 256-bit ones
+struct V { __m256 a, b; };
+using W512 = V;
+static inline V w512_loadu_ps(const float* p) { return {_mm256_loadu_ps(p), _mm256_loadu_ps(p + 8)}; }
+static inline void w512_storeu_ps(float* p, V v) { _mm256_storeu_ps(p, v.a); _mm256_storeu_ps(p + 8, v.b); }
+static inline V w512_set1_ps(float x) { __m256 q = _mm256_set1_ps(x); return {q, q}; }
+static inline V w512_setzero_ps() { return w512_set1_ps(0); }
+static inline V w512_add_ps(V x, V y) { return {_mm256_add_ps(x.a, y.a), _mm256_add_ps(x.b, y.b)}; }
+static inline V w512_mul_ps(V x, V y) { return {_mm256_mul_ps(x.a, y.a), _mm256_mul_ps(x.b, y.b)}; }
+static inline V w512_max_ps(V x, V y) { return {_mm256_max_ps(x.a, y.a), _mm256_max_ps(x.b, y.b)}; }
+static inline V w512_fmadd_ps(V x, V y, V z) { return {_mm256_fmadd_ps(x.a, y.a, z.a), _mm256_fmadd_ps(x.b, y.b, z.b)}; }
+static inline float hsum256(__m256 v) { __m128 q = _mm_add_ps(_mm256_castps256_ps128(v), _mm256_extractf128_ps(v, 1)); q = _mm_add_ps(q, _mm_movehl_ps(q, q)); return _mm_cvtss_f32(_mm_add_ss(q, _mm_movehdup_ps(q))); }
+#else
+using W512 = __m512;
+#define w512_loadu_ps _mm512_loadu_ps
+#define w512_storeu_ps _mm512_storeu_ps
+#define w512_set1_ps _mm512_set1_ps
+#define w512_setzero_ps _mm512_setzero_ps
+#define w512_add_ps _mm512_add_ps
+#define w512_mul_ps _mm512_mul_ps
+#define w512_max_ps _mm512_max_ps
+#define w512_fmadd_ps _mm512_fmadd_ps
+#endif
+static inline float hsum(v16 v) {
+#ifdef __AVX512F__
+  return _mm512_reduce_add_ps((__m512)v);
+#else
+  float f[16]; memcpy(f, &v, 64); return hsum256(_mm256_add_ps(_mm256_loadu_ps(f), _mm256_loadu_ps(f + 8)));
+#endif
+}
 static inline v16 bc(float x) { return x - (v16){}; }
 
 struct Net {
@@ -54,12 +83,12 @@ static inline void sense(const float* c, float* in) {
   st(in + 4 * C, (xm + xp + ym + yp + zm + zp) * (1.f / 6) - q);
 }
 static inline void hidden(const Net& n, const float* in, float* h) {
-  __m512 a0 = _mm512_loadu_ps(n.b1), a1 = _mm512_loadu_ps(n.b1 + 16), a2 = _mm512_loadu_ps(n.b1 + 32), a3 = _mm512_loadu_ps(n.b1 + 48), a4 = _mm512_loadu_ps(n.b1 + 64), a5 = _mm512_loadu_ps(n.b1 + 80), z = _mm512_setzero_ps();
-  for (int i = 0; i < P; i++) { __m512 x = _mm512_set1_ps(in[i]); const float* w = n.w1[i];
-    a0 = _mm512_fmadd_ps(x, _mm512_loadu_ps(w), a0); a1 = _mm512_fmadd_ps(x, _mm512_loadu_ps(w + 16), a1); a2 = _mm512_fmadd_ps(x, _mm512_loadu_ps(w + 32), a2);
-    a3 = _mm512_fmadd_ps(x, _mm512_loadu_ps(w + 48), a3); a4 = _mm512_fmadd_ps(x, _mm512_loadu_ps(w + 64), a4); a5 = _mm512_fmadd_ps(x, _mm512_loadu_ps(w + 80), a5); }
-  _mm512_storeu_ps(h, _mm512_max_ps(a0, z)); _mm512_storeu_ps(h + 16, _mm512_max_ps(a1, z)); _mm512_storeu_ps(h + 32, _mm512_max_ps(a2, z));
-  _mm512_storeu_ps(h + 48, _mm512_max_ps(a3, z)); _mm512_storeu_ps(h + 64, _mm512_max_ps(a4, z)); _mm512_storeu_ps(h + 80, _mm512_max_ps(a5, z));
+  W512 a0 = w512_loadu_ps(n.b1), a1 = w512_loadu_ps(n.b1 + 16), a2 = w512_loadu_ps(n.b1 + 32), a3 = w512_loadu_ps(n.b1 + 48), a4 = w512_loadu_ps(n.b1 + 64), a5 = w512_loadu_ps(n.b1 + 80), z = w512_setzero_ps();
+  for (int i = 0; i < P; i++) { W512 x = w512_set1_ps(in[i]); const float* w = n.w1[i];
+    a0 = w512_fmadd_ps(x, w512_loadu_ps(w), a0); a1 = w512_fmadd_ps(x, w512_loadu_ps(w + 16), a1); a2 = w512_fmadd_ps(x, w512_loadu_ps(w + 32), a2);
+    a3 = w512_fmadd_ps(x, w512_loadu_ps(w + 48), a3); a4 = w512_fmadd_ps(x, w512_loadu_ps(w + 64), a4); a5 = w512_fmadd_ps(x, w512_loadu_ps(w + 80), a5); }
+  w512_storeu_ps(h, w512_max_ps(a0, z)); w512_storeu_ps(h + 16, w512_max_ps(a1, z)); w512_storeu_ps(h + 32, w512_max_ps(a2, z));
+  w512_storeu_ps(h + 48, w512_max_ps(a3, z)); w512_storeu_ps(h + 64, w512_max_ps(a4, z)); w512_storeu_ps(h + 80, w512_max_ps(a5, z));
 }
 
 // a[] caches "is this cell alive"; working on bytes keeps the empty space nearly free
@@ -117,26 +146,30 @@ static void backward(const Net& n, float* x0, Step& s, Worker& w, float push) {
     for (int k = 0; k < nk; k++) { sense(x0 + s.idx[k0 + k] * C, in[k]); hidden(n, in[k], h[k]); }
     for (int k = nk; k < K; k++) { memset(in[k], 0, sizeof in[k]); memset(h[k], 0, sizeof h[k]); }
     static const float none[C] = {}; const float* gp[K]; for (int k = 0; k < K; k++) gp[k] = k < nk ? g + s.idx[k0 + k] * C : none;
-    __m512 d0 = _mm512_loadu_ps(gp[0]), d1 = _mm512_loadu_ps(gp[1]), d2 = _mm512_loadu_ps(gp[2]), d3 = _mm512_loadu_ps(gp[3]);
+    W512 d0 = w512_loadu_ps(gp[0]), d1 = w512_loadu_ps(gp[1]), d2 = w512_loadu_ps(gp[2]), d3 = w512_loadu_ps(gp[3]);
+#ifdef __AVX512F__
     auto fold = [](__m512 a, __m512 b, __m512 c, __m512 d) {  // four horizontal sums at once
       __m512 ab = _mm512_add_ps(_mm512_unpacklo_ps(a, b), _mm512_unpackhi_ps(a, b)), cd = _mm512_add_ps(_mm512_unpacklo_ps(c, d), _mm512_unpackhi_ps(c, d));
       __m512 q = _mm512_add_ps(_mm512_shuffle_ps(ab, cd, 0x44), _mm512_shuffle_ps(ab, cd, 0xEE));
       __m256 y = _mm256_add_ps(_mm512_castps512_ps256(q), _mm512_extractf32x8_ps(q, 1)); return _mm_add_ps(_mm256_castps256_ps128(y), _mm256_extractf128_ps(y, 1)); };
+#else
+    auto fold = [](V a, V b, V c, V d) { return _mm_setr_ps(hsum256(_mm256_add_ps(a.a, a.b)), hsum256(_mm256_add_ps(b.a, b.b)), hsum256(_mm256_add_ps(c.a, c.b)), hsum256(_mm256_add_ps(d.a, d.b))); };
+#endif
     for (int i = 0; i < H; i++) {
-      __m512 w2 = _mm512_loadu_ps(n.w2[i]), t = _mm512_fmadd_ps(_mm512_set1_ps(h[1][i]), d1, _mm512_mul_ps(_mm512_set1_ps(h[0][i]), d0)), u = _mm512_fmadd_ps(_mm512_set1_ps(h[3][i]), d3, _mm512_mul_ps(_mm512_set1_ps(h[2][i]), d2));
-      _mm512_storeu_ps(w.grad.w2[i], _mm512_add_ps(_mm512_loadu_ps(w.grad.w2[i]), _mm512_add_ps(t, u)));
-      float q[4]; _mm_storeu_ps(q, fold(_mm512_mul_ps(w2, d0), _mm512_mul_ps(w2, d1), _mm512_mul_ps(w2, d2), _mm512_mul_ps(w2, d3)));
+      W512 w2 = w512_loadu_ps(n.w2[i]), t = w512_fmadd_ps(w512_set1_ps(h[1][i]), d1, w512_mul_ps(w512_set1_ps(h[0][i]), d0)), u = w512_fmadd_ps(w512_set1_ps(h[3][i]), d3, w512_mul_ps(w512_set1_ps(h[2][i]), d2));
+      w512_storeu_ps(w.grad.w2[i], w512_add_ps(w512_loadu_ps(w.grad.w2[i]), w512_add_ps(t, u)));
+      float q[4]; _mm_storeu_ps(q, fold(w512_mul_ps(w2, d0), w512_mul_ps(w2, d1), w512_mul_ps(w2, d2), w512_mul_ps(w2, d3)));
       for (int k = 0; k < K; k++) gh[k][i] = h[k][i] > 0 ? q[k] : 0;
     }
     for (int j = 0; j < H; j++) w.grad.b1[j] += gh[0][j] + gh[1][j] + gh[2][j] + gh[3][j];
     for (int i = 0; i < P; i++) {
-      __m512 x0 = _mm512_set1_ps(in[0][i]), x1 = _mm512_set1_ps(in[1][i]), x2 = _mm512_set1_ps(in[2][i]), x3 = _mm512_set1_ps(in[3][i]);
-      __m512 b0 = _mm512_setzero_ps(), b1 = b0, b2 = b0, b3 = b0; const float* w1 = n.w1[i]; float* gw = w.grad.w1[i];
+      W512 x0 = w512_set1_ps(in[0][i]), x1 = w512_set1_ps(in[1][i]), x2 = w512_set1_ps(in[2][i]), x3 = w512_set1_ps(in[3][i]);
+      W512 b0 = w512_setzero_ps(), b1 = b0, b2 = b0, b3 = b0; const float* w1 = n.w1[i]; float* gw = w.grad.w1[i];
 #pragma unroll
       for (int j = 0; j < H; j += 16) {
-        __m512 a0 = _mm512_loadu_ps(gh[0] + j), a1 = _mm512_loadu_ps(gh[1] + j), a2 = _mm512_loadu_ps(gh[2] + j), a3 = _mm512_loadu_ps(gh[3] + j), v = _mm512_loadu_ps(w1 + j);
-        b0 = _mm512_fmadd_ps(a0, v, b0); b1 = _mm512_fmadd_ps(a1, v, b1); b2 = _mm512_fmadd_ps(a2, v, b2); b3 = _mm512_fmadd_ps(a3, v, b3);
-        __m512 t = _mm512_fmadd_ps(x0, a0, _mm512_loadu_ps(gw + j)); t = _mm512_fmadd_ps(x1, a1, t); t = _mm512_fmadd_ps(x2, a2, t); _mm512_storeu_ps(gw + j, _mm512_fmadd_ps(x3, a3, t));
+        W512 a0 = w512_loadu_ps(gh[0] + j), a1 = w512_loadu_ps(gh[1] + j), a2 = w512_loadu_ps(gh[2] + j), a3 = w512_loadu_ps(gh[3] + j), v = w512_loadu_ps(w1 + j);
+        b0 = w512_fmadd_ps(a0, v, b0); b1 = w512_fmadd_ps(a1, v, b1); b2 = w512_fmadd_ps(a2, v, b2); b3 = w512_fmadd_ps(a3, v, b3);
+        W512 t = w512_fmadd_ps(x0, a0, w512_loadu_ps(gw + j)); t = w512_fmadd_ps(x1, a1, t); t = w512_fmadd_ps(x2, a2, t); w512_storeu_ps(gw + j, w512_fmadd_ps(x3, a3, t));
       }
       float q[4]; _mm_storeu_ps(q, fold(b0, b1, b2, b3)); for (int k = 0; k < nk; k++) gin[(k0 + k) * P + i] = q[k];
     }

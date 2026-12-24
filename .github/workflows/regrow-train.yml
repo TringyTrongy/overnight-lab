@@ -1,0 +1,44 @@
+name: Train Regrow's creatures
+# Trains the small cell networks that ship with regrow/. Runs only when regrow/train/runs.json changes, or by hand.
+# Results land on short-lived branches named training/<run>, from where they are reviewed and copied in.
+on:
+  push:
+    branches: [main]
+    paths: [regrow/train/runs.json]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: regrow-train
+  cancel-in-progress: true
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { runs: '${{ steps.r.outputs.runs }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - id: r
+        run: echo "runs=$(jq -c . regrow/train/runs.json)" >> "$GITHUB_OUTPUT"
+  train:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix: { run: '${{ fromJSON(needs.plan.outputs.runs) }}' }
+    env: { NAME: '${{ matrix.run.name }}', TARGET: '${{ matrix.run.target }}', SECONDS_TO_RUN: '${{ matrix.run.seconds }}', SETTINGS: '${{ matrix.run.settings }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - working-directory: regrow/train
+        run: |
+          python3 -m pip install -q numpy pillow
+          python3 -W ignore models.py "$TARGET"
+          clang++ -O3 -march=native -mprefer-vector-width=512 -ffast-math -std=c++20 -pthread trainer.cpp -o trainer
+          lscpu | grep 'Model name'
+      - working-directory: regrow/train
+        run: |
+          mkdir -p nets out; cd out; git init -q -b "training/$NAME"; git config user.name github-actions; git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"; cd ..
+          save() { cp nets/* out/; (cd out && git add -A && git commit -q --amend -m "Training $NAME" 2>/dev/null || git commit -q -m "Training $NAME"; git push -q -f origin "training/$NAME") || true; }
+          env $SETTINGS ./trainer "targets/$TARGET.bin" "nets/$TARGET.bin" 30000 - "$SECONDS_TO_RUN" > "nets/$TARGET.log" 2>&1 &
+          pid=$!; while kill -0 $pid 2>/dev/null; do sleep 420; tail -1 "nets/$TARGET.log"; save; done; wait $pid; save

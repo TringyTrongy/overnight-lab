@@ -1,0 +1,8 @@
+[
+  { "name": "axolotl-a", "target": "axolotl", "seconds": 10500, "settings": "DEC=.25" },
+  { "name": "axolotl-b", "target": "axolotl", "seconds": 10500, "settings": "DEC=.25 DETAIL=3 INNER=.6 TW=.02" },
+  { "name": "tree", "target": "tree", "seconds": 10500, "settings": "DEC=.25" },
+  { "name": "mushroom", "target": "mushroom", "seconds": 10500, "settings": "DEC=.25" },
+  { "name": "cactus", "target": "cactus", "seconds": 10500, "settings": "DEC=.25" },
+  { "name": "heart", "target": "heart", "seconds": 9000, "settings": "DEC=.25" }
+]
