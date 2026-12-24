@@ -30,15 +30,19 @@ export function step(s, dt, quiet = false) {
   s.t += dt; const y = s.you; y.v += ((y.go ? PACE * y.hurry : 0) - y.v) * (1 - Math.exp(-dt / 0.12)); if (Math.abs(y.v) < 0.01) y.v = 0; y.c += y.v * dt; s.old.push({ t: s.t, c: y.c, v: y.v }); while (s.old.length > 2 && s.old[1].t <= s.t - SEEN) s.old.shift();
   const o = s.old[0], seen = { c: o.c + o.v * (s.t - o.t), v: o.v }; // what drivers think you're doing: a third of a second old
   for (const dir of [0, 1]) { s.next[dir] -= dt; if (s.next[dir] <= 0) s.next[dir] = arrive(s, dir) ? (-Math.log(1 - s.rnd() * 0.97) * 60) / s.busy : 0.3; }
+  // Nobody drives through anybody. If two get too close side by side, the lighter one gives way. If one's too close behind, it drops back.
+  for (const m of s.cars) { m.nudge = 0; m.drop = false; } for (let i = 0; i < s.cars.length; i++) for (let j = i + 1; j < s.cars.length; j++) { const p = s.cars[i], q = s.cars[j]; if (p.dir !== q.dir) continue; const dx = q.x - p.x, along = (p.l + q.l) / 2 + 0.25 - Math.abs(dx); if (along <= 0) continue; const dc = q.c - p.c || 0.01, over = (p.w + q.w) / 2 + 0.16 - Math.abs(dc); if (over <= 0) continue; const back = dx > 0 ? p : q, big = p.l * p.w, small = q.l * q.w, k = small / (big + small), way = Math.sign(dc), go = Math.min(2.2, over * 5); p.nudge -= way * go * k; q.nudge += way * go * (1 - k); if (over > 0.12 && Math.abs(dx) > 0.4) back.drop = true; }
   for (const m of s.cars) {
     if ((m.think -= dt) <= 0) { m.think = 0.12; const p = look(s, m, quiet ? { c: -9, v: 0 } : seen); m.aim = p.aim; m.p = p; }
-    const p = m.p, side = clamp((m.aim - m.c) * 2.2, -m.side, m.side) * clamp(m.v / 3, 0, 1); m.vc += (side - m.vc) * (1 - Math.exp(-dt / 0.18)); m.c += m.vc * dt;
+    if (y.c > 0 && y.c < WIDE && m.x > -9 && m.x < m.l && m.nudge * (y.c - m.c) > 0 && Math.abs(y.c - m.c) < m.w / 2 + 1.1) { m.nudge = 0; } // but never into you
+    const p = m.p, side = clamp((m.aim - m.c) * 2.2, -m.side, m.side) * clamp(m.v / 3, 0, 1); m.vc += (side - m.vc) * (1 - Math.exp(-dt / 0.18)); m.c = clamp(m.c + (m.vc + m.nudge) * dt, m.dir * HALF + m.w / 2 + 0.05, (m.dir + 1) * HALF - m.w / 2 - 0.05);
     // Keep off the one in front.
     let a = 1.6 * (1 - (m.v / m.want) ** 4); if (p.gap < 60) { const want = 0.7 + m.v * 0.45 + (m.v * (m.v - p.slow)) / (2 * Math.sqrt(1.6 * 2.6)); a = Math.min(a, 1.6 * (1 - (Math.max(0.1, want) / Math.max(0.2, p.gap)) ** 2)); }
+    if (m.drop) a = Math.min(a, m.v > 1.5 ? -3.2 : -0.5);
     // And for you, leave it late. Most of the time you'll have moved.
-    const d = -m.x - m.l / 2 - 0.55; if (p.room < 0.12 && d > -0.4 && m.x < 0) { const need = (m.v * m.v) / (2 * Math.max(0.15, d)); if (need > 2.3 || d < 2.5) { a = Math.min(a, -need * 1.08); if (!quiet && !m.honk && need > 2.3) { m.honk = s.t; s.horns++; s.news.push(['horn', m]); } } }
+    const d = -m.x - m.l / 2 - 0.55; if (p.room < 0.3 && d > -0.4 && m.x < 0) { const need = (m.v * m.v) / (2 * Math.max(0.15, d)); if (need > 1.8 || d < 2.5) { a = Math.min(a, -need * 1.08); if (!quiet && !m.honk && need > 2.3) { m.honk = s.t; s.horns++; s.news.push(['horn', m]); } } }
     m.a = clamp(a, -m.stop, 2); if (m.a < -4.4 && m.v > 2 && p.room < 0.12) { if (!m.hard && !quiet) { m.hard = true; s.brakes++; s.news.push(['brake', m]); } } m.v = Math.max(0, m.v + m.a * dt); m.x += m.v * dt;
-    if (!quiet && !s.hit && y.c > 0 && y.c < WIDE && Math.abs(m.x) < m.l / 2 + 0.16 && Math.abs(m.c - y.c) < m.w / 2 + 0.17 && (m.v > 0.4)) { s.hit = m; s.news.push(['hit', m]); }
+    if (!quiet && !s.hit && y.c > 0 && y.c < WIDE && Math.abs(m.x) < m.l / 2 + 0.16 && Math.abs(m.c - y.c) < m.w / 2 + 0.17 && m.v > 1.2) { s.hit = m; s.news.push(['hit', m]); }
     if (!quiet && Math.abs(m.x) < m.l / 2 + 0.2) { const g = Math.abs(m.c - y.c) - m.w / 2 - 0.2; m.miss = Math.min(m.miss ?? 99, g); if (m.v > 2 && g < (s.close ?? 99)) { s.close = Math.max(0, g); s.closest = m; } }
   }
   s.cars = s.cars.filter((m) => m.x < LONG); return s;

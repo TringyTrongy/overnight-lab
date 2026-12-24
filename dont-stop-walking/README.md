@@ -14,8 +14,8 @@ There's no rule in the code that says walking steadily is good. Every driver jus
 
 | | Bumped, out of 100 | Hard braking per crossing |
 | --- | --- | --- |
-| Walks straight across and never stops | 5, all by buses | 0.3 |
-| Stops for a moment whenever something comes close | 65 | 1.8 |
+| Walks straight across and never stops | 5 | 0.3 |
+| Stops for a moment whenever something comes close | 70 | 1.7 |
 
 Stopping feels careful. But the driver had already planned to pass behind you, and now you're standing there.
 
