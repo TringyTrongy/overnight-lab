@@ -1,0 +1,7 @@
+# overnight-lab
+
+Things built in one night. Each folder is a self-contained project, and every push to `main` deploys all of them to GitHub Pages.
+
+| Project | What it is |
+| --- | --- |
+| [standstill](standstill/) | Living pixel-art worlds where no pixel ever changes, only the 256 colours do |
