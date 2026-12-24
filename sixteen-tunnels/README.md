@@ -18,7 +18,7 @@ After sixteen generations from the brick, one programme ended with 55% less drag
 | Twice as fine, Re 5,000 | 1.79 | 1.33 | 0.81 | 0.91 | −55% |
 | Twice as fine, Re 20,000 | 1.63 | 1.25 | 0.79 | 0.88 | −51% |
 
-The numbers themselves move with the grid, but the order never changes. The kicked-up tail is the part it found by itself, and it is worth 5 to 10% here.
+The numbers themselves move with the grid, but the order never changes. Every run breeds a slightly different car. Two of them, checked this way, came out between 47% and 55% below the brick. The page itself can say as much as 61%, because the brick's wake flips between a calmer and a rougher state and the check may catch the rougher one. The kicked-up tail is the part it found by itself, and it is worth 5 to 10% here.
 
 ## How it works
 
