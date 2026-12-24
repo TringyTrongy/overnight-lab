@@ -22,7 +22,7 @@ export class Loom {
   size(tier = 0) { const e = this.r.domElement, w = e.clientWidth, h = e.clientHeight; if (!w || !h) return; this.pr = Math.min(devicePixelRatio, 2) * [1, .7, .5][tier]; this.r.setPixelRatio(this.pr); this.r.setSize(w, h, false); this.cam.aspect = w / h; this.dist = 13.2 * Math.max(1, 1.05 / this.cam.aspect); this.cam.setViewOffset(w, h, 0, h * (this.cam.aspect < 1.05 ? .07 : .045), w, h); this.u.ink.value = this.pr > 1.4 ? .42 : .3; this.cam.updateProjectionMatrix(); this.aim(); }
   aim() { const y = this.yaw; this.cam.position.set(Math.sin(y) * this.dist, this.dist * .16, Math.cos(y) * this.dist); this.con.target.set(0, 0, 0); this.cam.lookAt(0, 0, 0); }
   draw(dt, t) {
-    if (this.sway) { this.clock += dt; this.yaw = -.7 + Math.sin(this.clock * .25) * .27; this.aim(); } else this.con.update(dt);
+    if (this.sway) { this.clock += dt; this.yaw += (-.92 + .62 * t + Math.sin(this.clock * .3) * .08 - this.yaw) * (1 - Math.exp(-dt * 1.6)); this.aim(); } else this.con.update(dt);
     const A = this.now, G = this.goal, P = this.pos, C = this.col, k = 1 - Math.exp(-dt * 5), V = this.n * (S + 1), BP = this.bp, BC = this.bc, z = (t - .5) * LEN, q = Math.min(S - 1e-4, t * S), i0 = q | 0, f = q - i0;
     for (let i = 0; i < V * 5; i++) A[i] += (G[i] - A[i]) * k;
     for (let v = 0, a = 0, p = 0; v < V; v++, a += 5, p += 3) { P[p] = A[a]; P[p + 1] = A[a + 1]; P[p + 2] = ((v % (S + 1)) / S - .5) * LEN; C[p] = A[a + 2] * .5 + .5; C[p + 1] = A[a + 3] * .5 + .5; C[p + 2] = A[a + 4] * .5 + .5; }

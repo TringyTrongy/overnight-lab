@@ -18,7 +18,7 @@ The back of the loom is noise: dots with random positions and colours. The front
 
 The method is [flow matching](https://arxiv.org/abs/2210.02747) (Lipman and others, 2022). One training example takes a random dot, a random point of ink, and a random moment on the straight line between them. The network is asked for the direction from noise to ink and corrected. A round is 256 examples.
 
-A dot has five numbers: x, y, red, green, blue. The network has 24 inputs (the dot, the time, and some sines of both), three hidden layers of 96 and a skip connection, which makes 21,509 weights.
+A dot has five numbers: x, y, red, green, blue. The network has 36 inputs (the dot, the time, and some sines of both), three hidden layers of 96 and a skip connection, which makes 22,661 weights.
 
 `src/flow.c` holds all of it, forward pass, backpropagation, Adam and sampling, in under a hundred lines of C, compiled to 24 KB of WebAssembly with SIMD. One worker trains and another samples, so the page stays smooth.
 

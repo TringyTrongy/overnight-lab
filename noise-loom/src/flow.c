@@ -2,7 +2,7 @@
 // State: x, y, r, g, b. The network sees a half-noisy state and the time, and answers with a velocity towards the drawing.
 #include <stdint.h>
 #define D 5
-#define F 24
+#define F 36
 #define H 96
 #define EXPORT(n) __attribute__((export_name(#n)))
 #define MAXD 24000
@@ -29,14 +29,16 @@ EXPORT(netSize) int netSize(void) { return NP; }
 EXPORT(setData) void setData(int n) { nd = n; }
 EXPORT(init) void init(uint32_t seed) {
   rs = seed | 1; float* p = (float*)&net; memset(&net, 0, sizeof net); memset(&m, 0, sizeof m); memset(&v, 0, sizeof v);
-  for (int i = 0; i < F * H; i++) net.w1[0][i] = gauss() * .29f;
+  for (int i = 0; i < F * H; i++) net.w1[0][i] = gauss() * .237f;
   for (int i = 0; i < H * H; i++) { net.w2[0][i] = gauss() * .145f; net.w3[0][i] = gauss() * .145f; }
   for (unsigned i = 0; i < NP; i++) ((float*)&ema)[i] = p[i]; it = 0; b1t = b2t = 1;
 }
 static void feats(const float* s, float t, float* f) {
   for (int i = 0; i < D; i++) f[i] = s[i]; f[5] = t * 2 - 1; const float x = s[0], y = s[1]; int k = 6;
-  for (float q = 1.2f; q < 8; q *= 2.1f) { f[k++] = sine(x * q); f[k++] = sine(x * q + 1.5708f); f[k++] = sine(y * q); f[k++] = sine(y * q + 1.5708f); }
-  f[k++] = sine(t * 3.14159f); f[k++] = sine(t * 6.28318f); f[k++] = sine((x + y) * 2.2f); f[k++] = sine((x - y) * 2.2f); f[k++] = sine((x + y) * 2.2f + 1.5708f); f[k++] = sine((x - y) * 2.2f + 1.5708f);
+  float q = 1.2f;
+  for (int j = 0; j < 6; j++, q *= 1.9f) { const float w = q > 6 ? t * t : 1; f[k++] = w * sine(x * q); f[k++] = w * sine(x * q + 1.5708f); f[k++] = w * sine(y * q); f[k++] = w * sine(y * q + 1.5708f); }  // fine ripples fade in as the noise clears
+ 
+  const float u = __builtin_sqrtf(1.0004f - t); f[k++] = sine(u * 3.14159f); f[k++] = sine(u * 6.28318f); f[k++] = sine((x + y) * 2.2f); f[k++] = sine((x - y) * 2.2f); f[k++] = sine((x + y) * 2.2f + 1.5708f); f[k++] = sine((x - y) * 2.2f + 1.5708f);
 }
 // smooth activation shaped like SiLU, built from a square root so it vectorises
 static inline void act(const float* a, float* h, float* d) { for (int i = 0; i < H; i++) { float r = 1 / __builtin_sqrtf(1 + a[i] * a[i]), s = .5f + .5f * a[i] * r; h[i] = a[i] * s; if (d) d[i] = s + .5f * a[i] * r * r * r; } }
@@ -56,7 +58,7 @@ EXPORT(train) float train(int batch, float lr) {
   memset(&g, 0, sizeof g); float L = 0;
   for (int b = 0; b < batch; b++) {
     const float* x1 = data + (u32() % nd) * D; float t = uf(), s[D], tv[D], f[F], a1[H], h1[H], d1[H], a2[H], h2[H], d2[H], a3[H], h3[H], d3[H], o[D], ga[H], gh[H], gs[H];
-    if (b & 1) t = 1 - t * t * .6f;  // spend more effort near the end, where the detail is
+    if (b & 3) t = 1 - t * t * .8f;  // spend more effort near the end, where the detail is
     for (int c = 0; c < D; c++) { float n = gauss(); s[c] = (1 - t) * n + t * x1[c]; tv[c] = x1[c] - n; }
     feats(s, t, f); fwd(F, f, net.w1, net.b1, a1); act(a1, h1, d1); fwd(H, h1, net.w2, net.b2, a2); act(a2, h2, d2); fwd(H, h2, net.w3, net.b3, a3); for (int j = 0; j < H; j++) a3[j] += h1[j]; act(a3, h3, d3);
     for (int c = 0; c < D; c++) o[c] = net.b4[c]; for (int i = 0; i < H; i++) for (int c = 0; c < D; c++) o[c] += h3[i] * net.w4[i][c];
@@ -73,5 +75,6 @@ EXPORT(train) float train(int batch, float lr) {
 // n particles from fixed noise (same seed each time, so every thread keeps its identity) through STEPS midpoint steps
 EXPORT(sample) void sample(int from, int to, uint32_t seed) {
   for (int k = from; k < to; k++) { uint32_t keep = rs; rs = (seed + k * 2654435761u) | 1; for (int i = 0; i < 4; i++) u32(); float* p = paths + k * (STEPS + 1) * D, s[D]; for (int c = 0; c < D; c++) p[c] = s[c] = gauss(); rs = keep;
-    for (int i = 0; i < STEPS; i++) { float a[D], q[D], t = (float)i / STEPS, h = 1.f / STEPS; velocity(&ema, s, t, a); for (int c = 0; c < D; c++) q[c] = s[c] + a[c] * h * .5f; velocity(&ema, q, t + h * .5f, a); for (int c = 0; c < D; c++) s[c] += a[c] * h; for (int c = 0; c < D; c++) p[(i + 1) * D + c] = s[c]; } }
+    for (int i = 0; i < STEPS; i++) { float z0 = 1 - (float)i / STEPS, z1 = 1 - (float)(i + 1) / STEPS, a[D], q[D], t = 1 - z0 * __builtin_sqrtf(z0), h = 1 - z1 * __builtin_sqrtf(z1) - t;  // shorter steps near the end
+      velocity(&ema, s, t, a); for (int c = 0; c < D; c++) q[c] = s[c] + a[c] * h * .5f; velocity(&ema, q, t + h * .5f, a); for (int c = 0; c < D; c++) s[c] += a[c] * h; for (int c = 0; c < D; c++) p[(i + 1) * D + c] = s[c]; } }
 }

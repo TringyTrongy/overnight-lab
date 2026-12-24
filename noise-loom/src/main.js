@@ -21,7 +21,7 @@ function points() {
   for (const { c, p } of strokes) { const q = rgb(INKS[c]); if (p.length === 1) for (let i = 0; i < 12; i++) out.push(p[0][0] + j(), p[0][1] + j(), ...q); for (let i = 1; i < p.length; i++) { const [a, b] = p[i - 1], [x, y] = p[i], n = Math.max(1, Math.round(Math.hypot(x - a, y - b) / .0045)); for (let k = 0; k < n; k++) { const f = (k + Math.random()) / n; out.push(a + (x - a) * f + j(), b + (y - b) * f + j(), ...q); } } }
   const max = 23000 * 5; if (out.length <= max) return Float32Array.from(out); const n = out.length / 5, r = new Float32Array(max); for (let i = 0; i < 23000; i++) { const k = Math.floor((i + Math.random()) / 23000 * n) * 5; for (let c = 0; c < 5; c++) r[i * 5 + c] = out[k + c]; } return r;
 }
-function teach() { paint(); const d = points(); weaver.postMessage({ type: 'data', data: d }); learner.postMessage({ type: 'data', data: d }); }
+function teach() { paint(); const d = points(); weaver.postMessage({ type: 'data', data: d }); learner.postMessage({ type: 'data', data: d, hold: window.nl.freeze }); }
 const at = e => { const b = pad.getBoundingClientRect(), k = v => Math.max(-R, Math.min(R, v)); return [k(((e.clientX - b.left) / b.width * 2 - 1) * R), k((1 - (e.clientY - b.top) / b.height * 2) * R)]; };
 let lastTeach = 0;
 pad.addEventListener('pointerdown', e => { if (!e.isPrimary || e.button) return; e.preventDefault(); pad.setPointerCapture(e.pointerId); if (!touched || word) { strokes = []; word = null; $('#say').value = ''; } touched = true; pen = { c: ink, p: [at(e)] }; strokes.push(pen); paint(); });
@@ -56,5 +56,5 @@ function loop(now) { if (window.nl.freeze) return; requestAnimationFrame(loop); 
 new ResizeObserver(() => { loom.size(tier); paint(); }).observe($('#stage')); document.addEventListener('visibilitychange', () => learner.postMessage({ type: 'pause', value: document.hidden }));
 $('#openHow').onclick = () => { $('#how').showModal(); $('#how').scrollTop = 0; }; $('#how').onclick = e => { if (e.target === $('#how')) $('#how').close(); };
 if (matchMedia('(prefers-reduced-motion: reduce)').matches) { loom.sway = false; auto = false; T = 1; scrub.value = 100; label(); }
-window.nl = { loom, step, info: () => info, teach, strokes: s => { strokes = s; word = null; teach(); }, setTime: t => { auto = false; T = t; scrub.value = t * 100; label(); }, tier: t => { tier = t; loom.size(t); } };
+window.nl = { loom, step, learner, EX, word: (t, c) => { strokes = []; word = t ? { text: t, c } : null; $('#say').value = t; teach(); }, info: () => info, teach, strokes: s => { strokes = s; word = null; teach(); }, setTime: t => { auto = false; T = t; scrub.value = t * 100; label(); }, tier: t => { tier = t; loom.size(t); } };
 document.fonts.load('40px YoungSerif').then(() => { const q = params.get('say'); if (q) { $('#say').value = q.slice(0, 12); word = { text: q.slice(0, 12), c: 'blue' }; touched = true; } else strokes = (EX[params.get('ex')] || EX.cat)(); teach(); requestAnimationFrame(loop); });
