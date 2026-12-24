@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hold Still: your video as one still picture</title>
+<meta name="description" content="Three seconds of video, squeezed into one still picture and 256 colours that change. It runs in your browser and nothing is uploaded.">
+<meta property="og:title" content="Hold Still">
+<meta property="og:description" content="Three seconds of video, squeezed into one still picture and 256 colours that change.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://tringytrongy.github.io/overnight-lab/hold-still/docs/card.png">
+<meta property="og:url" content="https://tringytrongy.github.io/overnight-lab/hold-still/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#24413c">
+<link rel="icon" href="docs/icon.png">
+<link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="booth">
+  <main id="stage">
+    <div id="frame">
+      <canvas id="picture" aria-label="The squeezed clip, playing"></canvas>
+      <video id="cam" playsinline muted hidden></video>
+      <p id="big" aria-live="assertive"></p>
+      <div id="busy" role="status" hidden><span id="busy-text"></span><progress id="busy-bar" max="1" value="0"></progress></div>
+    </div>
+    <div id="film">
+      <canvas id="strip" tabindex="0" role="slider" aria-label="The film: 256 colours over time. Left and right move through time." aria-valuemin="0" aria-valuemax="47" aria-valuenow="0"></canvas>
+      <i id="head"></i>
+    </div>
+    <p id="strip-note">Every row is one colour over three seconds. The picture above and this strip are the whole video.</p>
+  </main>
+
+  <section id="side">
+    <h1>Hold still</h1>
+    <p class="lead">Three seconds of video, squeezed into <b>one still picture</b> and 256 colours that change.</p>
+
+    <div class="row">
+      <button id="shoot" class="main">Use your camera</button>
+      <label class="btn main2" for="file">Choose a video</label><input id="file" type="file" accept="video/*">
+    </div>
+    <p class="small">Your video stays on this device. Nothing is uploaded.</p>
+    <p class="row samples">Or look at <button data-sample="globe" aria-pressed="true">a turning globe</button> <button data-sample="lamp" aria-pressed="false">a swinging lamp</button></p>
+    <label id="trim" hidden>Start at <output id="trim-out">0.0 s</output><input id="start" type="range" min="0" max="1" step="0.1" value="0"></label>
+
+    <fieldset id="views">
+      <legend>Show</legend>
+      <label><input type="radio" name="view" value="moving" checked><span>The squeezed clip</span></label>
+      <label><input type="radio" name="view" value="numbers"><span>The one picture inside it</span></label>
+      <label><input type="radio" name="view" value="original"><span>The original</span></label>
+    </fieldset>
+
+    <p id="facts"></p>
+    <div class="row">
+      <button id="page">Save as a web page</button>
+      <button id="movie">Save as a video</button>
+    </div>
+    <p id="note" role="status"></p>
+  </section>
+</div>
+
+<article>
+  <h2>How one picture can move</h2>
+  <p>A normal video stores a new picture for every frame. This stores one. Each pixel in it holds a number from 0 to 255 and never changes. What changes, 16 times a second, is the list saying which colour each number means.</p>
+  <p>To get there, the page follows every pixel through your clip and writes down its path: the colour it takes at each moment. A clip this size has 76,800 paths, and it has to make do with 256. So it looks for 256 paths that can stand in for all the rest, and gives every pixel the number of the one it fits best.</p>
+  <p>The fit is never perfect. What each pixel gets wrong over the <em>whole clip</em> is passed to its neighbours to put right, the way old printers mixed grey from black dots. Here the dots are mixed in time as well.</p>
+  <h2>What works and what doesn't</h2>
+  <p>Changing light, fire, water, flags and small movements work well. Big movements leave ghosts, because one number has to serve everything that ever passes through its pixel. Prop your phone up, keep the background still, and move only what you want to move.</p>
+  <p>This isn't a better video format. A modern codec makes smaller files that look better. It's a very old trick, colour cycling, pushed somewhere it was never meant to go.</p>
+  <h2>Where it comes from</h2>
+  <p>Artists such as Mark Ferrari made still 8-bit pictures move by hand this way in the 1980s and 90s. Fitting palette animation to real video was explored in the 2024 paper <a href="https://www.scitepress.org/Papers/2024/124325/124325.pdf">Automated Palette Cycling Animations</a>. This version is written from scratch and takes a different route: it compares paths by their slow changes first, and spreads the error through time. For scenes that are painted this way from the start, see <a href="../standstill/">Standstill</a>.</p>
+  <p><a href="https://github.com/TringyTrongy/overnight-lab/tree/main/hold-still">Read the code on GitHub</a></p>
+</article>
+<noscript>Hold Still does its work in JavaScript, so it needs JavaScript turned on.</noscript>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

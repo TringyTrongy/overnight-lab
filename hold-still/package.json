@@ -1,0 +1,1 @@
+{ "name": "hold-still", "version": "1.0.0", "private": true, "type": "module", "license": "MIT", "scripts": { "test": "node --test tools/hold-still.test.mjs", "bake": "node tools/bake.mjs" } }
