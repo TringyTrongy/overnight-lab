@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reverse Swing</title>
+<meta name="description" content="Bowl a cricket ball a little faster and it bends the other way. Set the seam, pick a speed and see where it goes.">
+<meta name="theme-color" content="#23030a">
+<meta property="og:title" content="Reverse Swing">
+<meta property="og:description" content="Same ball, same grip. Bowl it faster and it bends the other way. Try it from behind the stumps.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://tringytrongy.github.io/overnight-lab/reverse-swing/docs/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="docs/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/rozha.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="src/main.js"></script>
+</head>
+<body>
+<section id="hero">
+  <canvas id="stage" role="img" aria-label="The view from behind the stumps at a night match. A ball comes down the pitch, leaving a trail that bends."></canvas>
+  <header><h1>Reverse Swing</h1><p>Bowl it faster and it bends the other way. <a href="https://github.com/TringyTrongy/overnight-lab/tree/main/reverse-swing">The science</a></p></header>
+  <p id="out" role="status" hidden><b id="far"></b><span id="way"></span></p>
+  <p id="flat">This browser can’t draw the pitch in 3D. The numbers and the sketch of the air still work.</p>
+  <div id="deck">
+    <figure><canvas id="air" role="img" aria-label="The ball seen from above in the oncoming air. Drag to turn the seam."></canvas></figure>
+    <div id="knobs">
+      <p id="tell"><b id="what"></b> <span id="why"></span></p>
+      <label><span>Speed <b><i id="kmh"></i> km/h</b></span><input type="range" id="speed" min="80" max="165" step="1"></label>
+      <label><span>Seam <b id="angle"></b></span><input type="range" id="seam" min="-45" max="45" step="1"></label>
+    </div>
+    <div id="acts">
+      <div role="group" aria-label="Ball"><button type="button" id="new">New ball</button><button type="button" id="old">Old ball</button></div>
+      <button type="button" id="bowl">Bowl</button><button type="button" id="face">Face it at full speed</button>
+    </div>
+  </div>
+</section>
+</body>
+</html>

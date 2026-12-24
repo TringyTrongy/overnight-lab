@@ -11,5 +11,6 @@ Things built in one night. Each folder is a self-contained project, and every pu
 | [firing-order](firing-order/) | Slow an engine down to a drum beat, move the bangs, and hear why a V8 burbles |
 | [fall-there](fall-there/) | Dig a tunnel between any two cities, let go, and beat the plane by hours with no engine |
 | [outrun-the-wind](outrun-the-wind/) | A cart with no engine that goes nearly three times as fast as the wind pushing it, raced against a balloon |
+| [reverse-swing](reverse-swing/) | Bowl a cricket ball a little faster and it bends the other way, seen from behind the stumps |
 | [regrow](regrow/) | A 3D creature of thousands of cells sharing one tiny neural network. Slice it and it grows back |
 | [beat-adam](beat-adam/) | Ski down the error of a real neural network, in fog, against the algorithms that train them |
