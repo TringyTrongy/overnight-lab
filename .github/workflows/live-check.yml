@@ -1,0 +1,23 @@
+name: Live check (beat-adam, regrow)
+on:
+  workflow_run:
+    workflows: [Deploy to Pages]
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  play:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save playwright@1.63.0
+        working-directory: beat-adam
+        env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1' }
+      - run: node test/live.mjs
+        working-directory: beat-adam
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: pictures, path: beat-adam/*.png, if-no-files-found: ignore }
