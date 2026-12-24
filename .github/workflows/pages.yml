@@ -24,6 +24,17 @@ jobs:
       # one above this line that writes into its own folder.
       - name: Stamp module addresses with this commit
         run: node .github/stamp.mjs "$GITHUB_SHA" standstill hold-still
+      # Sixteen Tunnels compiles its solver and bundles its page, then takes the
+      # place of its own source folder. If it fails, the other projects still go out.
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Build sixteen-tunnels
+        continue-on-error: true
+        run: |
+          (cd sixteen-tunnels && npm ci && npm run build)
+          mv sixteen-tunnels/dist "$RUNNER_TEMP/sixteen-tunnels"
+          rm -rf sixteen-tunnels
+          mv "$RUNNER_TEMP/sixteen-tunnels" sixteen-tunnels
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .

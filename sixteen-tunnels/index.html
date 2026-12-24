@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sixteen Tunnels: breeding a slipperier car</title>
+<meta name="description" content="Start with a brick. Sixteen variations go into sixteen simulated wind tunnels, the slipperiest become parents, and a car shape appears. It all runs in your browser.">
+<meta name="theme-color" content="#d3dcd9">
+<meta property="og:title" content="Sixteen Tunnels: breeding a slipperier car">
+<meta property="og:description" content="Start with a brick. Sixteen simulated wind tunnels breed it into a car, live in your browser.">
+<meta property="og:image" content="https://tringytrongy.github.io/overnight-lab/sixteen-tunnels/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<script type="module" src="/src/main.js"></script>
+</head>
+<body>
+<header>
+  <h1>Sixteen Tunnels</h1>
+  <p id="intro">Sixteen versions of a car, each in its own wind tunnel. The slipperiest eight become the parents of the next sixteen.</p>
+</header>
+<main>
+  <div class="hall">
+    <canvas id="wall" role="img" aria-label="Sixteen wind tunnels with smoke flowing over sixteen car shapes"></canvas>
+    <p class="about">Nobody tells it what a car looks like. It only knows that the body must cover a motor, four people and their luggage. The air is a flat slice at model scale, so read the percentages as one shape against another and not as figures for a real car. <a href="https://github.com/TringyTrongy/overnight-lab/tree/main/sixteen-tunnels">How it works</a></p>
+  </div>
+  <aside>
+    <section class="score">
+      <output id="drop">0%</output>
+      <p id="dropNote">Measuring the starting shape</p>
+      <div class="track" aria-hidden="true"><i id="bar"></i></div>
+    </section>
+    <section class="log">
+      <canvas id="chart" role="img" aria-label="Drag of every design in every generation"></canvas>
+      <canvas id="line" role="img" aria-label="The best shape of each generation, drawn over each other"></canvas>
+    </section>
+    <section class="controls">
+      <p id="startLabel">Start again from</p>
+      <div class="starts" role="group" aria-labelledby="startLabel">
+        <button type="button" data-start="brick">A brick</button>
+        <button type="button" data-start="saloon">A saloon</button>
+        <button type="button" data-start="pickup">A pickup</button>
+        <button type="button" id="own">Your drawing</button>
+      </div>
+      <button type="button" id="pause">Pause</button>
+    </section>
+  </aside>
+</main>
+<p class="hint" id="hint" role="status"></p>
+<noscript>Sixteen Tunnels needs JavaScript.</noscript>
+</body>
+</html>

@@ -1,0 +1,23 @@
+{
+  "name": "sixteen-tunnels",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Sixteen small wind tunnels breed a slipperier car, in your browser.",
+  "license": "MIT",
+  "scripts": {
+    "wasm": "asc assembly/flow.ts -o src/sim/flow.wasm -O3 --noAssert --enable simd --enable bulk-memory --runtime stub --initialMemory 1 --use abort=",
+    "dev": "npm run wasm && vite",
+    "build": "npm run wasm && vite build",
+    "preview": "vite preview",
+    "test": "npm run wasm && node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.3.2",
+    "assemblyscript": "^0.28.21",
+    "vite": "^8.4.6"
+  }
+}
