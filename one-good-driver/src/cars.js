@@ -3,6 +3,18 @@ import { ROAD, CARS, LENGTH, YOU } from './ring.js';
 
 const PAINT = ['#ffffff', '#1f7fa3', '#3d9450', '#d1402f', '#e9c98a', '#4a6fa5', '#a23a5c', '#ea8a24', '#4fa39c', '#b9b09c', '#8a6bb0'];
 
+/** A speed gauge round the inside of the disc: you, and everyone's average. */
+export function drawGauge(c, view, mine, average) {
+  const r = view.road - view.width * 0.5, at = (v) => Math.PI * (0.8 + 1.4 * Math.min(1, v / 11));
+  c.lineCap = 'round';
+  c.lineWidth = r * 0.055; c.strokeStyle = '#ecd9a6';
+  c.beginPath(); c.arc(view.x, view.y, r * 0.86, at(0), at(11)); c.stroke();
+  c.strokeStyle = '#f6b21b'; c.beginPath(); c.arc(view.x, view.y, r * 0.86, at(average - 0.75), at(average + 0.75)); c.stroke(); // aim here
+  const a = at(mine), good = Math.abs(mine - average) < 1;
+  c.fillStyle = good ? '#0b5673' : '#c4201d'; c.beginPath(); c.arc(view.x + Math.cos(a) * r * 0.86, view.y + Math.sin(a) * r * 0.86, r * 0.062, 0, 7); c.fill();
+  c.fillStyle = '#fff'; c.beginPath(); c.arc(view.x + Math.cos(a) * r * 0.86, view.y + Math.sin(a) * r * 0.86, r * 0.028, 0, 7); c.fill();
+}
+
 export function drawRoad(c, view, ring, braking) {
   const { x: X, y: Y, road, width } = view;
   c.clearRect(0, 0, view.w, view.h);

@@ -6,7 +6,7 @@
 
 ![Left: a red spiral winds out from the ring road. Right: the spiral has gone and the rings are yellow](docs/before-after.jpg)
 
-Cars drive clockwise round the road in the middle. Every ring outside it is a moment earlier, and red is where cars were crawling. A jam rolls backwards while the cars drive forwards, so it draws a spiral. When you drive well, the spiral fades out. The white thread is you.
+When the jam is gone, the page shows your time. Cars drive clockwise round the road in the middle. Every ring outside it is a moment earlier, and red is where cars were crawling. A jam rolls backwards while the cars drive forwards, so it draws a spiral. When you drive well, the spiral fades out. The white thread is you.
 
 ## This really happens
 

@@ -403,7 +403,7 @@ $('own').addEventListener('click', openSketch);
 for (const b of document.querySelectorAll('[data-start]')) {
   b.addEventListener('click', () => begin(b.dataset.start, [...START[b.dataset.start]]));
 }
-addEventListener('resize', () => { drawChart(); drawLine(); });
+addEventListener('resize', () => { if (state.start) { drawChart(); drawLine(); } });
 
 // ---------- each frame ----------
 

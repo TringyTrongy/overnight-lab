@@ -248,6 +248,8 @@ $('throttle').value = toSlider(state.base);
 speak();
 open();
 place();
+const chosen = document.querySelector('#engines [aria-pressed="true"]');
+if (chosen) $('engines').scrollLeft = chosen.offsetLeft - ($('engines').clientWidth - chosen.offsetWidth) / 2;
 addEventListener('resize', place);
 addEventListener('hashchange', open);
 document.fonts?.ready.then(place);
