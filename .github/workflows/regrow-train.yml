@@ -26,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix: { run: '${{ fromJSON(needs.plan.outputs.runs) }}' }
-    env: { NAME: '${{ matrix.run.name }}', TARGET: '${{ matrix.run.target }}', SECONDS_TO_RUN: '${{ matrix.run.seconds }}', SETTINGS: '${{ matrix.run.settings }}' }
+    env: { NAME: '${{ matrix.run.name }}', TARGET: '${{ matrix.run.target }}', SECONDS_TO_RUN: '${{ matrix.run.seconds }}', SETTINGS: '${{ matrix.run.settings }}', FROM: '${{ matrix.run.from }}' }
     steps:
       - uses: actions/checkout@v4
       - working-directory: regrow/train
@@ -40,5 +40,6 @@ jobs:
           mkdir -p nets out; cd out; git init -q -b "training/$NAME"; git config user.name github-actions; git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"; cd ..
           save() { cp nets/* out/; (cd out && git add -A && git commit -q --amend -m "Training $NAME" 2>/dev/null || git commit -q -m "Training $NAME"; git push -q -f origin "training/$NAME") || true; }
-          env $SETTINGS ./trainer "targets/$TARGET.bin" "nets/$TARGET.bin" 30000 - "$SECONDS_TO_RUN" > "nets/$TARGET.log" 2>&1 &
+          init=-; if [ -n "$FROM" ]; then git fetch -q --depth 1 origin "training/$FROM"; git show "FETCH_HEAD:$TARGET.bin" > start.bin; init=start.bin; fi  # carry on from an earlier run
+          env $SETTINGS ./trainer "targets/$TARGET.bin" "nets/$TARGET.bin" 30000 "$init" "$SECONDS_TO_RUN" > "nets/$TARGET.log" 2>&1 &
           pid=$!; while kill -0 $pid 2>/dev/null; do sleep 420; tail -1 "nets/$TARGET.log"; save; done; wait $pid; save
