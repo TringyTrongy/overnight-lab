@@ -1,0 +1,36 @@
+@font-face { font-family: Modak; src: url(fonts/modak.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: Baloo; src: url(fonts/baloo.woff2) format('woff2'); font-weight: 400 800; font-display: swap; }
+:root { --sky: #a5ecd0; --ink: #0b3b32; --rust: #ff6a3d; --paper: #fffdf4; --leaf: #148060; --sun: #ffd23f; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body { font: 500 18px/1.35 Baloo, system-ui, sans-serif; color: var(--ink); background: var(--sky); overflow: hidden; user-select: none; -webkit-user-select: none; -webkit-text-size-adjust: 100%; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+#ride { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+header { position: fixed; left: 34px; top: 14px; }
+h1 { font: 400 84px/1 Modak, sans-serif; color: var(--rust); -webkit-text-stroke: 7px var(--ink); paint-order: stroke fill; }
+#bench { position: fixed; left: 34px; top: 112px; display: grid; grid-template-columns: 290px 440px; gap: 26px; }
+#sheet { background: var(--paper); border: 4px solid var(--ink); border-radius: 22px; height: 290px; box-shadow: 0 7px 0 var(--ink); }
+#pad { width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; border-radius: 18px; }
+#say { min-height: 5.1em; font-size: 19px; } #say b { display: block; font-weight: 800; font-size: 27px; line-height: 1.12; }
+#shapes { display: flex; gap: 8px; margin-top: 10px; } #shapes button { width: 58px; height: 58px; border-radius: 16px; background: rgba(255,253,244,.6); } #shapes button[aria-pressed=true] { background: var(--paper); box-shadow: inset 0 0 0 3px var(--ink); } #shapes svg { width: 40px; height: 40px; display: block; margin: auto; }
+#roads { display: inline-grid; grid-template-columns: 1fr 1fr; background: var(--ink); border-radius: 27px; padding: 4px; margin-top: 14px; } #roads button { min-height: 46px; padding: 3px 22px 0; border-radius: 23px; color: var(--paper); font-weight: 700; font-size: 19px; } #roads [aria-pressed=true] { background: var(--sun); color: var(--ink); }
+#own span + span { display: none; }
+#more { margin-top: 8px; font-size: 17px; } #more button, #more a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; padding: 8px 14px 8px 0; display: inline-block; }
+@media (max-width: 860px) {
+  header { left: 16px; top: 8px; } h1 { font-size: 50px; -webkit-text-stroke-width: 5px; }
+  #bench { left: 16px; right: 16px; top: 64px; grid-template-columns: min(46vw, 230px) minmax(0, 1fr); gap: 14px; }
+  #sheet { height: min(46vw, 230px); border-width: 3px; box-shadow: 0 5px 0 var(--ink); }
+  #side { display: contents; } #say { grid-column: 1 / 3; order: 3; font-size: 16px; min-height: 4.1em; } #say b { font-size: 20px; }
+  #shapes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; gap: 6px; align-content: start; } #shapes button { width: 100%; height: calc((min(46vw, 230px) - 60px) / 2); min-height: 44px; }
+  #roads { order: 2; position: absolute; right: 0; top: calc(min(46vw, 230px) - 48px); width: calc(100% - min(46vw, 230px) - 14px); margin: 0; border-radius: 24px; } #roads button { padding: 2px 2px 0; font-size: 15px; min-height: 40px; }
+  #own span { display: none; } #own span + span { display: inline; }
+  #more { position: fixed; top: 16px; right: 16px; margin: 0; font-size: 15px; } #more button { padding: 8px 0; } #more a { display: none; }
+}
+@media (max-height: 640px) and (min-width: 700px) {
+  header { left: 20px; top: 4px; } h1 { font-size: 44px; -webkit-text-stroke-width: 5px; }
+  #bench { left: 20px; top: 54px; grid-template-columns: 160px 400px; gap: 18px; } #sheet { height: 160px; }
+  #side { display: block; } #say { font-size: 14px; min-height: 4em; } #say b { font-size: 18px; } #shapes { display: flex; margin-top: 4px; } #shapes button { width: 44px; height: 44px; min-height: 0; } #shapes svg { width: 30px; height: 30px; }
+  #roads { position: static; width: auto; margin-top: 6px; } #roads button { min-height: 38px; font-size: 15px; padding: 2px 14px 0; } #more { position: fixed; right: 20px; top: 10px; }
+}
+@media (max-width: 380px) { h1 { font-size: 42px; } #shapes svg { width: 34px; height: 34px; } #roads button { font-size: 13px; } #more { top: 12px; } }

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Any Wheel</title>
+<meta name="description" content="Draw a wheel of any shape. You get the road it rides on without a single bump.">
+<meta name="theme-color" content="#a5ecd0">
+<meta property="og:title" content="Any Wheel">
+<meta property="og:description" content="Draw a wheel of any shape. You get the road it rides on without a single bump, and the chai stays in the glass.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://tringytrongy.github.io/overnight-lab/any-wheel/docs/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="docs/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/modak.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="src/main.js"></script>
+</head>
+<body>
+<canvas id="ride" role="img" aria-label="A cart carrying a glass of chai, rolling on two wheels of the shape you drew"></canvas>
+<header><h1>Any Wheel</h1></header>
+<section id="bench">
+  <div id="sheet"><canvas id="pad" role="img" aria-label="Drawing paper. Draw a closed shape to make a wheel, or drag the dot to move its axle."></canvas></div>
+  <div id="side">
+    <p id="say" role="status"><b id="what"></b> <span id="why"></span></p>
+    <div id="shapes" role="group" aria-label="Ready-made wheels"></div>
+    <div id="roads" role="group" aria-label="Road"><button type="button" id="own" aria-pressed="true"><span>Its own</span><span>Own</span> road</button><button type="button" id="flat" aria-pressed="false">Flat road</button></div>
+    <p id="more"><button type="button" id="share">Send this wheel</button> <a href="https://github.com/TringyTrongy/overnight-lab/tree/main/any-wheel">How it works</a></p>
+  </div>
+</section>
+</body>
+</html>
