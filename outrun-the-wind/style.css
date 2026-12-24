@@ -95,3 +95,5 @@ main a { color: var(--sky); font-weight: 700; text-underline-offset: 3px; }
   #ask { right: 20px; bottom: calc(100% + 8px); } #ask a, #take { min-height: 44px; font-size: 16px; padding: 6px 14px 8px; }
   #end { padding: 6px 20px; } #end p { font-size: 14px; } #end button { min-height: 44px; font-size: 16px; padding: 4px 14px 6px; }
 }
+@media (max-width: 400px) and (orientation: portrait) { #shift p { font-size: 12.5px; } }
+@media (max-width: 400px) and (orientation: portrait) { header p { font-size: 13.5px; } }

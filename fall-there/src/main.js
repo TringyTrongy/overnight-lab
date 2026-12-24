@@ -123,6 +123,7 @@ function tag(q, p, trip) {
   const x = Math.max(area.x + 4, Math.min(area.x + area.w - w - 4, q[0] - w / 2));
   let y = q[1] + (small ? 16 : 24);
   if (y + h > area.y + area.h) y = q[1] - h - (small ? 16 : 24);
+  if (y < area.y + 4) y = area.y + area.h - h - 4; // no room above or below the car on a short screen
   card = { x, y, w, h };
   ctx.fillStyle = INK; ctx.beginPath(); ctx.roundRect(x, y, w, h, 12); ctx.fill();
   ctx.textAlign = 'left'; ctx.textBaseline = 'middle';

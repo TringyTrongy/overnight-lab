@@ -52,3 +52,4 @@ input::-moz-range-thumb { width: 32px; height: 32px; border-radius: 50%; backgro
   #deck { grid-template-columns: 110px minmax(0, 1fr) 190px; gap: 16px; padding: 10px 20px 8px; } #air { height: 124px; } #tell { min-height: 3.7em; font-size: 13.5px; } #tell b { font-size: 17px; margin: 0; }
   label > span { font-size: 14px; line-height: 1.1; } input[type=range] { height: 36px; } #acts { gap: 6px; } button, #bowl { min-height: 38px; font-size: 14px; padding: 3px 8px 1px; } #bowl { font-size: 20px; }
 }
+@media (max-width: 400px) and (orientation: portrait) { h1 { font-size: 33px; } header a { top: 0; } }
