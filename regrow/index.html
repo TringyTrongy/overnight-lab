@@ -48,8 +48,8 @@
   </fieldset>
   <label>Training<output id="schoolOut"></output><input id="school" type="range" min="0" max="6" step="1" value="6"></label>
   <p class="hint">Grow it again with the network from earlier in its training.</p>
-  <label>Scramble the network<output id="scrOut">0%</output><input id="scr" type="range" min="0" max="30" step="1" value="0"></label>
-  <p class="hint">Adds random noise to every weight, then regrows.</p>
+  <label>Scramble the network<output id="scrOut">0%</output><input id="scr" type="range" min="0" max="15" step="1" value="0"></label>
+  <p class="hint">Adds random noise to every weight, then regrows. Around 5% makes mutants.</p>
   <label>Speed<output id="rateOut">24 steps/s</output><input id="rate" type="range" min="4" max="60" step="4" value="24"></label>
 </aside>
 
@@ -68,7 +68,7 @@
   <h2>No cell knows what it is building</h2>
   <p>Each cube is a cell holding 16 numbers: three for colour, one for “am I alive”, and twelve that nobody assigned a meaning to. Training found uses for them.</p>
   <p>At every step about half the cells wake up, look at their six touching neighbours, pass what they see through a small neural network, and adjust their own 16 numbers. Every cell runs the same network, and it has just <b>9,312 weights</b>. There is no shape file in there and no cell in charge.</p>
-  <p>To train it, I let one cell grow for 60 to 92 steps, compared the result with the creature I modelled, and pushed the error back through every step and every cell. Then I kept slicing pieces off mid-training, so the network also had to learn how to repair itself.</p>
+  <p>In training, a single cell was left to grow for 60 to 92 steps, the result was compared with a hand-made model of the creature, and the error was pushed back through every step and every cell. Once that worked, pieces were sliced off mid-training, so the network also had to learn repair.</p>
   <h3>Training error for <span id="curveName"></span></h3>
   <canvas id="curve" role="img" aria-label="Training error falling over time"></canvas>
   <h3>What runs where</h3>
