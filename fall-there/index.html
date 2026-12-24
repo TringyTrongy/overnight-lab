@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fall There</title>
+<meta name="description" content="Pick two cities, dig a tunnel between them and let go. Gravity takes you there in under 43 minutes, with no engine.">
+<meta name="theme-color" content="#f7b7c3">
+<meta property="og:title" content="Fall There">
+<meta property="og:description" content="Any two cities on Earth are under 43 minutes apart, if you fall. Pick yours.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://tringytrongy.github.io/overnight-lab/fall-there/docs/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="docs/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/bagel-fat-one.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="src/main.js"></script>
+</head>
+<body>
+<canvas id="earth" aria-hidden="true"></canvas>
+<canvas id="over" role="img" aria-label="The Earth cut in half, with two tunnels between the two cities"></canvas>
+<div id="column" aria-hidden="true"></div>
+<header>
+  <h1>Fall There</h1>
+  <p>Dig a tunnel between two cities and let go. Gravity does the rest.</p>
+</header>
+<form id="trip" autocomplete="off">
+  <div class="place"><label for="from">From</label><input id="from" type="text" role="combobox" aria-expanded="false" aria-controls="list" spellcheck="false" enterkeyhint="done"></div>
+  <div class="place"><label for="to">To</label><input id="to" type="text" role="combobox" aria-expanded="false" aria-controls="list" spellcheck="false" enterkeyhint="done"></div>
+  <ul id="list" role="listbox" hidden></ul>
+  <button type="button" id="any">Surprise me</button>
+  <p id="note">No air, no friction, and walls that don't melt. The Earth and the times are real. <a href="https://github.com/TringyTrongy/overnight-lab/tree/main/fall-there">How it works</a></p>
+</form>
+<section id="panel">
+  <p id="tale" role="status"></p>
+  <ol id="race">
+    <li data-way="quickest"><i></i><span>Quickest tunnel</span><b></b><small></small></li>
+    <li data-way="straight"><i></i><span>Straight tunnel</span><b></b><small></small></li>
+    <li data-way="plane"><i></i><span>Plane</span><b></b><small></small></li>
+  </ol>
+  <input type="range" id="clock" min="0" max="1000" value="0" aria-label="Time since letting go">
+  <div class="go"><button type="button" id="drop">Let go</button><button type="button" id="share">Copy link</button></div>
+</section>
+<noscript>Fall There needs JavaScript.</noscript>
+</body>
+</html>

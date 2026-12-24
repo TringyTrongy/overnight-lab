@@ -1,0 +1,85 @@
+@font-face { font-family: 'Bagel Fat One'; src: url(fonts/bagel-fat-one.woff2) format('woff2'); font-display: block; }
+@font-face { font-family: 'Familjen Grotesk Variable'; src: url(fonts/familjen-grotesk.woff2) format('woff2'); font-weight: 400 700; font-display: swap; }
+:root { --page: #f7b7c3; --ink: #2a1746; --plate: #fff5e0; --hot: #d8333c; --pad: clamp(16px, 2.6vw, 40px); }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; }
+body { background: var(--page); color: var(--ink); font: 500 18px/1.38 'Familjen Grotesk Variable', system-ui, sans-serif; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; }
+#over { touch-action: none; cursor: grab; }
+header, #trip, #panel, #column { position: fixed; }
+#column { left: 0; top: 0; bottom: 0; width: calc(clamp(280px, 25vw, 372px) + var(--pad) * 2); background: var(--page); border-right: 4px solid var(--ink); }
+header, #trip, #panel { left: var(--pad); width: clamp(280px, 25vw, 372px); }
+header { top: clamp(10px, 2vw, 26px); pointer-events: none; }
+h1 { font: 400 clamp(46px, 5.8vw, 90px)/0.9 'Bagel Fat One', sans-serif; letter-spacing: -0.02em; }
+header p { margin-top: 12px; }
+button, input { font: inherit; color: inherit; }
+button { border: 0; cursor: pointer; border-radius: 999px; min-height: 44px; padding: 8px 20px; font-weight: 700; background: var(--plate); }
+button:hover { background: #fff; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+#trip { top: 31vh; display: grid; grid-template-columns: 1fr; gap: 8px; }
+.place { display: flex; align-items: center; background: var(--plate); border-radius: 14px; padding: 0 6px 0 16px; }
+.place label { width: 48px; font-weight: 700; }
+.place input { flex: 1; min-width: 0; border: 0; background: none; height: 50px; font-size: 20px; font-weight: 700; padding: 0 8px; border-radius: 10px; text-overflow: ellipsis; }
+#any { justify-self: start; background: none; padding: 4px 0; text-decoration: underline; text-underline-offset: 4px; min-height: 40px; }
+#any:hover { color: var(--hot); background: none; }
+#list { position: absolute; z-index: 2; left: 0; right: 0; list-style: none; padding: 6px; background: #fff; border-radius: 14px; max-height: 290px; overflow: auto; box-shadow: 0 6px 0 rgba(42, 23, 70, 0.25); }
+#list li { padding: 10px 12px; border-radius: 9px; cursor: pointer; display: flex; justify-content: space-between; gap: 12px; font-weight: 700; }
+#list li span { font-weight: 500; opacity: 0.75; text-align: right; }
+#list li[aria-selected='true'] { background: var(--page); }
+#note { font-size: 15.5px; line-height: 1.32; }
+#note a { color: inherit; font-weight: 700; }
+#panel { bottom: clamp(14px, 2vw, 28px); display: grid; gap: 12px; }
+#tale { font-size: 21px; line-height: 1.24; font-weight: 700; min-height: 3.7em; display: flex; align-items: end; }
+#race { list-style: none; padding: 0; display: grid; gap: 5px; }
+#race li { display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 0 8px; }
+#race i { width: 26px; height: 14px; border-radius: 7px; border: 3px solid var(--ink); }
+[data-way='quickest'] i { background: #fff; }
+[data-way='straight'] i { background: #ff8ba0; }
+[data-way='plane'] i { background: var(--ink); height: 6px !important; border-width: 0 !important; }
+#race b { font: 400 25px/1.1 'Bagel Fat One', sans-serif; font-variant-numeric: tabular-nums; }
+#race small { grid-column: 2 / -1; font-size: 15px; line-height: 1.2; }
+#race small:empty { display: none; }
+#race .won b { color: #a3131f; }
+.go { display: flex; gap: 8px; }
+#drop { background: var(--ink); color: #fff; font: 400 23px/1 'Bagel Fat One', sans-serif; padding: 13px 30px 13px; flex: 1; }
+#drop:hover { background: var(--hot); }
+#clock { -webkit-appearance: none; appearance: none; width: 100%; height: 30px; background: none; margin: 0; cursor: pointer; }
+#clock::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: var(--ink); }
+#clock::-moz-range-track { height: 8px; border-radius: 4px; background: var(--ink); }
+#clock::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -9px; border-radius: 50%; background: #fff; border: 4px solid var(--ink); }
+#clock::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 4px solid var(--ink); }
+@media (max-width: 860px) and (orientation: portrait) {
+  body { font-size: 16px; }
+  header, #trip, #panel { left: 14px; right: 14px; width: auto; }
+  h1 { font-size: 42px; }
+  #note { display: none; }
+  #column { right: 0; bottom: auto; width: auto; height: 164px; border-right: 0; border-bottom: 3px solid var(--ink); }
+  #panel::before { content: ''; position: absolute; z-index: -1; inset: -8px -14px -20px; background: var(--page); border-top: 3px solid var(--ink); }
+  header p { margin-top: 4px; line-height: 1.25; }
+  #trip { top: 104px; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .place { display: block; padding: 5px 4px 0 10px; }
+  .place label { font-size: 13px; line-height: 1; display: block; }
+  .place input { height: 34px; width: 100%; font-size: 17px; padding: 0; }
+  #any { position: absolute; right: 0; top: -96px; min-height: 44px; font-size: 15px; }
+  #panel { gap: 8px; }
+  #tale { font-size: 18px; min-height: 2.5em; align-items: center; }
+  #race { gap: 2px; }
+  #race b { font-size: 21px; }
+  #race small { font-size: 13.5px; }
+  #drop { font-size: 21px; }
+}
+@media (max-height: 700px) and (orientation: landscape) {
+  body { font-size: 15px; line-height: 1.25; }
+  header p, #any, #note, #race small { display: none; }
+  h1 { font-size: 36px; }
+  header { top: 8px; }
+  #trip { top: 54px; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .place { display: block; padding: 4px 4px 0 10px; }
+  .place label { font-size: 12px; line-height: 1; display: block; }
+  .place input { height: 30px; width: 100%; font-size: 15px; padding: 0; }
+  #panel { gap: 5px; bottom: 8px; }
+  #tale { font-size: 16px; min-height: 2.5em; }
+  #race { gap: 0; }
+  #race b { font-size: 18px; }
+  #drop { font-size: 18px; padding: 8px; }
+}
