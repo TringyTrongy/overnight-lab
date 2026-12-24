@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>One Good Driver</title>
+<meta name="description" content="Twenty-two cars on a ring road, and a traffic jam that nobody caused. You're in the white car. Can you make it disappear?">
+<meta name="theme-color" content="#f6b21b">
+<meta property="og:title" content="One Good Driver">
+<meta property="og:description" content="A traffic jam that nobody caused, and one car that can make it disappear. You're driving it.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://tringytrongy.github.io/overnight-lab/one-good-driver/docs/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="docs/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/shrikhand.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="src/main.js"></script>
+</head>
+<body>
+<canvas id="past" aria-hidden="true"></canvas>
+<canvas id="road" role="img" aria-label="Twenty-two cars driving round a ring road, seen from above"></canvas>
+<header>
+  <h1>One Good Driver</h1>
+  <p>Twenty-two cars, one ring road and a jam that nobody caused. You're in the white car. Make it disappear.</p>
+</header>
+<div id="hub">
+  <p id="speed"><b id="kmh">0</b><span>km/h</span></p>
+  <p id="average"></p>
+</div>
+<section id="panel">
+  <p id="say" role="status"></p>
+  <div id="wheel" role="radiogroup" aria-label="Who drives the white car?">
+    <span id="who">Who drives the white car?</span>
+    <button type="button" role="radio" data-driver="you" aria-checked="false">You</button>
+    <button type="button" role="radio" data-driver="people" aria-checked="true">Someone in a hurry</button>
+    <button type="button" role="radio" data-driver="robot" aria-checked="false">Someone patient</button>
+  </div>
+  <p id="legend"><i></i>Every ring outside the road is a moment earlier. Red is where cars were crawling.</p>
+</section>
+<noscript>One Good Driver needs JavaScript.</noscript>
+</body>
+</html>

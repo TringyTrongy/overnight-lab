@@ -1,0 +1,55 @@
+@font-face { font-family: Shrikhand; src: url(fonts/shrikhand.woff2) format('woff2'); font-display: block; }
+@font-face { font-family: Anek; src: url(fonts/anek-latin.woff2) format('woff2'); font-weight: 100 800; font-display: swap; }
+:root { --page: #f6b21b; --ink: #2a1510; --cream: #fff2cf; --blue: #0b5673; --red: #c4201d; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; }
+body { background: var(--page); color: var(--ink); font: 500 19px/1.35 Anek, system-ui, sans-serif; user-select: none; -webkit-user-select: none; touch-action: none; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+header, #panel { position: fixed; left: clamp(18px, 3vw, 48px); width: min(350px, 27vw); }
+header { top: clamp(18px, 3.4vw, 48px); pointer-events: none; }
+h1 { font: 400 clamp(26px, min(5.7vw, 9.6vh), 92px)/0.92 Shrikhand, Georgia, serif; letter-spacing: -0.01em; }
+header p { margin-top: 18px; }
+#panel { bottom: clamp(18px, 3vw, 44px); display: grid; gap: 18px; }
+#say { font-weight: 700; font-size: 23px; line-height: 1.2; min-height: 3.6em; display: flex; align-items: end; }
+#wheel { display: grid; gap: 7px; }
+#who { font-weight: 600; }
+button { font: inherit; font-weight: 650; color: inherit; min-height: 46px; padding: 8px 16px 6px; border: 0; border-radius: 8px; background: var(--cream); text-align: left; cursor: pointer; }
+button:hover { background: #fff; }
+button[aria-checked='true'] { background: var(--blue); color: #fff; }
+button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+#legend { font-size: 16px; }
+#hub { position: fixed; transform: translate(-50%, -50%); text-align: center; pointer-events: none; }
+#speed { font-weight: 600; line-height: 1; }
+#kmh { display: block; font: 400 clamp(64px, 11vmin, 112px)/0.85 Shrikhand, Georgia, serif; font-variant-numeric: tabular-nums; }
+#average { margin-top: 10px; font-size: 17px; line-height: 1.2; }
+@media (max-width: 860px) and (orientation: portrait) {
+  body { font-size: 16px; line-height: 1.28; }
+  header, #panel { left: 16px; right: 16px; width: auto; }
+  header { top: 14px; }
+  h1 { font-size: 40px; }
+  header p { margin-top: 8px; }
+  #panel { bottom: 14px; gap: 10px; }
+  #say { font-size: 19px; min-height: 2.4em; }
+  #wheel { grid-template-columns: 0.6fr 1.1fr 1.1fr; }
+  #who { grid-column: 1 / -1; }
+  button { text-align: center; padding: 6px 6px 4px; line-height: 1.1; }
+  #legend { font-size: 14px; }
+  #kmh { font-size: 52px; }
+  #average { font-size: 14px; margin-top: 4px; }
+}
+@media (max-height: 760px) and (orientation: landscape) {
+  body { font-size: 17px; }
+  header p { margin-top: 10px; }
+  #legend { display: none; }
+  #say { font-size: 20px; }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  body { font-size: 15px; }
+  header { top: 14px; }
+  header p, #who { display: none; }
+  #panel { bottom: 12px; gap: 8px; }
+  #wheel { gap: 5px; }
+  #say { font-size: 16px; }
+  #kmh { font-size: 46px; }
+  button { padding: 4px 12px 2px; min-height: 44px; }
+}
