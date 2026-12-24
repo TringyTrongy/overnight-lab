@@ -17,5 +17,6 @@ Things built in one night. Each folder is a self-contained project, and every pu
 | [grow-a-bridge](grow-a-bridge/) | A root bridge that works out its own shape, and heals when you cut it |
 | [seventy-hairpins](seventy-hairpins/) | Drive a three-wheeled auto up 70 hairpin bends, in the rain and then above the clouds. Go too fast and it tips |
 | [kite-fight](kite-fight/) | A rooftop kite fight on one button, where the string that keeps running cuts the one that stops |
+| [eighty-paddles](eighty-paddles/) | A Kerala snake boat race where you keep the beat for eighty paddlers, and too quick a beat makes them collide |
 | [regrow](regrow/) | A 3D creature of thousands of cells sharing one tiny neural network. Slice it and it grows back |
 | [beat-adam](beat-adam/) | Ski down the error of a real neural network, in fog, against the algorithms that train them |

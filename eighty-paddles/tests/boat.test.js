@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { boat, pound, row, together, drummer, dice, seat, blade, CREW, SEAT, REACH, COURSE, MASS, DRAG } from '../src/boat.js';
+const DT = 1 / 60, ramp = (to, t = 14) => (b) => 62 + (to - 62) * Math.min(1, b.t / t);
+function race(plan, { shake = 0.012, seed = 1, far = COURSE } = {}) { const b = boat(seed), hit = drummer(b, plan, shake, dice(seed + 9)); let top = 0, least = 1; while (b.x < far && b.t < 400) { hit(); row(b, DT); top = Math.max(top, b.v); if (b.t > 8) least = Math.min(least, together(b)); } return { b, t: b.t, top, least }; }
+
+test('nobody moves until the pole comes down', () => { const b = boat(); for (let i = 0; i < 300; i++) row(b, DT); assert.equal(b.x, 0); });
+test('a steady beat brings eighty different people together', () => { const r = race(ramp(100)); assert.ok(r.least > 0.95, `${r.least}`); assert.equal(r.b.clashes, 0); });
+test('a quicker beat is a quicker boat, up to a point', () => { const [a, b, c, d] = [80, 95, 110, 128].map((n) => race(ramp(n)).t); assert.ok(a > b && b > c, `${a} ${b} ${c}`); assert.ok(d > c + 10, `${d} should be much slower than ${c}`); });
+test('too quick, and they come apart and paddles hit', () => { const r = race(ramp(128)); assert.ok(r.least < 0.6); assert.ok(r.b.clashes > 500); assert.ok(r.b.fresh < 0.1); });
+test('shaky hands on the pole cost you time', () => { const mean = (shake) => [1, 2, 3, 4].reduce((s, seed) => s + race(ramp(110), { shake, seed }).t / 4, 0); assert.ok(mean(0.09) > mean(0.01) + 2); });
+test('stop pounding, and they drift apart', () => { const b = boat(4), hit = drummer(b, ramp(105), 0.01, dice(3)); while (b.t < 25) { hit(); row(b, DT); } const before = together(b); for (let i = 0; i < 60 * 25; i++) row(b, DT); assert.ok(before > 0.95 && together(b) < before - 0.05, `${before} then ${together(b)}`); });
+test('the beat reaches the ends of the boat late, so the stroke runs along it like a wave', () => { let mid = 0, ends = 0; for (let seed = 1; seed <= 12; seed++) { const b = boat(seed), hit = drummer(b, ramp(105), 0.005, dice(seed)); while (b.t < 30) { hit(); row(b, DT); } for (let k = 0; k < 40; k++) { hit(); row(b, DT); const c = Math.atan2(b.phase.reduce((s, p) => s + Math.sin(p), 0), b.phase.reduce((s, p) => s + Math.cos(p), 0)), off = (i) => { const d = b.phase[i] - c; return d - Math.PI * 2 * Math.round(d / (Math.PI * 2)); }; for (let i = 0; i < 12; i++) { mid += off(34 + i); ends += off(i); } } } assert.ok(ends < mid, `${ends} ${mid}`); });
+test('paddles only hit when they really would', () => { const b = boat(2); for (let i = 0; i < CREW; i++) assert.ok(i < 2 || Math.abs(seat(i) - seat(i - 2) - SEAT) < 1e-9); b.phase.fill(1); for (let i = 0; i + 2 < CREW; i++) assert.ok(blade(b, i + 2) - blade(b, i) > 0.7); assert.ok(2 * REACH > SEAT); });
+test('it coasts to a stop at the rate that the water says', () => { const b = boat(); b.v = 4; for (let i = 0; i < 600; i++) row(b, DT); const want = 4 / (1 + (4 * DRAG * 10) / MASS); assert.ok(Math.abs(b.v - want) < 0.02, `${b.v} ${want}`); });

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Eighty Paddles</title>
+<meta name="description" content="A Kerala snake boat race. You don’t paddle. You keep the beat for the eighty people who do.">
+<meta name="theme-color" content="#123c2e">
+<meta property="og:title" content="Eighty Paddles">
+<meta property="og:description" content="A Kerala snake boat race. You don’t paddle. You keep the beat for the eighty people who do.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://tringytrongy.github.io/overnight-lab/eighty-paddles/docs/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="docs/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/shrikhand.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="src/main.js"></script>
+</head>
+<body data-mode="show">
+<canvas id="stage" role="img" aria-label="Four long black snake boats racing through palm-lined backwaters, eighty paddlers in each."></canvas>
+<div id="pad" aria-hidden="true"></div>
+<p id="wait">Everyone’s getting in…</p>
+<section id="hud" aria-hidden="true"><p id="place"></p><p id="left"></p><div id="drum"><b id="rate"></b><span>beats a minute</span></div><div id="bars"><div id="tight"><span>together</span><i></i></div><div id="fresh"><span>strength</span><i></i></div></div></section>
+<p id="note" role="status"></p>
+<main id="card">
+  <h1>Eighty Paddles</h1>
+  <p>You’re in the middle of a Kerala snake boat, and you don’t paddle. You bring the pole down, and eighty people row to it.</p>
+  <button type="button" id="go">Race</button>
+</main>
+<section id="end"><h2 id="sum"></h2><p id="how"></p><button type="button" id="again">Race again</button></section>
+<nav><button type="button" id="quit">Stop</button><button type="button" id="mute">Sound is on</button><a href="https://github.com/TringyTrongy/overnight-lab/tree/main/eighty-paddles">How it works</a></nav>
+<p id="no3d">This one needs 3D graphics, and this browser doesn’t have them switched on.</p>
+</body>
+</html>
