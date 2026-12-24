@@ -1,4 +1,4 @@
-name: Live check (beat-adam, regrow)
+name: Live check (beat-adam, regrow, noise-loom)
 on:
   workflow_run:
     workflows: [Deploy to Pages]

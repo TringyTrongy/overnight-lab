@@ -1,0 +1,32 @@
+@font-face { font-family: YoungSerif; src: url(fonts/young-serif.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: Instrument; src: url(fonts/instrument-sans.woff2) format('woff2'); font-weight: 400 700; font-display: swap; }
+:root { --ink: #1b1b1f; --sun: #ffce2e; --deep: #f5b800; --pad: clamp(18px, 2.6vw, 40px); }
+* { box-sizing: border-box; margin: 0; } [hidden] { display: none !important; }
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+body { background: var(--sun); color: var(--ink); font: 500 17px/1.45 Instrument, system-ui, sans-serif; display: grid; grid-template-columns: minmax(380px, 39vw) 1fr; -webkit-tap-highlight-color: transparent; }
+button, a, input, label { font: 600 16px/1 Instrument, sans-serif; color: inherit; }
+button { border: 0; background: none; min-height: 44px; padding: 0 14px; border-radius: 10px; cursor: pointer; } button:hover, nav a:hover { background: rgb(27 27 31 / .1); }
+:focus-visible { outline: 3px solid #2746ff; outline-offset: 2px; }
+#side { padding: var(--pad); display: flex; flex-direction: column; justify-content: center; gap: clamp(12px, 2.2vh, 24px); min-height: 0; }
+h1, h2 { font-family: YoungSerif, serif; font-weight: 400; letter-spacing: -.02em; line-height: .95; text-wrap: balance; }
+h1 { font-size: clamp(44px, min(5.4vw, 9.6vh), 104px); }
+#blurb { max-width: 32em; text-wrap: pretty; }
+#desk { display: flex; gap: 12px; } #paper { position: relative; width: min(100% - 62px, 42vh, 430px); aspect-ratio: 1; background: #fff; border-radius: 14px; overflow: hidden; }
+#pad { width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; } #empty { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; color: #6d6d78; }
+#kit { display: flex; flex-direction: column; justify-content: space-between; align-items: center; width: 50px; } #inks { display: grid; gap: 4px; }
+#inks button { width: 44px; min-height: 44px; padding: 0; display: grid; place-items: center; } #inks button::before { content: ''; width: 26px; height: 26px; border-radius: 50%; background: var(--c); transition: transform .15s; } #inks [aria-checked=true]::before { transform: scale(1.2); box-shadow: 0 0 0 3px var(--sun), 0 0 0 6px var(--ink); }
+#kit #clear { padding: 0 4px; text-decoration: underline; text-underline-offset: 4px; }
+#more { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } #say { height: 46px; width: 168px; border: 2px solid var(--ink); background: none; border-radius: 10px; padding: 0 12px; } #say::placeholder { color: #4d4218; opacity: 1; } .ex { display: flex; gap: 2px; } .ex button { background: var(--deep); padding: 0 13px; margin-right: 4px; } .ex button:hover { background: #e5aa00; }
+#stage { position: relative; background: #fff; min-width: 0; min-height: 0; } #loom { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; } #loom:active { cursor: grabbing; }
+nav { position: absolute; top: calc(var(--pad) * .5); right: calc(var(--pad) * .6); display: flex; } nav a { min-height: 44px; padding: 0 14px; display: inline-flex; align-items: center; text-decoration: none; border-radius: 10px; }
+#bar { position: absolute; left: var(--pad); right: var(--pad); bottom: calc(var(--pad) + 62px); display: flex; align-items: center; gap: 12px; } #time { flex: 1; height: 44px; accent-color: var(--ink); cursor: pointer; min-width: 60px; }
+#play { width: 48px; padding: 0; background: var(--sun); display: grid; place-items: center; flex: none; } #play:hover { background: var(--deep); } svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+dl { position: absolute; left: var(--pad); right: var(--pad); bottom: calc(var(--pad) * .7); display: flex; gap: clamp(18px, 3vw, 48px); align-items: end; } dt { font-size: 14px; color: #5a5a66; } dd { margin: 0; font: 700 25px/1.1 Instrument, sans-serif; font-variant-numeric: tabular-nums; min-width: 3.4em; } #forget { margin-left: auto; text-decoration: underline; text-underline-offset: 4px; margin-right: -14px; }
+dialog { width: min(660px, 100vw); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto; border: 0; padding: clamp(24px, 5vw, 58px); color: var(--ink); background: #fff; font-size: 18px; line-height: 1.55; } dialog::backdrop { background: rgb(27 27 31 / .4); }
+dialog form { position: sticky; top: 0; height: 0; display: flex; justify-content: flex-end; } dialog form button { background: var(--sun); } dialog h2 { font-size: clamp(34px, 5vw, 52px); padding-right: 90px; } dialog h3 { margin-top: 1.7em; font-size: 20px; } dialog p { margin-top: .9em; max-width: 34em; } dialog a { font: inherit; }
+@media (max-aspect-ratio: 1/1) {
+  :root { --pad: 16px; } body { grid-template: minmax(0, 1fr) auto / 1fr; font-size: 16px; } #stage { order: -1; } #side { padding: 14px 16px max(14px, env(safe-area-inset-bottom)); gap: 10px; } h1 { font-size: clamp(30px, 8.6vw, 64px); } #blurb { display: none; }
+  #paper { width: min(100% - 62px, 33vh); } #desk { justify-content: center; } #inks { gap: 0; } #inks button { min-height: 38px; } #more { flex-wrap: nowrap; justify-content: center; } #say { width: 0; flex: 1; min-width: 100px; } .ex button { padding: 0 10px; font-size: 15px; }
+  #bar { bottom: 58px; gap: 8px; } dl { bottom: 8px; } dt { font-size: 13px; } dd { font-size: 19px; } #stage .long { display: none; } dl { gap: 20px; } nav { top: 4px; right: 4px; }
+}
+@media (max-height: 640px) and (min-aspect-ratio: 1/1) { #blurb { display: none; } }

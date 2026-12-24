@@ -20,3 +20,4 @@ Things built in one night. Each folder is a self-contained project, and every pu
 | [eighty-paddles](eighty-paddles/) | A Kerala snake boat race where you keep the beat for eighty paddlers, and too quick a beat makes them collide |
 | [regrow](regrow/) | A 3D creature of thousands of cells sharing one tiny neural network. Slice it and it grows back |
 | [beat-adam](beat-adam/) | Ski down the error of a real neural network, in fog, against the algorithms that train them |
+| [noise-loom](noise-loom/) | Draw something and watch a small neural network learn to weave random dots into it |

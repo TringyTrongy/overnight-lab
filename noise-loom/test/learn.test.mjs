@@ -1,0 +1,6 @@
+// The gradient-trained model must actually learn: node test/learn.test.mjs
+import fs from 'fs'; import assert from 'assert'; const w = (await WebAssembly.instantiate(fs.readFileSync(new URL('../flow.wasm', import.meta.url)), {})).instance.exports, f = (p, n) => new Float32Array(w.memory.buffer, p, n);
+const pts = Array.from({ length: 3000 }, (_, i) => { const a = i / 3000 * 6.2832, up = Math.sin(a) > 0; return [1.3 * Math.cos(a), 1.3 * Math.sin(a), ...(up ? [.9, -.6, -.7] : [-.7, -.4, 1])]; }); f(w.dataPtr(), 15000).set(pts.flat()); w.init(3); w.setData(3000); assert.equal(w.netSize(), 21509);
+const score = () => { w.sample(0, 600, 9); const S = f(w.pathPtr(), 600 * 33 * 5); let d = 0, col = 0; for (let k = 0; k < 600; k++) { const o = (k * 33 + 32) * 5; d += Math.abs(Math.hypot(S[o], S[o + 1]) - 1.3); col += (S[o + 2] > 0) === (S[o + 1] > 0); } return [d / 600, col / 600]; };
+w.train(256, 1e-3); const a = score(); for (let i = 0; i < 1500; i++) w.train(256, 3e-3 * Math.min(1, i / 100)); const b = score(); console.log(`off the circle by ${a[0].toFixed(3)} before and ${b[0].toFixed(3)} after 1,500 rounds; right colour ${(b[1] * 100).toFixed(1)}%`); assert(b[0] < .04 && b[1] > .97);
+const x = f(w.pathPtr(), 165).slice(); w.sample(0, 1, 9); assert.deepEqual([...x], [...f(w.pathPtr(), 165)]); console.log('same noise gives the same thread');
