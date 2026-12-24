@@ -1,9 +1,21 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { crc32, inflateSync } from 'node:zlib';
+import { indexedPNG } from '../src/save.js';
 import { compile, shade } from '../src/picture.js';
 import { makeEnv } from '../src/light.js';
 import { scenes } from '../src/scenes/index.js';
 import { menu } from '../src/scenes/menu.js';
+
+test('Save PNG writes a real 8-bit indexed PNG', async () => {
+  const w = 5, h = 3, index = Uint8Array.from({ length: 15 }, (_, i) => i * 17), pal = new Uint8ClampedArray(1024).map((_, i) => i & 255);
+  const b = Buffer.from(await (await indexedPNG(w, h, index, pal)).arrayBuffer()), parts = {};
+  assert.deepEqual([...b.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
+  for (let i = 8; i < b.length;) { const n = b.readUInt32BE(i), type = b.toString('latin1', i + 4, i + 8); assert.equal(b.readUInt32BE(i + 8 + n), crc32(b.subarray(i + 4, i + 8 + n)), `${type} checksum`); parts[type] = b.subarray(i + 8, i + 8 + n); i += 12 + n; }
+  assert.deepEqual([parts.IHDR.readUInt32BE(0), parts.IHDR.readUInt32BE(4), parts.IHDR[8], parts.IHDR[9]], [w, h, 8, 3]);
+  assert.equal(parts.PLTE.length, 768);
+  const raw = inflateSync(parts.IDAT); for (let y = 0; y < h; y++) assert.deepEqual([...raw.subarray(y * (w + 1) + 1, (y + 1) * (w + 1))], [...index.subarray(y * w, y * w + w)]);
+});
 
 const at = (art, mood, env) => shade(art.entries, makeEnv({ ...env, mood }), new Float32Array(1024));
 const build = (name, w, h, seed, strip) => { const pic = scenes[name].paint(w, h, seed); if (strip) pic.overlays = undefined; return compile(pic, 256, scenes[name].mood); };

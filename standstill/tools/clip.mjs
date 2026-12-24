@@ -24,7 +24,7 @@ const LINES = [
 const esc = (s) => s.replace(/[:,']/g, (c) => '\\' + c);
 const draw = LINES.flatMap(([a, b, l1, l2]) => [[l1, 24, 66], [l2, l2.length > 15 ? 112 : 96, l2.length > 15 ? 33 : 66]].map(([t, y, size]) => `drawtext=fontfile=${FONT}:text='${esc(t)}':x=36:y=${y}:fontsize=${size}:fontcolor=0xf3ead8:enable='between(t,${a},${b})'`)).join(',');
 const total = SHOTS.reduce((s, q) => s + q.s, 0);
-const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', `${W}x${H}`, '-r', `${FPS}`, '-i', '-', '-vf', draw, '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-tune', 'animation', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out], { stdio: ['pipe', 'inherit', 'inherit'] });
+const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', `${W}x${H}`, '-r', `${FPS}`, '-i', '-', '-vf', draw, '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-tune', 'animation', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out], { stdio: ['pipe', 'inherit', 'inherit'] });
 let clock = 20;
 for (const q of SHOTS) {
   const sc = scenes[q.scene], art = compile(sc.paint(PW, PH, menu[q.scene].seed), 256, sc.mood), nums = flat(describe(art.entries, shade, makeEnv, sc.mood)), pal = new Uint8ClampedArray(1024), n = Math.round(q.s * FPS);

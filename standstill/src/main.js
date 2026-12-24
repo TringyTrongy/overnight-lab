@@ -65,7 +65,7 @@ function place() { const f = fit(), c = $('picture'); c.style.width = `${art.w *
 // ---------- the clock ----------
 
 const DAY = 95; // seconds for a full day
-let last = performance.now(), tick = 0;
+let last = performance.now(), tick = 0, sent = '';
 function frame(now) {
   requestAnimationFrame(frame);
   if (now - last < 30) return;
@@ -85,7 +85,10 @@ function frame(now) {
   S.fade += (S.fadeTo - S.fade) * Math.min(1, dt * 3.2);
   if (tick++ % 8 === 0) chrome();
   if (!art || waiting) return;
-  waiting = true;
+  // Nothing moved? Then send nothing. With the colours stopped, the counter stops too.
+  const state = [job, S.hour, S.rain, S.time, S.flash.toFixed(3), S.x.toFixed(3), S.fade.toFixed(3), S.over, S.pick].join();
+  if (state === sent) return;
+  sent = state; waiting = true;
   worker.postMessage({ type: 'shade', id: job, env: { hour: S.hour, rain: S.rain, time: S.time, flash: S.flash }, buf: spare }, spare ? [spare] : []);
   spare = null;
 }
