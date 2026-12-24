@@ -5,3 +5,4 @@ train/targets/
 train/nets/
 *.frames/
 __pycache__/
+train/nets-b/

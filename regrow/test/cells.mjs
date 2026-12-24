@@ -1,5 +1,5 @@
 // Grows, wounds and long-runs the trained networks without a browser, using the shipped WebAssembly.
-// node test/cells.mjs [name...]   prints % intact, the same score the page shows
+// node test/cells.mjs [name...]   prints % match, the same score the page shows
 import fs from 'fs'; const web = new URL('../', import.meta.url), C = 16;
 const mod = await WebAssembly.compile(fs.readFileSync(new URL('nca.wasm', web)));
 const names = process.argv.slice(2).length ? process.argv.slice(2) : fs.readdirSync(new URL('nets/', web)).filter(f => f.split('.').length === 2).map(f => f.slice(0, -4));

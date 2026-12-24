@@ -24,7 +24,7 @@ Each cell holds 16 numbers: red, green, blue, an "alive" value, and 12 hidden on
 2. run one shared network, 80 → 96 → 16, which is 9,312 weights;
 3. add the output to their own state. Cells with no living neighbour are cleared.
 
-The network never receives a position, a step count or a picture of the target. The target file ships with the page only so it can score "% intact".
+The network never receives a position, a step count or a picture of the target. The target file ships with the page only so it can score "% match".
 
 ### Training
 

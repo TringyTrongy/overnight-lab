@@ -7,7 +7,7 @@ const SPECIES = {
   cactus: { name: 'cactus', bg: '#c4622f', dish: '#e08a50', shade: '#4d1c05', yaw: .3, line: 'Three flowers, two arms and a pot, all from the same rule.' },
   heart: { name: 'heart', bg: '#e9a3ae', dish: '#f6c3c9', shade: '#7a2a3b', yaw: .35, ink: '#4a0f20', line: 'Break it. It mends.' },
 };
-const READY = ['axolotl'];  // creatures whose networks are finished
+const READY = ['axolotl', 'tree', 'mushroom', 'cactus', 'heart'];  // creatures whose networks are finished
 const SCHOOL = [60, 125, 250, 500, 1000, 2000, 0];
 const $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)];
 const params = new URLSearchParams(location.search), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -15,7 +15,7 @@ const base = new URL('.', import.meta.url);
 let stage; try { stage = new Stage($('#stage')); } catch (e) { $('#blurb').textContent = 'This browser could not start WebGL 2, which draws the creature. Try a recent version of Chrome, Edge, Firefox or Safari.'; throw e; }
 const worker = new Worker(new URL('worker.js', base), { type: 'module' });
 worker.onerror = () => { $('#blurb').textContent = 'The cells could not start. They need WebAssembly SIMD, which recent versions of Chrome, Edge, Firefox and Safari have.'; };
-let sp, id, tool = 'slice', touched = false, hist = [], wounds = [], shown = 0, info = {}, paused = false, curves = null, wasIntact = 0;
+let sp, id, tool = 'slice', touched = false, hist = [], wounds = [], shown = 0, info = {}, paused = false, curves = null, wasIntact = 0, before = 0;
 
 const bytes = async p => { const r = await fetch(new URL(p, base)); if (!r.ok) throw Error(p + ' ' + r.status); return r.arrayBuffer(); };
 const cache = {}; const net = (n, k) => cache[n + k] ??= bytes(`nets/${n}${k ? '.' + k : ''}.bin`).then(b => new Float32Array(b));
@@ -37,12 +37,12 @@ worker.onmessage = ({ data: m }) => {
   if (m.type !== 'frame' || m.buf.byteLength !== stage.N * 5) return;
   stage.accept(m.buf, m.epoch); info = m; hist.push(m.match); if (hist.length > 900) { hist.shift(); wounds = wounds.map(x => x - 1).filter(x => x >= 0); }
   worker.postMessage({ type: 'recycle', buf: m.buf }, [m.buf]);
-  if (m.match > .97 && wasIntact === 2) { wasIntact = 1; if (touched) say('Healed'); } else if (m.match > .97) wasIntact = 1;
+  if (wasIntact === 2 && m.match < before - .04) wasIntact = 3; else if (wasIntact === 3 && m.match > before - .025) { wasIntact = 1; if (touched) say('Healed'); }
 };
 
 // ---- cutting and turning ----
 const cv = $('#stage'); let down = null, last = 0;
-function send(cells) { if (!cells.length) return; worker.postMessage({ type: 'kill', cells: Uint32Array.from(cells), epoch: stage.epoch }); if (cells.solid) { wounds.push(hist.length); wasIntact = 2; if (navigator.vibrate && touched) navigator.vibrate(12); } }
+function send(cells) { if (!cells.length) return; worker.postMessage({ type: 'kill', cells: Uint32Array.from(cells), epoch: stage.epoch }); if (cells.solid) { wounds.push(hist.length); before = Math.max(info.match, wasIntact > 1 ? before : 0); wasIntact = 2; if (navigator.vibrate && touched) navigator.vibrate(12); } }
 const near = (x, y) => { for (let r = 0; r <= 46; r += 23) for (let a = 0; a < 6.2; a += r ? .8 : 9) { const i = stage.pick(x + Math.cos(a) * r, y + Math.sin(a) * r); if (i >= 0) return true; } return false; };
 function trail(ax, ay, bx, by, on) { $('#trail path').setAttribute('d', `M${ax} ${ay}L${bx} ${by}`); $('#trail').classList.toggle('on', on); }
 cv.addEventListener('pointerdown', e => {
@@ -64,7 +64,7 @@ cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); 
 let demoAt = 1e12, side = 1;
 function touch() { if (touched) return; touched = true; stage.controls.autoRotate = false; }
 function demo(now) {
-  if (touched || now < demoAt || paused || info.match < .9) return; demoAt = now + 8500; side = -side;
+  if (touched || now < demoAt || paused || !(info.steps > 130)) return; demoAt = now + 8500; side = -side;
   const r = cv.getBoundingClientRect(), p = stage.controls.target.clone().project(stage.camera), x = (p.x + 1) / 2 * r.width, y = (1 - p.y) / 2 * r.height, u = r.height * .2;
   const a = [x - u * 1.3, y - u * .55 * side], b = [x + u * 1.3, y + u * .5 * side]; const t0 = now;
   (function draw() { const k = Math.min(1, (performance.now() - t0) / 240); trail(...a, a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, true); if (k < 1) requestAnimationFrame(draw); else { send(stage.slice(...a, ...b)); $('#trail').classList.remove('on'); say(matchMedia('(pointer: coarse)').matches ? 'Now you: swipe across it' : 'Now you: drag across it', 3600); } })();

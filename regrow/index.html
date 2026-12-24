@@ -56,7 +56,7 @@
 <div id="species" role="radiogroup" aria-label="Creature"></div>
 
 <footer id="vitals">
-  <div class="big"><span id="match">0</span><small>% intact</small></div>
+  <div class="big"><span id="match">0</span><small>% match</small></div>
   <canvas id="trace" aria-hidden="true"></canvas>
   <dl><div><dt>Cells</dt><dd id="cellsN">1</dd></div><div><dt>Steps</dt><dd id="stepsN">0</dd></div></dl>
 </footer>
@@ -68,11 +68,11 @@
   <h2>No cell knows what it is building</h2>
   <p>Each cube is a cell holding 16 numbers: three for colour, one for “am I alive”, and twelve that nobody assigned a meaning to. Training found uses for them.</p>
   <p>At every step about half the cells wake up, look at their six touching neighbours, pass what they see through a small neural network, and adjust their own 16 numbers. Every cell runs the same network, and it has just <b>9,312 weights</b>. There is no shape file in there and no cell in charge.</p>
-  <p>To train it, I let one cell grow for 44 to 76 steps, compared the result with the creature I modelled, and pushed the error back through every step and every cell. Then I kept slicing pieces off mid-training, so the network also had to learn how to repair itself.</p>
+  <p>To train it, I let one cell grow for 60 to 92 steps, compared the result with the creature I modelled, and pushed the error back through every step and every cell. Then I kept slicing pieces off mid-training, so the network also had to learn how to repair itself.</p>
   <h3>Training error for <span id="curveName"></span></h3>
   <canvas id="curve" role="img" aria-label="Training error falling over time"></canvas>
   <h3>What runs where</h3>
-  <p>Everything runs on your device. The cells are stepped by 7 KB of WebAssembly in a background worker, and nothing is sent anywhere. The finished shape ships with the page only to work out the “% intact” number. The cells never see it.</p>
+  <p>Everything runs on your device. The cells are stepped by 7 KB of WebAssembly in a background worker, and nothing is sent anywhere. The finished shape ships with the page only to work out the “% match” number. The cells never see it.</p>
   <h3>Where the idea comes from</h3>
   <p>The method is <a href="https://distill.pub/2020/growing-ca/">Growing Neural Cellular Automata</a> (Mordvintsev, Randazzo, Niklasson and Levin, 2020), taken to 3D by <a href="https://arxiv.org/abs/2103.08737">Sudhakaran and others</a> in 2021. The trainer, the creatures and this page are new and <a href="https://github.com/TringyTrongy/overnight-lab/tree/main/regrow">open source</a>.</p>
 </dialog>
