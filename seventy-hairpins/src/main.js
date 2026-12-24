@@ -12,7 +12,7 @@ const keep = () => { try { localStorage.setItem('seventy-hairpins', JSON.stringi
 const first = (leg) => leg * TEN, lineAt = (leg) => (leg === 0 ? 10 : Math.round((road.bends[first(leg) - 1].to + road.bends[first(leg)].from) / 2) - 8), endAt = (leg) => (first(leg) + TEN >= BENDS ? road.n - 22 : lineAt(leg + 1));
 const passed = (at) => { let n = 0; while (n < BENDS && road.bends[n].to <= at) n++; return n; };
 
-function place(leg) { s.leg = leg; s.a = start(road, lineAt(leg)); s.time = 0; s.tips = 0; s.two = 0; s.told = first(leg); if (scene) scene.jump(); for (const b of $('legs').children) b.setAttribute('aria-pressed', Number(b.dataset.leg) === leg); $('where').textContent = PLACES[leg]; const best = s.best[leg]; $('best').textContent = best ? `Your best is ${clock(best)}.` : 'About two and a half minutes.'; }
+function place(leg) { s.leg = leg; s.a = start(road, lineAt(leg)); s.time = 0; s.tips = 0; s.two = 0; s.told = first(leg); if (scene) scene.jump(); for (const b of $('legs').children) b.setAttribute('aria-pressed', Number(b.dataset.leg) === leg); $('where').textContent = PLACES[leg]; const best = s.best[leg]; $('best').textContent = best ? `Your best is ${clock(best)}.` : 'About 2:20.'; }
 function go(mode) { s.mode = mode; s.wait = 0; document.body.dataset.mode = mode; }
 function drive(leg = s.leg) { place(leg); sound ||= noises(); if (sound?.ctx.state !== 'running') sound?.ctx.resume(); go('drive'); s.count = 0; if (!hands.ask()) tell('Go.', { touch: 'Left thumb steers. Hold the right side to brake.', wheel: 'Any button is the horn.', pad: 'Left stick steers, triggers for gas and brake.', keys: 'Arrow keys to drive. Space for the horn.' }[hands.kind], 3.2); }
 let gone = 0; function tell(a, b = '', long = 2) { $('note').innerHTML = ''; const h = document.createElement('b'); h.textContent = a; $('note').append(h, b ? ` ${b}` : ''); $('note').className = 'up'; gone = s.t + long; }
@@ -40,5 +40,5 @@ function tick(dt, paint = true) {
 let sharp = 2; function size() { W = innerWidth; H = innerHeight; scene?.size(W, H, Math.min(sharp, devicePixelRatio || 1)); }
 place(5); await document.fonts.load('40px Bungee').catch(() => 0); await document.fonts.load('40px Tamil', 'வ').catch(() => 0);
 try { scene = world($('stage'), road); } catch (e) { console.warn(e); document.body.classList.add('flat'); } size(); addEventListener('resize', size); document.body.classList.add('ready');
-window.lab = { s, road, tick, drive, place, go, scene, driver, hands, start };
+window.lab = { s, road, tick, drive, place, go, scene, driver, hands, start, noises };
 if (!byHand && scene) { let was = performance.now(), slow = 0; const loop = (n) => { slow += ((n - was > 30) - slow) * 0.02; if (slow > 0.6 && sharp > 1 && s.t > 4) { sharp = 1; slow = 0; size(); } tick(Math.min(0.1, (n - was) / 1000)); was = n; requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
