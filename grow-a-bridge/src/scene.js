@@ -7,6 +7,7 @@ const rnd = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return 
 
 export function scene(canvas, behind, before) {
   const c = canvas.getContext('2d'); let W = 1, H = 1, D = 1, cell = 8, ox = 0, oy = 0, back = null, front = null, wide = 0, deckAt = 0, tall = 0;
+  const haze = document.createElement('canvas'), hz = (haze.width = NX, haze.height = NY, haze.getContext('2d')), dust = hz.createImageData(NX, NY);
   const X = (x) => ox + x * cell, Y = (y) => oy + y * cell;
 
   function paintBack(rock, deck) { // everything that stays put
@@ -36,6 +37,9 @@ export function scene(canvas, behind, before) {
       for (let k = 0; k < 4; k++) { const px = ((rnd(k + 9) * W * 1.6 + t * cell * (0.5 + k * 0.15)) % (W * 1.8)) - W * 0.4, py = Y(deck + 14 + k * 8), r = cell * 26, g = c.createRadialGradient(px, py, 0, px, py, r); g.addColorStop(0, 'rgba(226,246,230,.4)'); g.addColorStop(1, 'rgba(226,246,230,0)'); c.fillStyle = g; c.save(); c.translate(0, py * 0.72); c.scale(1, 0.28); c.fillRect(px - r, py - r, r * 2, r * 2); c.restore(); }
       const m = 2 * (NY + 1), move = (px, py) => { const i = Math.max(0, Math.min(NX - 1, Math.floor(px))), j = Math.max(0, Math.min(NY - 1, Math.floor(py))), u = Math.max(0, Math.min(1, px - i)), v = Math.max(0, Math.min(1, py - j)), a = i * m + 2 * j, k = [(1 - u) * (1 - v), u * (1 - v), (1 - u) * v, u * v], s = (d) => k[0] * sag[a + d] + k[1] * sag[a + m + d] + k[2] * sag[a + 2 + d] + k[3] * sag[a + m + 2 + d]; return [X(px + s(0)), Y(py + s(1))]; };
       const loops = outlines(corners(x, kind, deck)), path = new Path2D(); for (const l of loops) { l.forEach((p, i) => { const q = move(p[0], p[1]); if (i) path.lineTo(q[0], q[1]); else path.moveTo(q[0], q[1]); }); path.closePath(); }
+      // wood that hasn't made up its mind yet hangs in the air as a haze
+      let any = 0; for (let i = 0; i < NX; i++) for (let j = 0; j < NY; j++) { const v = kind[i * NY + j] ? 0 : x[i * NY + j], k = 4 * (j * NX + i), a = v < 0.03 ? 0 : Math.min(150, v * 480); any += a; dust.data[k] = 122; dust.data[k + 1] = 66; dust.data[k + 2] = 30; dust.data[k + 3] = a; }
+      if (any > 400) { hz.putImageData(dust, 0, 0); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.drawImage(haze, X(0), Y(0), NX * cell, NY * cell); }
       // the far side first, then slices towards us, then the front
       const deep = cell * 2.1, n = cell < 6 ? 4 : 6; for (let k = n; k >= 1; k--) { c.save(); c.translate((deep * k) / n, (-deep * 0.62 * k) / n); c.fillStyle = k === n ? '#6b3518' : C.side; c.fill(path, 'evenodd'); c.restore(); }
       // people walk between the two edges of the path

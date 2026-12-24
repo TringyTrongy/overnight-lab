@@ -38,7 +38,7 @@ const SHIRTS = ['#e8443a', '#2f6fdb', '#f0a51e', '#8a3fb0', '#e85d9a', '#ffffff'
 const walkers = Array.from({ length: 11 }, (_, id) => ({ id, x: (id * 47.3) % NX, way: id % 3 === 1 ? -1 : 1, pace: 0.8 + ((id * 37) % 10) / 25, size: id === 4 ? 0.72 : 1, kind: id === 2 ? 'goat' : id % 3 === 0 ? 'knup' : 'brolly', shirt: SHIRTS[id % 6], brolly: TOPS[(id * 5) % 6] }));
 
 function tick(dt, paint = true) {
-  s.t += dt; if (!worker) work(); if (s.goal) { const k = 1 - Math.exp(-dt * 9); for (let a = 0; a < s.shown.length; a++) s.shown[a] += (s.goal[a] - s.shown[a]) * k; }
+  s.t += dt; if (!worker && !window.lab?.hold) work(); if (s.goal) { const k = 1 - Math.exp(-dt * 9); for (let a = 0; a < s.shown.length; a++) s.shown[a] += (s.goal[a] - s.shown[a]) * k; }
   let l = 0, r = 0; for (const w of walkers) { w.x += w.way * w.pace * 5 * dt; if (w.x > NX + 12) w.x = -12; if (w.x < -12) w.x = NX + 12; const e = (NX - s.gap) / 2; if (w.x > e && w.x < NX - e) { const m = (w.x - e) / s.gap; l += 1 - m; r += m; } }
   if (s.u) { const all = walkers.length * 0.5, show = 5.2 / s.plank, k = 1 - Math.exp(-dt * 6), a = (l / all) * show, b = (r / all) * show; for (let i = 0; i < s.sag.length; i++) { let v = s.u[0][i] * a + s.u[1][i] * b; v = v > 7 ? 7 : v < -7 ? -7 : v; s.sag[i] += (v - s.sag[i]) * k; } }
   for (const p of s.chips) { p.vy += (p.leaf ? 26 : 78) * dt; if (p.leaf) { p.vx += Math.sin(s.t * 5 + p.id) * 30 * dt; p.vy *= 1 - dt * 1.6; } p.x += p.vx * dt; p.y += p.vy * dt; p.turn += p.spin * dt; } s.chips = s.chips.filter((p) => p.y < NY + 6);

@@ -38,7 +38,7 @@ The tests check the bending against beam theory, check that the growing rule mat
 - The wood is perfectly springy and equally strong in every direction. Real wood isn't.
 - It grows the stiffest shape, not the strongest one. It knows nothing about breaking, swaying, wind or its own weight.
 - "A flat plank made from the same wood" is one solid beam under the path, worked out by the same solver.
-- The rock never moves.
+- The rock never moves, and a strip above the path is kept clear so that people can walk.
 
 So please don't build one of these.
 

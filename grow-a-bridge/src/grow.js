@@ -3,7 +3,8 @@
 import { Solver, energy, stress } from './solve.js';
 
 export const NX = 128, NY = 64, EMPTY = 1e-4, SHARP = 3; // cells across and down; the stiffness left in empty cells; how strongly half-measures are punished
-export const DECK = 2; // cells of path the people walk on
+export const DECK = 2, ROOM = 9, DOOR = 9; // cells of path, of headroom kept clear above it, and of doorway at each end where roots may still cross
+
 
 // how far each cliff reaches into the picture at a given height, in cells. `wide` is the gap at the path.
 export function cliffs(deck, wide) {
@@ -15,14 +16,14 @@ export function cliffs(deck, wide) {
 export class Bridge {
   constructor({ deck = 26, wide = 96, wood = 0.2 } = {}) { this.x = new Float64Array(NX * NY); this.sore = new Float64Array(NX * NY); this.shape(deck, wide, wood, true); }
   shape(deck, wide, wood, fresh = false) {
-    this.deck = deck; this.wide = wide; this.wood = wood; const c = (this.rock = cliffs(deck, wide)), kind = (this.kind = new Uint8Array(NX * NY)), held = new Uint8Array(2 * (NX + 1) * (NY + 1)); // kinds: 0 open air, 1 rock, 2 path
-    let open = 0; for (let i = 0; i < NX; i++) for (let j = 0; j < NY; j++) { const m = i + 0.5, y = j + 0.5, a = i * NY + j; kind[a] = m < (c.left[j] + c.left[j + 1]) / 2 || m > (c.right[j] + c.right[j + 1]) / 2 ? 1 : j >= deck && j < deck + DECK ? 2 : 0; if (!kind[a]) open++; }
+    this.deck = deck; this.wide = wide; this.wood = wood; const c = (this.rock = cliffs(deck, wide)), kind = (this.kind = new Uint8Array(NX * NY)), held = new Uint8Array(2 * (NX + 1) * (NY + 1)); // kinds: 0 open air, 1 rock, 2 path, 3 headroom for the people on it
+    let open = 0; for (let i = 0; i < NX; i++) for (let j = 0; j < NY; j++) { const m = i + 0.5, y = j + 0.5, a = i * NY + j; kind[a] = m < (c.left[j] + c.left[j + 1]) / 2 || m > (c.right[j] + c.right[j + 1]) / 2 ? 1 : j >= deck && j < deck + DECK ? 2 : j < deck && j >= deck - ROOM && m > c.left[j] + DOOR && m < c.right[j] - DOOR ? 3 : 0; if (!kind[a]) open++; }
     for (let i = 0; i < NX; i++) for (let j = 0; j < NY; j++) if (kind[i * NY + j] === 1) for (const n of [i * (NY + 1) + j, i * (NY + 1) + j + 1, (i + 1) * (NY + 1) + j, (i + 1) * (NY + 1) + j + 1]) held[2 * n] = held[2 * n + 1] = 1;
     this.open = open; this.held = held; this.solver = new Solver(NX, NY, held, 5); this.E = new Float64Array(NX * NY); this.pull = new Float64Array(NX * NY); this.soft = new Float64Array(NX * NY);
     // two crowds: one on the left half, one on the right. A bridge has to put up with either.
     this.loads = [0, 1].map((side) => { const f = new Float64Array(held.length); let n = 0; for (let i = 0; i <= NX; i++) { const s = 2 * (i * (NY + 1) + deck) + 1; if (held[s]) continue; const t = i / NX, w = side ? t >= 0.5 : t <= 0.5; if (w) { f[s] = 1; n++; } } for (let s = 1; s < f.length; s += 2) f[s] /= n; return f; });
     if (fresh || !this.u) this.u = this.loads.map(() => new Float64Array(held.length));
-    for (let a = 0; a < kind.length; a++) this.x[a] = kind[a] === 2 ? 1 : kind[a] === 1 ? 0 : fresh ? wood : this.x[a] || 0.01; this.steps = 0; this.moved = 1;
+    for (let a = 0; a < kind.length; a++) this.x[a] = kind[a] === 2 ? 1 : kind[a] ? 0 : fresh ? wood : this.x[a] || 0.01; this.steps = 0; this.moved = 1;
   }
   cut(x, y, r) { for (let i = Math.max(0, Math.floor(x - r)); i <= Math.min(NX - 1, x + r); i++) for (let j = Math.max(0, Math.floor(y - r)); j <= Math.min(NY - 1, y + r); j++) { const a = i * NY + j; if (!this.kind[a] && Math.hypot(i + 0.5 - x, j + 0.5 - y) < r) { this.x[a] = 0.001; this.sore[a] = 1; } } this.moved = 1; }
   bend(close = 2e-3) {
