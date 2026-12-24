@@ -135,7 +135,8 @@ for (const e of ENGINES) {
 
 const toRpm = (v) => SLOW * (FAST / SLOW) ** (v / 1000);
 const toSlider = (rpm) => (1000 * Math.log(rpm / SLOW)) / Math.log(FAST / SLOW);
-$('throttle').addEventListener('input', () => { state.base = toRpm(+$('throttle').value); tell(); });
+const speak = () => $('throttle').setAttribute('aria-valuetext', `${Math.round(state.base)} rpm`);
+$('throttle').addEventListener('input', () => { state.base = toRpm(+$('throttle').value); speak(); tell(); });
 $('start').addEventListener('click', () => power());
 function rev(on) {
   if (state.revving === on) return;
@@ -244,6 +245,7 @@ function open() {
 }
 
 $('throttle').value = toSlider(state.base);
+speak();
 open();
 place();
 addEventListener('resize', place);
