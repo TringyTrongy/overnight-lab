@@ -39,7 +39,7 @@ The tests check that a running string cuts a still one and never the other way r
 - When two strings cross on your screen, the kites ease together by themselves. In a real sky you'd have to judge the depth.
 - The strings are straight, apart from a drawn sag and a kink where they touch. The numbers for grit and strength are tuned by playing, not measured.
 - The crossing stays put on a string that's being held. In real life it would also slip a little.
-- The wind never changes.
+- The wind never changes, and time slows down while your string is touching another.
 
 The town is made up. "Kai po che!" is what people shout in Gujarat when they cut a kite.
 
