@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Drop the Ball</title>
+<meta name="description" content="Tap a tune and get a marble run that plays it. One falling ball, and every bounce is the next note.">
+<meta name="theme-color" content="#a992f0">
+<meta property="og:title" content="Drop the Ball">
+<meta property="og:description" content="Tap a tune and get a marble run that plays it. One falling ball, and every bounce is the next note.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://tringytrongy.github.io/overnight-lab/drop-the-ball/docs/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="docs/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/shrikhand.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="src/main.js"></script>
+</head>
+<body data-mode="show">
+<canvas id="stage" role="img" aria-label="A wall hung with coloured metal bars. A brass ball falls from bar to bar, and each bar rings as it is hit."></canvas>
+<header>
+  <h1>Drop the Ball</h1>
+  <p id="say" role="status"><b id="what"></b> <span id="why"></span></p>
+</header>
+<p id="more"><button type="button" id="mute">Sound is on</button><button type="button" id="send">Send this tune</button><a href="https://github.com/TringyTrongy/overnight-lab/tree/main/drop-the-ball">How it works</a></p>
+<section id="deck">
+  <div id="pick">
+    <div id="ways" role="group" aria-label="What if"><button type="button" data-way="straight">Drop it straight</button><button type="button" data-way="hair">A hair to the right</button><button type="button" data-way="mm">1 mm to the right</button><button type="button" data-way="moon">On the Moon</button></div>
+    <div id="tunes" role="group" aria-label="Tune"><button type="button" id="own">Tap your own</button></div>
+    <button type="button" id="drop">Drop the ball</button>
+  </div>
+  <div id="tap"><div id="keys" role="group" aria-label="Notes"></div><p><button type="button" id="back">Back</button><button type="button" id="clear" disabled>Clear</button><button type="button" id="made" disabled>Drop it</button></p></div>
+  <div id="falling"><div id="ticks" aria-hidden="true"></div><button type="button" id="stop">Stop</button></div>
+</section>
+</body>
+</html>
