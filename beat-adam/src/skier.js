@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-const box = (w, h, d, x, y, z, c, rx = 0, rz = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color: c })); m.position.set(x, y, z); m.rotation.set(rx, 0, rz); return m; };
+const box = (w, h, d, x, y, z, c, rx = 0, rz = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color: c, emissive: c, emissiveIntensity: .32 })); m.position.set(x, y, z); m.rotation.set(rx, 0, rz); return m; };
 export class Skier {  // faces +z
   constructor(color, dark, pants = '#24324f') {
     this.group = new THREE.Group(); const b = this.body = new THREE.Group(); this.group.add(b);
