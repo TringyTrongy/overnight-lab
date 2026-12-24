@@ -26,7 +26,7 @@ export class Picture {
   set(x, y, id, z) {
     if (x < 0 || y < 0 || x >= this.w || y >= this.h) return;
     const i = y * this.w + x;
-    if (z !== undefined) { if (z > this.z[i]) return; this.z[i] = z; }
+    if (z !== undefined) { z = Math.fround(z); if (z > this.z[i]) return; this.z[i] = z; }
     this.px[i] = id;
   }
   get(x, y) { return this.px[y * this.w + x]; }
@@ -58,9 +58,11 @@ function samples(seedTimes = 5) {
 // Moving things (rain, ripples, falls) would crowd out everything else because
 // they come in so many phases, so each kind has a quota. Pinned slots (the suns)
 // always keep an entry to themselves.
-const QUOTA = { rain: 30, ripple: 32, falls: 24, glow: 24, smoke: 10, bird: 16 };
+const QUOTA = { ripple: 30, falls: 22, glow: 10, smoke: 7, star: 10, fly: 12 };
 
 export function compile(pic, max = 256, tint, quota = QUOTA) {
+  const fall = pic.weather; // rain or snow, painted last, see fallOver()
+  if (fall) max -= fall.bases * fall.phases;
   const n = pic.slots.length;
   const count = new Float64Array(n);
   for (let i = 0; i < pic.px.length; i++) count[pic.px[i]]++;
@@ -157,7 +159,44 @@ export function compile(pic, max = 256, tint, quota = QUOTA) {
   for (let i = 0; i < index.length; i++) entries[index[i]].count++;
   // A sun that isn't lit takes the entry of the sky around it.
   for (const e of entries) if (e.under !== undefined && used.includes(e.under)) { const f = e.fn, off = entries[remap[e.under]].fn; e.fn = (env, o) => f(env, o, off); }
-  return { w: pic.w, h: pic.h, index, entries, painted: m };
+  if (fall) fallOver(pic, index, entries, fall, tint);
+  return { w: pic.w, h: pic.h, index, entries, painted: m + (fall ? fall.bases * fall.phases : 0) };
+}
+
+// Rain and snow have to disappear completely in dry weather. So pick the few
+// palette entries that cover the most ground, give each one a set of wet twins,
+// and only put a drop on pixels where a twin matches what is already there.
+function fallOver(pic, index, entries, fall, tint) {
+  const { w, h } = pic, n = entries.length, K = fall.bases, N = fall.phases;
+  const envs = [0, 5.6, 6.6, 9, 13, 17, 18.3, 19.4].map((hour) => makeEnv({ hour, time: 4, tint }));
+  envs.push(makeEnv({ hour: 13, rain: 1, time: 4, tint }), makeEnv({ hour: 22, rain: 1, time: 4, tint }));
+  const D = envs.length * 3, V = new Float32Array(n * D), o = [0, 0, 0];
+  for (let i = 0; i < n; i++) envs.forEach((e, k) => { entries[i].fn(e, o); for (let c = 0; c < 3; c++) V[i * D + k * 3 + c] = enc(o[c]); });
+  const near = (a, b) => { let m = 0; for (let d = 0; d < D; d++) m = Math.max(m, Math.abs(V[a * D + d] - V[b * D + d])); return m; };
+  const TOL = fall.tol || 0.075, can = (i) => !entries[i].pin && !['star', 'window', 'fly', 'moon'].includes(entries[i].group);
+  const covered = new Uint8Array(n), twins = [];
+  for (let k = 0; k < K; k++) {
+    let best = -1, bs = -1;
+    for (let i = 0; i < n; i++) {
+      if (!can(i)) continue;
+      let s = 0; for (let j = 0; j < n; j++) if (!covered[j] && can(j) && near(i, j) < TOL) s += entries[j].count;
+      if (s > bs) { bs = s; best = i; }
+    }
+    if (bs <= 0) break;
+    twins.push(best);
+    for (let j = 0; j < n; j++) if (can(j) && near(best, j) < TOL) covered[j] = 1;
+  }
+  const twinOf = new Int16Array(n).fill(-1);
+  for (let j = 0; j < n; j++) if (covered[j]) { let b = 9; twins.forEach((t, k) => { const d = near(t, j); if (d < b) { b = d; twinOf[j] = k; } }); }
+  twins.forEach((t, k) => { for (let p = 0; p < N; p++) entries.push({ key: `${fall.kind}:${k}:${p}`, group: fall.kind, count: 0, fn: fall.make(entries[t].fn, p, N) }); });
+  const before = index.slice();
+  fall.scatter(w, h, (x, y, p) => {
+    if (x < 0 || y < 0 || x >= w || y >= h) return;
+    const i = y * w + x, was = before[i], k = twinOf[was];
+    if (k < 0 || index[i] !== was) return;
+    index[i] = n + k * N + (((p % N) + N) % N);
+    entries[was].count--; entries[index[i]].count++;
+  });
 }
 
 // Fill an RGBA palette for one moment.

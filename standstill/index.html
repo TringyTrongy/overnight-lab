@@ -1,1 +1,83 @@
-<!doctype html><meta charset="utf-8"><title>Standstill</title><p>Being painted.</p>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Standstill: living worlds in one still picture</title>
+<meta name="description" content="A picture that never changes, painted by code. The rain, the river, the sunrise and the stars are all made by moving 256 colours.">
+<meta property="og:title" content="Standstill">
+<meta property="og:description" content="This picture never changes. Only its 256 colours do.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://tringytrongy.github.io/overnight-lab/standstill/docs/card.png">
+<meta property="og:url" content="https://tringytrongy.github.io/overnight-lab/standstill/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#10142a">
+<link rel="icon" href="docs/icon.png">
+<link rel="preload" href="fonts/departure-mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage">
+  <canvas id="picture" aria-label="An animated pixel-art landscape. Click to see the numbers behind the pixels."></canvas>
+  <header id="title">
+    <h1>Standstill</h1>
+    <p>This picture never changes.<br>Only its 256 colours do.</p>
+  </header>
+  <p id="wait" role="status">Painting</p>
+  <div id="loupe" hidden>
+    <canvas width="286" height="182"></canvas>
+    <p id="loupe-text"></p>
+  </div>
+</main>
+
+<section id="dock" aria-label="Controls">
+  <div id="day">
+    <canvas id="ribbon" width="720" height="14" aria-hidden="true"></canvas>
+    <input id="hour" type="range" min="0" max="24" step="0.05" value="5" aria-label="Time of day">
+    <output id="clock">05:00</output>
+  </div>
+  <div id="desk">
+    <div id="controls">
+      <div id="scenes" role="group" aria-label="Scene"></div>
+      <div id="tools">
+        <button id="weather" aria-pressed="false">Rain</button>
+        <button id="xray" aria-pressed="false">Paint by numbers</button>
+        <button id="hold" aria-pressed="false">Stop the colours</button>
+        <button id="run" aria-pressed="true">Run the day</button>
+        <button id="another">Paint another</button>
+        <button id="sound" aria-pressed="false">Sound</button>
+        <button id="save">Save PNG</button>
+        <button id="link">Copy link</button>
+        <button id="about">How it works</button>
+      </div>
+    </div>
+    <div id="tray">
+      <canvas id="palette" tabindex="0" role="img" aria-label="The palette: 256 live colours. Use the arrow keys to light up one colour in the picture."></canvas>
+      <p id="count" aria-live="off"></p>
+    </div>
+  </div>
+</section>
+
+<dialog id="sheet" aria-labelledby="sheet-title">
+  <form method="dialog"><button aria-label="Close">Close</button></form>
+  <h2 id="sheet-title">Nothing here moves</h2>
+  <p>The picture is a grid of numbers from 0 to 255, and each number points at a colour in the tray. It is drawn once and sent to your graphics card once. After that, only the 256 colours change.</p>
+  <p>The river flows because its pixels are numbered in order and the colours run through the numbers. Rain is painted everywhere it will ever fall, and each drop lights up in turn. The day turns because every colour knows how it looks at every hour.</p>
+  <h3>Check for yourself</h3>
+  <ul>
+    <li>Press <b>Stop the colours</b>. Everything stops, because nothing else was moving.</li>
+    <li>Click the picture to see the numbers. The colours change and the numbers don't.</li>
+    <li>Point at a colour in the tray to find every pixel that uses it.</li>
+    <li>Press <b>Paint by numbers</b> to swap in 256 flat colours. You'll see every sun along the sky at once.</li>
+  </ul>
+  <h3>The part I had to invent</h3>
+  <p>Nobody drew these scenes. Code raises the land, plants the trees and paints with <span id="ideas">thousands of</span> separate colour ideas, such as wet rock facing west or the fifth ripple of twelve. A small compiler then compares how each one behaves over a full day and in the rain, and squeezes them all into 256.</p>
+  <h3>Where it comes from</h3>
+  <p>Colour cycling was an art form on the 8-bit machines of the 1980s and 90s, and Mark Ferrari is its master. Joseph Huckaby brought his scenes to the browser with Canvas Cycle. This is a tribute to the technique, and none of their art or code is used.</p>
+  <p><a href="https://github.com/TringyTrongy/overnight-lab/tree/main/standstill">Read the code on GitHub</a></p>
+</dialog>
+<p id="toast" role="status" hidden></p>
+<noscript>Standstill paints its pictures with JavaScript, so it needs JavaScript turned on.</noscript>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

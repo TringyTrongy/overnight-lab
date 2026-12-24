@@ -100,7 +100,7 @@ export function glow(pic, cx, cy, r, col, opt = {}) {
     const d = Math.hypot(x - cx, (y - cy) * (opt.squash || 1)) / r;
     if (d > 1 || (opt.z && pic.z[y * pic.w + x] < opt.z)) continue;
     const l = dq(Math.pow(1 - d, opt.fall || 1.8), N, x, y, 1);
-    if (l && pic.get(x, y)) pic.set(x, y, glowOver(pic, pic.get(x, y), name, l / (N - 1), col, opt));
+    if (l && pic.get(x, y) && pic.slots[pic.get(x, y)].group !== 'window') pic.set(x, y, glowOver(pic, pic.get(x, y), name, l / (N - 1), col, opt));
   }
 }
 export function glowOver(pic, base, name, k, col, opt = {}) {
@@ -136,7 +136,7 @@ export function windowSlot(pic, name, col, opt = {}) {
   return pic.slot(`window:${name}`, () => (env, o) => {
     const v = (opt.on ? opt.on(env) : env.lamps) * (opt.level || 1) * (1 - (opt.flick || 0) * 0.3 * (0.5 + 0.5 * Math.sin(env.time * 8.3) * Math.sin(env.time * 4.7)));
     for (let c = 0; c < 3; c++) o[c] = lerp(env.hor[c] * 0.16 + 0.01, col[c], v);
-  }, { group: 'window', boost: 12 });
+  }, { group: 'window', pin: true });
 }
 
 // Birds: a flock painted at every point of its flight. One is lit at a time.

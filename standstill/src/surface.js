@@ -99,8 +99,8 @@ export function paintStars(pic, W, horizon, noise, rand, opt = {}) {
     const eb = dq(1 - y / horizon, 9, x, y, 0), xx = dq(x / W, 4, x, y, 1) / 1.5 - 1;
     pic.px[y * pic.w + x] = pic.slot(`milky:${l}:${eb}:${xx}`, () => (env, o) => {
       sky(env, eb / 8, xx, o);
-      const g = Math.pow(l / 5, 1.3) * env.stars * 0.34;
-      o[0] += g * 0.55; o[1] += g * 0.6; o[2] += g * 0.95;
+      const g = Math.pow(l / 5, 1.5) * env.stars * 0.26;
+      o[0] += g * (0.5 + l * 0.05); o[1] += g * 0.62; o[2] += g;
     }, { group: 'sky' });
   }
   for (let i = 0; i < n; i++) {
@@ -112,10 +112,13 @@ export function paintStars(pic, W, horizon, noise, rand, opt = {}) {
   }
 }
 function star(pic, x, y, mag, tw, eb) {
-  pic.set(x, y, pic.slot(`star:${mag}:${tw}:${eb}`, () => {
+  if (x < 0 || y < 0 || x >= pic.w) return;
+  const base = pic.get(x, y), under = pic.slots[base];
+  if (under.group === 'star') return;
+  pic.set(x, y, pic.slot(`star:${base}:${mag}:${tw}`, () => {
     const b = [0.16, 0.5, 1.1][mag], tint = [[1, 0.86, 0.7], [0.8, 0.9, 1], [1, 1, 1], [0.75, 0.85, 1], [1, 0.95, 0.85]][tw];
     return (env, o) => {
-      sky(env, eb / 5, 0, o);
+      under.fn(env, o);
       const t = 0.72 + 0.28 * Math.sin(env.time * (0.9 + tw * 0.37) + tw * 2.1);
       const s = b * env.stars * t;
       for (let c = 0; c < 3; c++) o[c] += s * tint[c];
@@ -147,7 +150,7 @@ export function paintClouds(pic, W, horizon, noise, opt = {}) {
         for (let c = 0; c < 3; c++) {
           const sun = env.sun[c] * (0.25 + 0.55 * clamp(N * env.sx + env.sy * T) + 0.55 * low * (1 - T));
           const body = lerp(env.hor[c], env.mid[c], 0.5) * (0.5 + 0.35 * T) + env.amb[c] * 0.25 * T + sun + env.moon[c] * T * 1.2;
-          o[c] = lerp(o[c], Math.min(1.2, body), op * 0.92);
+          o[c] = lerp(o[c], lerp(Math.min(1.2, body), o[c] * (0.8 + 0.3 * T), env.rain * 0.6), op * 0.92);
         }
       };
     }, { group: 'cloud' });
@@ -155,48 +158,73 @@ export function paintClouds(pic, W, horizon, noise, opt = {}) {
 }
 
 export function paintMoon(pic, cx, cy, r, noise) {
-  for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
-    if (dx * dx + dy * dy > r * r) continue;
-    const lim = dx * 0.55 - dy * 0.15 + r * 0.55 > Math.sqrt(Math.max(0, r * r - dy * dy)) * -0.1 ? 1 : 0;
-    const l = lim ? clamp(0.78 + noise.fbm(dx / 5 + 9, dy / 5, 3) * 0.6) : 0.06;
-    const q = dq(l, 4, cx + dx, cy + dy);
-    pic.set(cx + dx, cy + dy, pic.slot(`moon:${q}`, () => (env, o) => {
-      sky(env, 0.75, -0.5, o);
-      const k = env.night * (1 - env.rain * 0.9) * q / 3;
-      o[0] = lerp(o[0], 0.95, k); o[1] = lerp(o[1], 0.93, k); o[2] = lerp(o[2], 0.8, k);
-    }, { group: 'moon', boost: 8 }));
+  const put = (x, y, q, halo) => { const base = halo ? pic.get(x, y) : common; if (base === undefined) return; pic.set(x, y, pic.slot(`moon:${halo ? base : 'disc'}:${q}`, () => {
+    const f = pic.slots[base].fn;
+    return (env, o, off) => {
+      (off || f)(env, o);
+      const k = env.night * (1 - env.rain * 0.92) * q;
+      if (halo) { for (let c = 0; c < 3; c++) o[c] += [0.35, 0.4, 0.5][c] * k; } else { o[0] = lerp(o[0], 0.95, k); o[1] = lerp(o[1], 0.92, k); o[2] = lerp(o[2], 0.78, k); }
+    };
+  }, { group: 'moon', pin: !halo, under: halo ? undefined : base })); };
+  const tally = new Map();
+  for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { const q = pic.get(cx + dx, cy + dy); tally.set(q, (tally.get(q) || 0) + 1); }
+  const common = [...tally].sort((a, b) => b[1] - a[1])[0][0];
+  const R = r * 3.2;
+  for (let dy = -Math.ceil(R); dy <= R; dy++) for (let dx = -Math.ceil(R); dx <= R; dx++) {
+    const x = cx + dx, y = cy + dy, d = Math.hypot(dx, dy);
+    if (x < 0 || y < 0 || x >= pic.w || d > R) continue;
+    if (d > r + 0.3) { const l = dq(Math.pow(1 - (d - r) / (R - r), 2) * 0.8, 4, x, y, 2); if (l) put(x, y, l / 12, true); continue; }
+    const l = clamp(0.86 + noise.fbm(dx / 6 + 9, dy / 6, 3) * 0.9 - Math.pow(d / r, 6) * 0.15);
+    put(x, y, (1 + dq(l, 4, x, y)) / 4, false);
   }
 }
 
 // A soft travelling pulse. p is this pixel's place in the cycle, 0..1.
 export const pulse = (t, p, sharp = 2) => { const v = 0.5 + 0.5 * Math.cos((t - p) * Math.PI * 2); return Math.pow(v, sharp); };
 
-// Wrap a base slot with rain: one streak pixel that lights up as the drop passes.
-export function rainOver(pic, base, phase, N, near) {
-  const s = pic.slots[base];
-  return pic.slot(`rain:${base}:${phase}:${near}`, () => {
-    const f = s.fn, k = near ? 0.34 : 0.17;
-    return (env, o) => {
+// Weather that falls. Every streak is painted where it will ever be; the palette
+// lights its pieces one after another.
+export function rain(rand, opt = {}) {
+  const slant = opt.slant ?? 0.22, density = opt.density || 0.004;
+  return {
+    kind: 'rain', bases: opt.bases || 9, phases: 5,
+    make: (f, p, N) => (env, o) => {
       f(env, o);
       if (env.rain <= 0) return;
-      const v = pulse(env.time * (near ? 1.9 : 1.35), phase / N, 5) * env.rain * k;
-      for (let c = 0; c < 3; c++) o[c] = o[c] * (1 - v * 0.5) + v * (env.mid[c] * 1.0 + env.amb[c] * 0.5 + 0.03 + env.lamps * env.night * 0.02);
-    };
-  }, { group: 'rain', boost: 0.6 });
+      const v = pulse(env.time * 1.7, p / N, 4) * env.rain * 0.36, lum = env.lamps * env.night * 0.03 + 0.012;
+      for (let c = 0; c < 3; c++) o[c] = lerp(o[c], env.mid[c] * 1.15 + env.amb[c] * 0.55 + lum, v);
+    },
+    scatter(w, h, put) {
+      for (let i = 0, n = w * h * density; i < n; i++) {
+        const near = rand() < 0.4, len = near ? 11 + rand() * 13 : 5 + rand() * 7, k = near ? 4 : 2.4;
+        const x0 = rand() * w * 1.15, y0 = rand() * h * 1.05 - 8, off = (rand() * 5) | 0;
+        for (let j = 0; j < len; j++) put(Math.round(x0 - j * slant), Math.round(y0 + j), Math.floor(j / k) + off);
+      }
+    },
+  };
 }
-export function paintRain(pic, rand, opt = {}) {
-  const { w, h } = pic, N = 8, slant = opt.slant ?? 0.22;
-  const n = Math.round(w * h * (opt.density || 0.0021));
-  for (let i = 0; i < n; i++) {
-    const near = rand() < 0.4 ? 1 : 0, len = near ? 12 + rand() * 12 : 6 + rand() * 7;
-    const x0 = rand() * w * 1.1, y0 = rand() * h * 1.05 - 8, off = (rand() * N) | 0;
-    for (let j = 0; j < len; j++) {
-      const x = Math.round(x0 - j * slant), y = Math.round(y0 + j);
-      if (x < 0 || y < 0 || x >= w || y >= h) continue;
-      const b = pic.get(x, y);
-      if (pic.slots[b].group === 'rain') continue;
-      pic.set(x, y, rainOver(pic, b, (Math.floor(j / 3) + off) % N, N, near));
-    }
-  }
+export function snow(rand, opt = {}) {
+  const density = opt.density || 0.0011;
+  return {
+    kind: 'snowfall', bases: opt.bases || 7, phases: 8,
+    make: (f, p, N) => (env, o) => {
+      f(env, o);
+      if (env.rain <= 0) return;
+      const v = pulse(env.time * 0.3, p / N, 5) * env.rain * 0.9;
+      for (let c = 0; c < 3; c++) o[c] = lerp(o[c], Math.min(1, env.mid[c] * 0.7 + env.amb[c] * 1.3 + env.moon[c] + 0.03), v);
+    },
+    // Each flake drifts down a wandering path, one step of the cycle at a time.
+    scatter(w, h, put) {
+      for (let i = 0, n = w * h * density; i < n; i++) {
+        const big = rand() < 0.3, step = big ? 5 : 3; let x = rand() * w * 1.1, y = rand() * h - 10; const off = (rand() * 8) | 0, a = rand() * 9;
+        for (let j = 0; j < 16; j++) {
+          const px = Math.round(x), py = Math.round(y);
+          put(px, py, j + off);
+          if (big) { put(px + 1, py, j + off); put(px, py + 1, j + off); put(px + 1, py + 1, j + off); }
+          x += Math.sin(a + j * 0.7) * 1.6 - 1.1; y += step;
+        }
+      }
+    },
+  };
 }
 export { lin, bayer, fract };
