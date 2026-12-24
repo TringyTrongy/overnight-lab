@@ -7,7 +7,7 @@ const b = await chromium.launch({ executablePath: process.env.CHROME || '/tmp/ch
 const p = await b.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: SC }); p.on('pageerror', e => console.log(e.message));
 // time in seconds: [when, what, ...args]. Slices are given as fractions of the picture.
 const SCRIPT = JSON.parse(fs.readFileSync(process.env.SCRIPT || new URL('clip.json', import.meta.url)));
-await p.goto(`http://localhost:${port}/?s=${SCRIPT.start}&tier=3`); await p.waitForFunction(() => window.regrow?.info().steps > 0);
+await p.goto(`http://localhost:${port}/?s=${SCRIPT.start}&tier=3&clean`); await p.waitForFunction(() => window.regrow?.info().steps > 0);
 await p.evaluate(() => { regrow.freeze = true; regrow.touch(); regrow.setPause(true); regrow.stage.controls.autoRotate = true; regrow.stage.pace = () => {}; regrow.stage.renderer.shadowMap.autoUpdate = true; document.querySelector('#hint').style.display = 'none';
   regrow.stage.setTier(0); regrow.next = n => new Promise(r => { const f = e => { if (e.data.type === 'frame') { regrow.worker.removeEventListener('message', f); setTimeout(r); } }; regrow.worker.addEventListener('message', f); regrow.worker.postMessage({ type: 'step', n }); }); });
 let t = 10000, acc = 0, cues = [...SCRIPT.cues], line = null; const N = SCRIPT.seconds * FPS; await p.evaluate(() => document.querySelector('#again').click()); await p.evaluate(() => { regrow.setPause(true); });

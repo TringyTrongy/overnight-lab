@@ -71,11 +71,13 @@ export class Stage {
   frameCamera(reset) {
     if (!this.dims) return; const w = this.renderer.domElement.clientWidth, h = this.renderer.domElement.clientHeight, wide = w > h * 1.1, a = w / h;
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, this.small ? 2 : 1.75) * [1, .8, .62, .4][this.tier]); this.renderer.setSize(w, h, false); this.camera.aspect = a;
-    const half = Math.tan(this.camera.fov * Math.PI / 360), rad = this.radius + 5, tall = this.top / 2 + 5, H = wide ? .74 : .50, W = wide ? .52 : .96;
-    const d = Math.max(tall / (half * H), rad / (half * a * W)) + rad * .5; this.controls.minDistance = d * .45; this.controls.maxDistance = d * 1.7;
-    const c = this.controls.target.set(0, this.top * .47, 0);
-    // leave room for the words: left on wide screens, top and bottom on tall ones
-    if (wide) this.camera.setViewOffset(w, h, -w * .13, h * .015, w, h); else this.camera.setViewOffset(w, h, 0, h * (this.lift ? .16 : .01), w, h);
+    // fit the creature into the space the words and buttons leave free
+    const box = q => { const e = document.querySelector(q), r = e?.getBoundingClientRect(); return r?.height ? r : null; }, clean = document.body.classList.contains('clean');
+    const intro = box('#intro'), kinds = box('#species'), tools = box('#tools'), lab = box('#lab'), foot = box('#vitals'), y0 = wide ? h * .08 : Math.max(h * .1, intro?.bottom || 0) + 6, y1 = wide ? h * .86 : (lab || kinds || tools || foot || { top: h }).top - 6;
+    const span = Math.max(h * .22, y1 - y0) / h, W = wide ? .5 : .97, half = Math.tan(this.camera.fov * Math.PI / 360), rad = this.radius + 4.6, tall = this.top / 2 + 3 + rad * .3;
+    const d = Math.max(tall / (half * span), rad / (half * a * W)) + rad * .5; this.controls.minDistance = d * .45; this.controls.maxDistance = d * 1.7;
+    const c = this.controls.target.set(0, this.top * .47 - 1, 0), dx = wide ? -w * (clean && !intro ? 0 : .13) : 0;
+    this.camera.setViewOffset(w, h, dx, h / 2 - (y0 + Math.max(h * .22, y1 - y0) / 2), w, h);
     if (reset) this.camera.position.set(Math.sin(this.yaw) * d * .93, c.y + d * .34, Math.cos(this.yaw) * d * .93); this.camera.updateProjectionMatrix();
   }
   accept(buf, epoch) {

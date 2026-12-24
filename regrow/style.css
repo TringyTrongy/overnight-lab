@@ -59,7 +59,7 @@ dialog::backdrop { background: rgb(0 0 0 / .35); }
 dialog form { position: sticky; top: 0; display: flex; justify-content: flex-end; height: 0; margin: 0; } dialog form button { background: #16282b; color: #fff; }
 dialog h2 { font-size: clamp(34px, 5vw, 52px); line-height: .95; font-weight: 800; font-stretch: 80%; letter-spacing: -.035em; max-width: 9em; padding-right: 60px; text-wrap: balance; }
 dialog h3 { font-size: 20px; margin-top: 1.8em; } dialog p { margin-top: .9em; max-width: 34em; } #curve { width: 100%; height: 190px; margin-top: 10px; display: block; }
-.clean header, .clean #tools, .clean #species, .clean #lab, .clean #hint, .clean #intro p { display: none; }
+.clean header nav, .clean #tools, .clean #species, .clean #lab, .clean #hint, .clean #intro p { display: none; }
 
 @media (max-aspect-ratio: 11/10) {
   :root { --pad: 18px; }
@@ -69,7 +69,7 @@ dialog h3 { font-size: 20px; margin-top: 1.8em; } dialog p { margin-top: .9em; m
   #intro p { margin-top: .7em; font-size: 15.5px; line-height: 1.4; }
   #species { top: auto; left: var(--pad); right: var(--pad); bottom: 154px; transform: none; grid-auto-flow: column; justify-content: space-between; gap: 8px; }
   #species button { width: min(15.5vw, 84px); height: min(15.5vw, 84px); border-radius: 16px; }
-  #tools { bottom: 92px; right: var(--pad); flex-wrap: nowrap; gap: 6px; } #tools button { padding: 0 9px; font-size: 15px; gap: 5px; } #tools svg { width: 17px; height: 17px; } #tools .seg { padding: 3px; } #tools #labBtn { padding: 0 12px; } #tools #again { flex: 1; } #tools #again span { display: none; } #tools #again .short { display: inline; } #tools #pause { width: 46px; padding: 0; flex: none; }
+  #tools { bottom: 92px; right: var(--pad); flex-wrap: nowrap; gap: 6px; } #tools button { padding: 0 7px; font-size: 15px; gap: 5px; } #tools svg { width: 17px; height: 17px; } #tools .seg { padding: 3px; } #tools #labBtn { padding: 0 12px; } #tools #again { flex: 1; } #tools #again span { display: none; } #tools #again .short { display: inline; } #tools #pause { width: 46px; padding: 0; flex: none; }
   #vitals { height: 84px; gap: 14px; } #vitals .big { font-size: 42px; min-width: 124px; } #vitals .big small { font-size: 14px; } #trace { height: 52px; } dl { gap: 0; } dl div:last-child { display: none; } dd { font-size: 17px; min-width: 2.6em; }
   #lab { left: 10px; right: 10px; width: auto; bottom: 150px; padding: 14px 18px 8px; z-index: 2; gap: 2px; } #lab .hint { display: none; } #lab fieldset { margin-bottom: 8px; }
   .lab #intro { display: none; }
