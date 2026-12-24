@@ -45,8 +45,8 @@ export const ghats = {
 
     paintSky(pic, W, hy, noise);
     paintStars(pic, W, hy, noise, rand);
-    paintSuns(pic, W, hy);
     paintClouds(pic, W, hy, noise, { cover: 0.12, at: 0.55 });
+    paintSuns(pic, W, hy);
     paintMoon(pic, Math.round(W * 0.47), Math.round(hy * 0.17), 8, noise);
 
     const mistAt = (X, Y, Z) => {
@@ -77,7 +77,7 @@ export const ghats = {
     birds(pic, (t) => [W * (0.86 - t * 0.7), hy * (0.42 - 0.18 * Math.sin(t * 2.6)) + Math.sin(t * 17) * 2], 11);
     paintWater(pic, cam, noise);
     this.foreground(pic, noise, rand, W, H, hy);
-    pic.weather = rain(rand);
+    pic.overlays = [rain(rand)];
     return pic;
   },
 

@@ -18,7 +18,7 @@ export class Picture {
     let id = this.byKey.get(key);
     if (id === undefined) {
       id = this.slots.length;
-      this.slots.push({ key, fn: make(), group: opt.group || key.split(':')[0], boost: opt.boost || 1, pin: !!opt.pin, under: opt.under });
+      this.slots.push({ key, fn: make(), group: opt.group || key.split(':')[0], boost: opt.boost || 1, pin: !!opt.pin, under: !!opt.under });
       this.byKey.set(key, id);
     }
     return id;
@@ -58,18 +58,32 @@ function samples(seedTimes = 5) {
 // Moving things (rain, ripples, falls) would crowd out everything else because
 // they come in so many phases, so each kind has a quota. Pinned slots (the suns)
 // always keep an entry to themselves.
-const QUOTA = { ripple: 30, falls: 22, glow: 10, smoke: 7, star: 10, fly: 12 };
+const QUOTA = { ripple: 30, falls: 22, glow: 10, smoke: 7, star: 10, fly: 12, cloth: 12, beam: 40, foam: 26, neon: 30, train: 16, car: 16 };
 
-export function compile(pic, max = 256, tint, quota = QUOTA) {
-  const fall = pic.weather; // rain or snow, painted last, see fallOver()
-  if (fall) max -= fall.bases * fall.phases;
+export function compile(pic, max = 256, mood, quota = QUOTA) {
+  // Overlays rarely need all the room they ask for. Compile once to see what they
+  // use, then again with the rest handed back to the picture.
+  for (const v of pic.overlays || []) {
+    v.points = []; v.room = v.budget;
+    v.scatter(pic.w, pic.h, (x, y, p) => { if (x >= 0 && y >= 0 && x < pic.w && y < pic.h) v.points.push(y * pic.w + x, p); });
+  }
+  const first = squeeze(pic, max, mood, quota);
+  const spare = max - first.entries.length;
+  if (spare < 6 || !pic.overlays) return first;
+  for (const v of pic.overlays) v.room = Math.min(v.budget, v.used + 2);
+  return squeeze(pic, max, mood, quota);
+}
+
+function squeeze(pic, max, mood, quota) {
+  const overlays = pic.overlays || []; // rain, snow, aurora: painted last, see overlay()
+  for (const v of overlays) max -= v.room;
   const n = pic.slots.length;
   const count = new Float64Array(n);
   for (let i = 0; i < pic.px.length; i++) count[pic.px[i]]++;
   const used = [];
   for (let i = 0; i < n; i++) if (count[i]) used.push(i);
   const envs = samples();
-  if (tint) envs.forEach((e) => Object.assign(e, makeEnv({ hour: e.hour, rain: e.rain, time: e.time, tint })));
+  if (mood) envs.forEach((e) => Object.assign(e, makeEnv({ hour: e.hour, rain: e.rain, time: e.time, mood })));
   const D = envs.length * 3, m = used.length;
   const V = new Float32Array(m * D), o = [0, 0, 0];
   used.forEach((id, u) => {
@@ -157,46 +171,82 @@ export function compile(pic, max = 256, tint, quota = QUOTA) {
   for (let i = 0; i < index.length; i++) index[i] = remap[pic.px[i]];
   const entries = order.map((q) => ({ ...pic.slots[used[centres[q.c]]], count: 0 }));
   for (let i = 0; i < index.length; i++) entries[index[i]].count++;
-  // A sun that isn't lit takes the entry of the sky around it.
-  for (const e of entries) if (e.under !== undefined && used.includes(e.under)) { const f = e.fn, off = entries[remap[e.under]].fn; e.fn = (env, o) => f(env, o, off); }
-  if (fall) fallOver(pic, index, entries, fall, tint);
-  return { w: pic.w, h: pic.h, index, entries, painted: m + (fall ? fall.bases * fall.phases : 0) };
+  for (const v of overlays) overlay(pic, index, entries, v, mood);
+  blendIn(pic, index, entries);
+  return { w: pic.w, h: pic.h, index, entries, painted: m };
 }
 
-// Rain and snow have to disappear completely in dry weather. So pick the few
-// palette entries that cover the most ground, give each one a set of wet twins,
-// and only put a drop on pixels where a twin matches what is already there.
-function fallOver(pic, index, entries, fall, tint) {
-  const { w, h } = pic, n = entries.length, K = fall.bases, N = fall.phases;
-  const envs = [0, 5.6, 6.6, 9, 13, 17, 18.3, 19.4].map((hour) => makeEnv({ hour, time: 4, tint }));
-  envs.push(makeEnv({ hour: 13, rain: 1, time: 4, tint }), makeEnv({ hour: 22, rain: 1, time: 4, tint }));
+// A sun or moon that isn't lit takes the average colour of the ring of pixels
+// around it, whatever those pixels happen to be doing.
+function blendIn(pic, index, entries) {
+  const { w, h } = pic, rings = new Map();
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const e = index[y * w + x]; if (!entries[e].under) continue;
+    if (!rings.has(e)) rings.set(e, new Map());
+    const ring = rings.get(e);
+    for (const [dx, dy] of [[2, 0], [-2, 0], [0, 2], [0, -2], [3, 1], [-3, -1], [1, -3], [-1, 3]]) {
+      const a = x + dx, b = y + dy; if (a < 0 || b < 0 || a >= w || b >= h) continue;
+      const q = index[b * w + a]; if (['sky', 'aurora', 'beam', 'rain', 'snowfall', 'cloud'].includes(entries[q].group)) ring.set(q, (ring.get(q) || 0) + 1);
+    }
+  }
+  for (const [e, ring] of rings) {
+    // Moon shades share one disc, so shades that only touch each other borrow a neighbour's ring.
+    const use = ring.size ? ring : [...rings].find(([k, r]) => r.size && entries[k].group === entries[e].group)?.[1];
+    if (!use) continue;
+    const parts = [...use].map(([q, k]) => [entries[q].fn, k]), tot = parts.reduce((s, p) => s + p[1], 0), f = entries[e].fn, q = [0, 0, 0];
+    const off = (env, o) => { let r = 0, g = 0, b = 0; for (const [fn, k] of parts) { fn(env, q); r += q[0] * k; g += q[1] * k; b += q[2] * k; } o[0] = r / tot; o[1] = g / tot; o[2] = b / tot; };
+    entries[e].fn = (env, o) => f(env, o, off);
+  }
+}
+
+// Rain, snow and aurora have to vanish completely when they are off. So pick the
+// few palette entries that cover most of the ground they need, give each a set of
+// twins that differ only when the weather is on, and use a twin only on pixels
+// where it matches what is already there.
+//
+// spec.scatter(w, h, put) calls put(x, y, step) for each pixel it wants to light.
+// spec.make(fn, step) wraps a palette entry for one step of the cycle.
+function overlay(pic, index, entries, spec, mood) {
+  const n = entries.length, want = spec.points;
+  const area = new Float64Array(n);
+  for (let i = 0; i < want.length; i += 2) area[index[want[i]]]++;
+
+  const envs = [0, 5.6, 6.6, 9, 13, 17, 18.3, 19.4].map((hour) => makeEnv({ hour, time: 4, mood }));
+  envs.push(makeEnv({ hour: 13, rain: 1, time: 4, mood }), makeEnv({ hour: 22, rain: 1, time: 4, mood }));
   const D = envs.length * 3, V = new Float32Array(n * D), o = [0, 0, 0];
   for (let i = 0; i < n; i++) envs.forEach((e, k) => { entries[i].fn(e, o); for (let c = 0; c < 3; c++) V[i * D + k * 3 + c] = enc(o[c]); });
-  const near = (a, b) => { let m = 0; for (let d = 0; d < D; d++) m = Math.max(m, Math.abs(V[a * D + d] - V[b * D + d])); return m; };
-  const TOL = fall.tol || 0.075, can = (i) => !entries[i].pin && !['star', 'window', 'fly', 'moon'].includes(entries[i].group);
-  const covered = new Uint8Array(n), twins = [];
-  for (let k = 0; k < K; k++) {
-    let best = -1, bs = -1;
+  const gap = (a, b) => { let m = 0; for (let d = 0; d < D; d++) m = Math.max(m, Math.abs(V[a * D + d] - V[b * D + d])); return m; };
+  const TOL = spec.tol || 0.075, never = ['star', 'window', 'fly', 'moon', 'bird', ...(spec.not || [])];
+  const can = (i) => !entries[i].pin && !never.includes(entries[i].group) && (!spec.only || spec.only.includes(entries[i].group));
+
+  // Greedy cover: take the entry that serves the most pixels still unserved.
+  const twinOf = new Int16Array(n).fill(-1), twins = [];
+  while (twins.length < spec.bases) {
+    let best = -1, bs = 0;
     for (let i = 0; i < n; i++) {
       if (!can(i)) continue;
-      let s = 0; for (let j = 0; j < n; j++) if (!covered[j] && can(j) && near(i, j) < TOL) s += entries[j].count;
+      let s = 0; for (let j = 0; j < n; j++) if (twinOf[j] < 0 && can(j) && gap(i, j) < TOL) s += area[j];
       if (s > bs) { bs = s; best = i; }
     }
-    if (bs <= 0) break;
+    if (best < 0) break;
+    for (let j = 0; j < n; j++) if (twinOf[j] < 0 && can(j) && gap(best, j) < TOL) twinOf[j] = twins.length;
     twins.push(best);
-    for (let j = 0; j < n; j++) if (can(j) && near(best, j) < TOL) covered[j] = 1;
   }
-  const twinOf = new Int16Array(n).fill(-1);
-  for (let j = 0; j < n; j++) if (covered[j]) { let b = 9; twins.forEach((t, k) => { const d = near(t, j); if (d < b) { b = d; twinOf[j] = k; } }); }
-  twins.forEach((t, k) => { for (let p = 0; p < N; p++) entries.push({ key: `${fall.kind}:${k}:${p}`, group: fall.kind, count: 0, fn: fall.make(entries[t].fn, p, N) }); });
-  const before = index.slice();
-  fall.scatter(w, h, (x, y, p) => {
-    if (x < 0 || y < 0 || x >= w || y >= h) return;
-    const i = y * w + x, was = before[i], k = twinOf[was];
-    if (k < 0 || index[i] !== was) return;
-    index[i] = n + k * N + (((p % N) + N) % N);
-    entries[was].count--; entries[index[i]].count++;
-  });
+  for (let j = 0; j < n; j++) if (twinOf[j] >= 0) { let b = 9; twins.forEach((t, k) => { const d = gap(t, j); if (d < b) { b = d; twinOf[j] = k; } }); }
+
+  const made = new Map(), done = new Set();
+  for (let i = 0; i < want.length; i += 2) {
+    const at = want[i], was = index[at], k = was < n ? twinOf[was] : -1;
+    if (k < 0 || done.has(at)) continue;
+    const key = k * 1000 + want[i + 1];
+    if (!made.has(key)) {
+      if (made.size >= spec.room) continue;
+      made.set(key, entries.length);
+      entries.push({ key: `${spec.kind}:${key}`, group: spec.kind, count: 0, fn: spec.make(entries[twins[k]].fn, want[i + 1], entries[twins[k]].key) });
+    }
+    entries[was].count--; index[at] = made.get(key); entries[index[at]].count++; done.add(at);
+  }
+  spec.used = made.size;
 }
 
 // Fill an RGBA palette for one moment.

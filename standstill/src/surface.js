@@ -43,8 +43,7 @@ export function lit(pic, x, y, group, tone, alb, nx, up, haze, opt = {}) {
 
 // The sky, as bands of elevation by bands of azimuth.
 export function paintSky(pic, W, horizon, noise, opt = {}) {
-  const EN = opt.en || 30, XN = 7;
-  const cloudAt = opt.cloud;
+  const EN = opt.en || 30, XN = opt.xn || 7;
   for (let y = 0; y < horizon; y++) for (let x = 0; x < W; x++) {
     const e = 1 - y / horizon, xx = (x / W) * 2 - 1;
     const eb = dq(e, EN, x, y, 0), xb = dq(xx * 0.5 + 0.5, XN, x, y, 1);
@@ -52,7 +51,7 @@ export function paintSky(pic, W, horizon, noise, opt = {}) {
   }
 }
 export function skySlot(pic, eb, EN, xb, XN) {
-  return pic.slot(`sky:${eb}:${xb}`, () => {
+  return pic.slot(`sky:${eb}/${EN - 1}:${xb}`, () => {
     const e = eb / (EN - 1), x = (xb / (XN - 1)) * 2 - 1;
     return (env, o) => sky(env, e, x, o);
   }, { group: 'sky', boost: 1.5 });
@@ -66,17 +65,17 @@ export function paintSuns(pic, W, horizon, n = 23, r = 6) {
     const e = Math.sin(ang) * 1.02 - 0.03, xx = Math.cos(ang) * 0.82;
     const cx = Math.round((xx * 0.5 + 0.5) * W), cy = Math.round((1 - e) * horizon);
     if (cy < -r) continue;
+    let veiled = 0; // a sun that clouds would half cover is left out
+    for (let dy = -r - 1; dy <= r + 1; dy++) for (let dx = -r - 1; dx <= r + 1; dx++) if (cx + dx >= 0 && cx + dx < W && cy + dy >= 0 && cy + dy < horizon && pic.slots[pic.get(cx + dx, cy + dy)].group === 'cloud') veiled++;
+    if (veiled > r * r * 0.5) continue;
     const half = (0.95 * Math.PI) / (n - 1);
-    // When it isn't lit, the disc has to vanish: borrow the commonest slot under it.
-    const under = new Map();
-    for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (cx + dx >= 0 && cx + dx < W && cy + dy >= 0) { const q = pic.get(cx + dx, cy + dy); under.set(q, (under.get(q) || 0) + 1); }
     const id = pic.slot(`sun:${k}`, () => (env, o, off) => {
       if (off) off(env, o); else sky(env, e, xx, o);
       const near = clamp(1 - Math.abs(env.ang - ang) / half) * (1 - env.rain);
       const s = Math.min(1, near * 2.2);
       const hot = [env.sun[0] * 1.6 + 0.35, env.sun[1] * 1.6 + 0.2, env.sun[2] * 1.4 + 0.08];
       for (let c = 0; c < 3; c++) o[c] = lerp(o[c], hot[c], s);
-    }, { group: 'sun', pin: true, under: [...under].sort((a, b) => b[1] - a[1])[0]?.[0] || 0 });
+    }, { group: 'sun', pin: true, under: true });
     for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (dx * dx + dy * dy <= r * r + 1) if (cy + dy < horizon) pic.set(cx + dx, cy + dy, id);
   }
 }
@@ -165,7 +164,7 @@ export function paintMoon(pic, cx, cy, r, noise) {
       const k = env.night * (1 - env.rain * 0.92) * q;
       if (halo) { for (let c = 0; c < 3; c++) o[c] += [0.35, 0.4, 0.5][c] * k; } else { o[0] = lerp(o[0], 0.95, k); o[1] = lerp(o[1], 0.92, k); o[2] = lerp(o[2], 0.78, k); }
     };
-  }, { group: 'moon', pin: !halo, under: halo ? undefined : base })); };
+  }, { group: 'moon', pin: !halo, under: !halo, boost: 5 })); };
   const tally = new Map();
   for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { const q = pic.get(cx + dx, cy + dy); tally.set(q, (tally.get(q) || 0) + 1); }
   const common = [...tally].sort((a, b) => b[1] - a[1])[0][0];
@@ -187,18 +186,18 @@ export const pulse = (t, p, sharp = 2) => { const v = 0.5 + 0.5 * Math.cos((t - 
 export function rain(rand, opt = {}) {
   const slant = opt.slant ?? 0.22, density = opt.density || 0.004;
   return {
-    kind: 'rain', bases: opt.bases || 9, phases: 5,
-    make: (f, p, N) => (env, o) => {
+    kind: 'rain', tol: 0.06, bases: opt.bases || 9, budget: (opt.bases || 9) * 5,
+    make: (f, p) => (env, o) => {
       f(env, o);
       if (env.rain <= 0) return;
-      const v = pulse(env.time * 1.7, p / N, 4) * env.rain * 0.36, lum = env.lamps * env.night * 0.03 + 0.012;
+      const v = pulse(env.time * 1.7, p / 5, 4) * env.rain * 0.36, lum = env.lamps * env.night * 0.03 + 0.012;
       for (let c = 0; c < 3; c++) o[c] = lerp(o[c], env.mid[c] * 1.15 + env.amb[c] * 0.55 + lum, v);
     },
     scatter(w, h, put) {
       for (let i = 0, n = w * h * density; i < n; i++) {
         const near = rand() < 0.4, len = near ? 11 + rand() * 13 : 5 + rand() * 7, k = near ? 4 : 2.4;
         const x0 = rand() * w * 1.15, y0 = rand() * h * 1.05 - 8, off = (rand() * 5) | 0;
-        for (let j = 0; j < len; j++) put(Math.round(x0 - j * slant), Math.round(y0 + j), Math.floor(j / k) + off);
+        for (let j = 0; j < len; j++) put(Math.round(x0 - j * slant), Math.round(y0 + j), (Math.floor(j / k) + off) % 5);
       }
     },
   };
@@ -206,11 +205,11 @@ export function rain(rand, opt = {}) {
 export function snow(rand, opt = {}) {
   const density = opt.density || 0.0011;
   return {
-    kind: 'snowfall', bases: opt.bases || 7, phases: 8,
-    make: (f, p, N) => (env, o) => {
+    kind: 'snowfall', bases: opt.bases || 6, budget: (opt.bases || 6) * 6,
+    make: (f, p) => (env, o) => {
       f(env, o);
       if (env.rain <= 0) return;
-      const v = pulse(env.time * 0.3, p / N, 5) * env.rain * 0.9;
+      const v = pulse(env.time * 0.36, p / 6, 4) * env.rain * 0.9;
       for (let c = 0; c < 3; c++) o[c] = lerp(o[c], Math.min(1, env.mid[c] * 0.7 + env.amb[c] * 1.3 + env.moon[c] + 0.03), v);
     },
     // Each flake drifts down a wandering path, one step of the cycle at a time.
@@ -218,9 +217,9 @@ export function snow(rand, opt = {}) {
       for (let i = 0, n = w * h * density; i < n; i++) {
         const big = rand() < 0.3, step = big ? 5 : 3; let x = rand() * w * 1.1, y = rand() * h - 10; const off = (rand() * 8) | 0, a = rand() * 9;
         for (let j = 0; j < 16; j++) {
-          const px = Math.round(x), py = Math.round(y);
-          put(px, py, j + off);
-          if (big) { put(px + 1, py, j + off); put(px, py + 1, j + off); put(px + 1, py + 1, j + off); }
+          const px = Math.round(x), py = Math.round(y), p = (j + off) % 6;
+          put(px, py, p);
+          if (big) { put(px + 1, py, p); put(px, py + 1, p); put(px + 1, py + 1, p); }
           x += Math.sin(a + j * 0.7) * 1.6 - 1.1; y += step;
         }
       }

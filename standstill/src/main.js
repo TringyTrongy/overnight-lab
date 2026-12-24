@@ -13,10 +13,11 @@ const S = {
   scene: names.includes(q.get('scene')) ? q.get('scene') : names[0],
   seed: q.has('seed') ? Number(q.get('seed')) >>> 0 : null,
   hour: q.has('hour') ? clampHour(Number(q.get('hour'))) : calm ? 17.8 : 5.1,
-  wet: q.get('weather') === '1' ? 1 : 0, rain: 0,
+  wet: 0, rain: 0,
   run: !q.has('hour') && !calm, hold: calm, xray: false, x: 0,
   time: 20, fade: 0, fadeTo: 0, flash: 0, nextFlash: 8, pick: -1, over: -1, loupe: null,
 };
+S.wet = (q.has('weather') ? q.get('weather') === '1' : menu[S.scene].wet) ? 1 : 0;
 function clampHour(h) { return Number.isFinite(h) ? ((h % 24) + 24) % 24 : 17.8; }
 
 const screen = makeScreen($('picture'));
@@ -121,10 +122,10 @@ function chrome() {
   const only = S.over >= 0 ? S.over : S.pick;
   $('count').textContent = only >= 0 && art
     ? `Colour ${only}, ${words[art.info[only]?.group] || art.info[only]?.group}: ${(art.info[only]?.count || 0).toLocaleString('en')} pixels`
-    : `Picture sent ${screen.stats.pictures === 1 ? 'once' : `${screen.stats.pictures} times, one per scene`}. ${screen.stats.colours.toLocaleString('en')} colours sent since.`;
+    : !screen.stats.pictures ? '' : `Picture sent ${screen.stats.pictures === 1 ? 'once' : `${screen.stats.pictures} times, one per scene`}. ${screen.stats.colours.toLocaleString('en')} colours sent since.`;
   sound?.mix({ hour: S.hour, rain: S.rain, voice: menu[S.scene].voice });
 }
-const words = { sky: 'sky', cloud: 'cloud', star: 'stars', moon: 'moon', sun: 'one of the suns', rock: 'rock', forest: 'forest', grass: 'grass', bank: 'near bank', wood: 'trees', leaf: 'leaves', bark: 'bark', mirror: 'reflection', ripple: 'ripples', falls: 'white water', fly: 'fireflies', glow: 'lamplight', smoke: 'smoke', bird: 'a bird, one wingbeat', window: 'lit window', wall: 'wall', roof: 'roof', rain: 'rain', snowfall: 'falling snow', snow: 'snow', aurora: 'aurora', beam: 'lighthouse beam', foam: 'surf', sand: 'sand', neon: 'neon', street: 'street', train: 'a passing train', car: 'headlights', cloth: 'cloth', ice: 'ice', void: 'dark' };
+const words = { sky: 'sky', cloud: 'cloud', star: 'stars', moon: 'moon', sun: 'one of the suns', rock: 'rock', forest: 'forest', grass: 'grass', bank: 'near bank', wood: 'trees', leaf: 'leaves', bark: 'bark', mirror: 'reflection', ripple: 'ripples', falls: 'white water', fly: 'fireflies', glow: 'lamplight', smoke: 'smoke', bird: 'a bird, one wingbeat', window: 'lit window', wall: 'wall', roof: 'roof', rain: 'rain', snowfall: 'falling snow', snow: 'snow', aurora: 'aurora', beam: 'lighthouse beam', foam: 'surf', sand: 'sand', neon: 'neon', street: 'street', train: 'a passing train', car: 'headlights', cloth: 'cloth', ice: 'ice', void: 'dark', lamp: 'lamplight', road: 'wet road', people: 'people', auto: 'auto-rickshaw', metal: 'metal', board: 'sign board', tower: 'temple tower', gold: 'temple finials', concrete: 'metro viaduct', wire: 'wires', glass: 'windscreen', cloth2: 'awning', splash: 'raindrops landing', lighthouse: 'lighthouse', milky: 'Milky Way' };
 
 (function ribbon() {
   const c = $('ribbon'), g = c.getContext('2d'), im = g.createImageData(c.width, c.height), o = [0, 0, 0];
@@ -199,7 +200,7 @@ function drawLoupe() {
 let dragging = false, sound = null;
 for (const k of names) {
   const b = document.createElement('button'); b.textContent = menu[k].title; b.dataset.scene = k;
-  b.onclick = () => { if (S.scene === k) return; S.scene = k; S.seed = null; S.wet = 0; $('weather').setAttribute('aria-pressed', false); paint(); };
+  b.onclick = () => { if (S.scene === k) return; S.scene = k; S.seed = null; S.wet = menu[k].wet ? 1 : 0; S.rain = S.wet; press('weather', !!S.wet); paint(); };
   $('scenes').append(b);
 }
 if (names.length < 2) $('scenes').hidden = true;
@@ -224,7 +225,7 @@ $('save').onclick = async () => {
   say(`Saved an 8-bit PNG, ${art.w} by ${art.h}`);
 };
 $('link').onclick = async () => {
-  const h = new URLSearchParams({ scene: S.scene, seed: S.seed ?? menu[S.scene].seed, hour: S.hour.toFixed(1) }); if (S.wet) h.set('weather', 1);
+  const h = new URLSearchParams({ scene: S.scene, seed: S.seed ?? menu[S.scene].seed, hour: S.hour.toFixed(1) }); h.set('weather', S.wet);
   const url = `${location.origin}${location.pathname}#${h}`;
   try { await navigator.clipboard.writeText(url); say('Copied a link to this world at this hour'); } catch { history.replaceState(null, '', `#${h}`); say('The link is in the address bar'); }
 };

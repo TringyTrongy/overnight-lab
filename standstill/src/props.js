@@ -57,9 +57,9 @@ export function palm(pic, noise, rand, x, y, size, tones, haze, z, lean = 0.2) {
     const w = Math.max(1, Math.round(size * 0.035 * (1 - t * 0.5)));
     for (let k = 0; k < w; k++) pic.set(Math.round(tx) + k, Math.round(ty), lit(pic, tx + k, ty, 'bark', 0, BARK, w < 2 ? 0 : (k / (w - 1)) * 2 - 1, i % 4 ? 0.7 : 0.3, haze, { hz: 5, soft: 0.4 }), z);
   }
-  const fr = 11;
+  const fr = 15;
   for (let f = 0; f < fr; f++) {
-    const a = -Math.PI * (0.02 + 0.96 * (f / (fr - 1))) + (rand() - 0.5) * 0.2, L = size * (0.34 + rand() * 0.12);
+    const a = -Math.PI * (0.02 + 0.96 * (f / (fr - 1))) + (rand() - 0.5) * 0.35, L = size * (0.27 + rand() * 0.2);
     let px = tx, py = ty, vx = Math.cos(a), vy = Math.sin(a) * 0.9 - 0.15;
     for (let i = 0; i < L; i++) {
       px += vx; py += vy; vy += 2.2 / L;
@@ -73,19 +73,29 @@ export function palm(pic, noise, rand, x, y, size, tones, haze, z, lean = 0.2) {
   }
 }
 
+// A conifer: tiers of drooping branches, each overlapping the one below.
 export function conifer(pic, noise, rand, x, y, size, tones, group, haze, z, snow = 0) {
-  const seed = (rand() * 200) | 0;
-  for (let i = 0; i < size; i++) {
-    const t = i / size, py = Math.round(y - i);
-    const tier = fract(t * (size < 14 ? 3 : 6) + 0.05), half = Math.max(0.4, (1 - t) * size * 0.24 * (1.15 - tier * 0.75));
-    if (t < 0.08) { pic.set(x, py, lit(pic, x, py, 'bark', 0, BARK, 0, 0.3, haze, { hz: 5, soft: 0.4 }), z); continue; }
-    for (let dx = -Math.ceil(half); dx <= half; dx++) {
-      const u = dx / (half + 0.5), n = noise.cell(x + dx + seed, py) - 0.5;
-      if (Math.abs(u) > 0.75 && n > 0.1) continue;
-      const sn = snow && tier > 0.62 - snow * 0.35 && n < 0.32;
-      const id = sn ? lit(pic, x + dx, py, 'snow', 0, SNOW, clamp(u + n, -1, 1), 0.95, haze, { hz: 5, soft: 0.5 })
-        : lit(pic, x + dx, py, group, n > 0.1 ? 1 : 0, tones[n > 0.1 ? 1 : 0], clamp(u * 1.1 + n * 0.6, -1, 1), clamp(0.25 + tier * 0.6 + n * 0.5), haze, { hz: 5, soft: 0.5 });
-      pic.set(x + dx, py, id, z);
+  const sd = (rand() * 200) | 0;
+  if (size < 5) { // too far away for detail
+    for (let i = 0; i < size; i++) for (let dx = -Math.floor((1 - i / size) * size * 0.3); dx <= (1 - i / size) * size * 0.3; dx++) pic.set(x + dx, Math.round(y - i), lit(pic, x + dx, y - i, group, 0, tones[0], dx * 0.8, 0.5, haze, { hz: 5, soft: 0.5 }), z);
+    return;
+  }
+  for (let i = 0; i < size * 0.12; i++) for (let k = 0; k < Math.max(1, size * 0.04); k++) pic.set(x + k, Math.round(y - i), lit(pic, x, y, 'bark', 0, BARK, 0, 0.3, haze, { hz: 5, soft: 0.4 }), z);
+  const tiers = Math.max(3, Math.round(3 + size / 22)), top = y - size, span = size * 0.92;
+  for (let k = tiers - 1; k >= 0; k--) {
+    const y0 = top + span * (k / tiers) * 0.88 - (k ? span * 0.05 : 0), y1 = top + span * ((k + 1.25) / (tiers + 0.25)), half = size * (0.05 + 0.2 * Math.pow((k + 1) / tiers, 0.9)) * (0.9 + 0.2 * rand());
+    for (let yy = Math.floor(y0); yy <= y1 + size * 0.04; yy++) {
+      const t = (yy - y0) / (y1 - y0), wd = half * Math.pow(clamp(t), 0.8) + 0.4;
+      for (let dx = -Math.ceil(wd); dx <= wd; dx++) {
+        const u = dx / (wd + 0.01), px = x + dx, n = noise.n2((px + sd) / 1.7, (yy + Math.abs(dx) * 0.55) / 2.1), m = noise.n2((px + sd) / 5.5, (yy - Math.abs(dx) * 0.5) / 2.6);
+        // droop: the hem is ragged and hangs lower at the tips
+        if (yy > y1 - size * 0.05 + Math.abs(u) * size * 0.05 + n * size * 0.035) continue;
+        if (Math.abs(u) > 0.8 && n > 0.25) continue;
+        const shade = clamp(1.05 - t * 0.75 + n * 0.45);
+        const white = snow && m + n * 0.4 > 0.42 - snow * 0.42 + t * 0.25;
+        pic.set(px, yy, white ? lit(pic, px, yy, 'snow', 0, SNOW, clamp(u * 1.1 + n * 0.4, -1, 1), clamp(0.62 + 0.4 * (1 - t) + n * 0.2), haze, { hz: 5, soft: 0.4 })
+          : lit(pic, px, yy, group, n > 0.12 ? 1 : 0, tones[n > 0.12 ? 1 : 0], clamp(u * 1.1 + n * 0.5, -1, 1), shade, haze, { hz: 5, soft: 0.4 }), z);
+      }
     }
   }
 }
@@ -100,7 +110,7 @@ export function glow(pic, cx, cy, r, col, opt = {}) {
     const d = Math.hypot(x - cx, (y - cy) * (opt.squash || 1)) / r;
     if (d > 1 || (opt.z && pic.z[y * pic.w + x] < opt.z)) continue;
     const l = dq(Math.pow(1 - d, opt.fall || 1.8), N, x, y, 1);
-    if (l && pic.get(x, y) && pic.slots[pic.get(x, y)].group !== 'window') pic.set(x, y, glowOver(pic, pic.get(x, y), name, l / (N - 1), col, opt));
+    if (l && pic.get(x, y) && !['window', opt.skip].includes(pic.slots[pic.get(x, y)].group)) pic.set(x, y, glowOver(pic, pic.get(x, y), name, l / (N - 1), col, opt));
   }
 }
 export function glowOver(pic, base, name, k, col, opt = {}) {

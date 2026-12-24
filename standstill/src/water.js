@@ -27,6 +27,7 @@ export function paintWater(pic, cam, noise, opt = {}) {
       if (g === 'sun' || g === 'star' || g === 'moon') base = src[Math.max(0, ry - 14) * w + clamp(rx + 14, 0, w - 1)];
       const fres = dq(clamp(1 - near * 1.15), 3, x, y, 3); // looking down, you see into the water
       const mirror = reflect(pic, base, fres, tintc, opt.deep || [0.012, 0.05, 0.06]);
+      if (opt.ice) { px[y * w + x] = opt.ice(x, y, near, mirror); continue; }
       // ripples
       const p = Math.floor(fract(v * 1.4 + n2 * 0.8 + y * 0.013) * N);
       const crest = Math.abs(n1) * (0.8 + near * 0.4);
@@ -37,6 +38,9 @@ export function paintWater(pic, cam, noise, opt = {}) {
   }
 }
 
+// Reflections of moving light belong with the light, not with the still water.
+const home = (g) => (['aurora', 'neon', 'beam', 'train', 'car'].includes(g) ? g : 'mirror');
+
 function reflect(pic, base, fres, t, deep) {
   const b = pic.slots[base];
   return pic.slot(`mirror:${base}:${fres}`, () => {
@@ -45,7 +49,7 @@ function reflect(pic, base, fres, t, deep) {
       f(env, o);
       for (let c = 0; c < 3; c++) o[c] = o[c] * t[c] * k * 1.15 + deep[c] * (env.amb[c] * 1.2 + env.sun[c] * env.sy);
     };
-  }, { group: 'mirror' });
+  }, { group: home(b.group) });
 }
 
 function ripple(pic, base, p, N, lvl, xb) {

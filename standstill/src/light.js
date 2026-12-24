@@ -30,7 +30,7 @@ const grey = (c, t, k = 1) => { const l = (c[0] * 0.3 + c[1] * 0.55 + c[2] * 0.1
 
 export const SUNRISE = 5.9, SUNSET = 18.6;
 
-export function makeEnv({ hour = 12, rain = 0, time = 0, flash = 0, tint } = {}) {
+export function makeEnv({ hour = 12, rain = 0, time = 0, flash = 0, mood } = {}) {
   hour = ((hour % 24) + 24) % 24;
   let i = 0;
   while (KEYS[i + 1].h < hour) i++;
@@ -55,7 +55,6 @@ export function makeEnv({ hour = 12, rain = 0, time = 0, flash = 0, tint } = {})
     amb = grey(amb, 0.45 * r, 1).map((v) => v * lerp(1, 0.92, r));
     stars *= 1 - r;
   }
-  if (tint) { zen = tint(zen); mid = tint(mid); hor = tint(hor); amb = tint(amb); }
   if (flash > 0) {
     const f = flash * 0.55;
     amb = [amb[0] + f * 0.75, amb[1] + f * 0.85, amb[2] + f * 1.15];
@@ -72,6 +71,7 @@ export function makeEnv({ hour = 12, rain = 0, time = 0, flash = 0, tint } = {})
     lamps: smooth(0.75, 0.25, day) * 1.0 || 0,
   };
   env.lamps = Math.max(env.lamps, rain * 0.75);
+  if (mood) mood(env); // a scene can adjust its own light
   return env;
 }
 
