@@ -19,6 +19,7 @@ Things built in one night. Each folder is a self-contained project, and every pu
 | [kite-fight](kite-fight/) | A rooftop kite fight on one button, where the string that keeps running cuts the one that stops |
 | [eighty-paddles](eighty-paddles/) | A Kerala snake boat race where you keep the beat for eighty paddlers, and too quick a beat makes them collide |
 | [last-30-km](last-30-km/) | Land on the Moon with one button, down the same path Chandrayaan-3 took |
+| [dont-stop-walking](dont-stop-walking/) | Cross six busy Indian roads where nobody stops, but everyone goes round you |
 | [regrow](regrow/) | A 3D creature of thousands of cells sharing one tiny neural network. Slice it and it grows back |
 | [beat-adam](beat-adam/) | Ski down the error of a real neural network, in fog, against the algorithms that train them |
 | [noise-loom](noise-loom/) | Draw something and watch a small neural network learn to weave random dots into it |

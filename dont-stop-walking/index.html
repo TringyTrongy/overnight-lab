@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Don’t Stop Walking</title>
+<meta name="description" content="Cross six Indian roads in the rain with one button. Nobody will stop for you. They’ll go round you, if you let them.">
+<meta name="theme-color" content="#0b1020">
+<meta property="og:title" content="Don’t Stop Walking">
+<meta property="og:description" content="Cross six Indian roads in the rain with one button. Nobody will stop for you. They’ll go round you, if you let them.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://tringytrongy.github.io/overnight-lab/dont-stop-walking/docs/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="docs/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/baloo-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="src/main.js"></script>
+</head>
+<body data-mode="show">
+<canvas id="stage" role="img" aria-label="Someone under a yellow umbrella at the edge of a wet road at night, with autos, buses and scooters going past lit shops."></canvas>
+<div id="pad" aria-hidden="true"></div>
+<p id="wait">Waiting for the rain to ease…</p>
+<div id="shouts" aria-hidden="true"></div>
+<section id="hud" aria-hidden="true"><p id="which"></p><p id="clock"></p></section>
+<p id="note" role="status"></p>
+<main id="card">
+  <h1>Don’t Stop Walking</h1>
+  <p>Six roads, no signals, and nobody’s going to stop for you. They’ll go round you, as long as they can tell where you’re headed.</p>
+  <button type="button" id="go">Cross</button>
+</main>
+<section id="end"><h2 id="sum"></h2><p id="how"></p><button type="button" id="again">Walk it again</button></section>
+<nav><button type="button" id="quit">Stop</button><button type="button" id="mute">Sound is on</button><a href="https://github.com/TringyTrongy/overnight-lab/tree/main/dont-stop-walking">How it works</a></nav>
+<p id="no3d">This one needs 3D graphics, and this browser doesn’t have them switched on.</p>
+</body>
+</html>
