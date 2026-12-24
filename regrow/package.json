@@ -1,0 +1,17 @@
+{
+  "name": "regrow",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "wasm": "clang --target=wasm32 -msimd128 -O3 -ffast-math -nostdlib -Wl,--no-entry -Wl,--strip-all -o nca.wasm src/nca.c",
+    "build": "esbuild src/main.js --bundle --minify --format=esm --outfile=app.js --log-level=warning && esbuild src/worker.js --bundle --minify --format=esm --outfile=worker.js --log-level=warning"
+  },
+  "dependencies": {
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

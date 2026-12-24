@@ -1,0 +1,7 @@
+node_modules/
+train/trainer
+train/previews/
+train/targets/
+train/nets/
+*.frames/
+__pycache__/

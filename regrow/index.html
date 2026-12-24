@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Regrow: cut it and it grows back</title>
+<meta name="description" content="A 3D creature made of thousands of cells, each running the same tiny neural network. Slice it and the cells rebuild it, live in your browser.">
+<meta property="og:title" content="Regrow: cut it and it grows back">
+<meta property="og:description" content="Thousands of cells, one tiny neural network, no blueprint. Slice the creature and watch it heal, live in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tringytrongy.github.io/overnight-lab/regrow/">
+<meta property="og:image" content="https://tringytrongy.github.io/overnight-lab/regrow/media/cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="media/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="stage" aria-label="A 3D creature made of small cubes. Drag across it to cut it, drag the background to turn it."></canvas>
+<svg id="trail" aria-hidden="true"><path/></svg>
+
+<header>
+  <strong>Regrow</strong>
+  <nav><button id="openHow">How it works</button><a href="https://github.com/TringyTrongy/overnight-lab/tree/main/regrow">Code</a></nav>
+</header>
+
+<section id="intro">
+  <h1>Cut it. <br>It grows back.</h1>
+  <p id="blurb"></p>
+</section>
+
+<div id="tools" role="group" aria-label="Tools">
+  <div class="seg" role="radiogroup" aria-label="Cutting tool">
+    <button role="radio" data-tool="slice" aria-checked="true"><svg viewBox="0 0 24 24"><path d="M4 20 20 4M14 4h6v6"/></svg>Slice</button>
+    <button role="radio" data-tool="bite" aria-checked="false"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-8-8 4 4 0 0 0 4 4 4 4 0 0 0 4 4Z"/></svg>Bite</button>
+  </div>
+  <button id="again"><svg viewBox="0 0 24 24"><path d="M12 8.5v7M8.5 12h7"/><rect x="4" y="4" width="16" height="16" rx="4"/></svg><span>Start from one cell</span><span class="short">Restart</span></button>
+  <button id="pause" aria-pressed="false" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button>
+  <button id="labBtn" aria-expanded="false" aria-controls="lab">Lab</button>
+</div>
+
+<aside id="lab" hidden>
+  <fieldset><legend>Look at</legend>
+    <div class="seg" role="radiogroup" aria-label="What to look at">
+      <button role="radio" data-view="0" aria-checked="true">Skin</button><button role="radio" data-view="1" aria-checked="false">Signals</button>
+    </div>
+    <p class="hint">Signals paints the hidden numbers cells pass to their neighbours.</p>
+  </fieldset>
+  <label>Training<output id="schoolOut"></output><input id="school" type="range" min="0" max="6" step="1" value="6"></label>
+  <p class="hint">Grow it again with the network from earlier in its training.</p>
+  <label>Scramble the network<output id="scrOut">0%</output><input id="scr" type="range" min="0" max="30" step="1" value="0"></label>
+  <p class="hint">Adds random noise to every weight, then regrows.</p>
+  <label>Speed<output id="rateOut">24 steps/s</output><input id="rate" type="range" min="4" max="60" step="4" value="24"></label>
+</aside>
+
+<div id="species" role="radiogroup" aria-label="Creature"></div>
+
+<footer id="vitals">
+  <div class="big"><span id="match">0</span><small>% intact</small></div>
+  <canvas id="trace" aria-hidden="true"></canvas>
+  <dl><div><dt>Cells</dt><dd id="cellsN">1</dd></div><div><dt>Steps</dt><dd id="stepsN">0</dd></div></dl>
+</footer>
+
+<div id="hint" role="status"></div>
+
+<dialog id="how">
+  <form method="dialog"><button aria-label="Close">Close</button></form>
+  <h2>No cell knows what it is building</h2>
+  <p>Each cube is a cell holding 16 numbers: three for colour, one for “am I alive”, and twelve that nobody assigned a meaning to. Training found uses for them.</p>
+  <p>At every step about half the cells wake up, look at their six touching neighbours, pass what they see through a small neural network, and adjust their own 16 numbers. Every cell runs the same network, and it has just <b>9,312 weights</b>. There is no shape file in there and no cell in charge.</p>
+  <p>To train it, I let one cell grow for 44 to 76 steps, compared the result with the creature I modelled, and pushed the error back through every step and every cell. Then I kept slicing pieces off mid-training, so the network also had to learn how to repair itself.</p>
+  <h3>Training error for <span id="curveName"></span></h3>
+  <canvas id="curve" role="img" aria-label="Training error falling over time"></canvas>
+  <h3>What runs where</h3>
+  <p>Everything runs on your device. The cells are stepped by 7 KB of WebAssembly in a background worker, and nothing is sent anywhere. The finished shape ships with the page only to work out the “% intact” number. The cells never see it.</p>
+  <h3>Where the idea comes from</h3>
+  <p>The method is <a href="https://distill.pub/2020/growing-ca/">Growing Neural Cellular Automata</a> (Mordvintsev, Randazzo, Niklasson and Levin, 2020), taken to 3D by <a href="https://arxiv.org/abs/2103.08737">Sudhakaran and others</a> in 2021. The trainer, the creatures and this page are new and <a href="https://github.com/TringyTrongy/overnight-lab/tree/main/regrow">open source</a>.</p>
+</dialog>
+<noscript>This page needs JavaScript to run the cells.</noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>

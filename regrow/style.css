@@ -1,0 +1,80 @@
+@font-face { font-family: Bricolage; src: url(fonts/bricolage.woff2) format('woff2'); font-weight: 200 800; font-stretch: 75% 100%; font-display: swap; }
+:root { --ink: #fff; --bg: #0d5960; --panel: rgb(255 255 255 / .13); --on: #fff; --onInk: #0d5960; --line: rgb(255 255 255 / .28); --edge: max(20px, env(safe-area-inset-left)); --pad: clamp(18px, 2.6vw, 40px); }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+body { background: var(--bg); color: var(--ink); font: 450 16px/1.45 Bricolage, system-ui, sans-serif; transition: background .5s; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+#stage { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
+#stage.armed { cursor: crosshair; } #stage.turn { cursor: grab; } #stage.turn:active { cursor: grabbing; }
+#trail { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#trail path { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; opacity: 0; transition: opacity .35s; }
+#trail.on path { opacity: 1; transition: none; }
+button, a { font: inherit; color: inherit; }
+button { border: 0; background: none; cursor: pointer; padding: 0 16px; min-height: 44px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; white-space: nowrap; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+header { position: fixed; top: 0; left: 0; right: 0; padding: calc(var(--pad) * .7) var(--pad); display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
+header > * { pointer-events: auto; }
+header strong { font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
+header nav { display: flex; gap: 4px; margin-right: -14px; }
+header nav a { text-decoration: none; min-height: 44px; padding: 0 14px; display: inline-flex; align-items: center; font-weight: 600; }
+header nav > :hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+
+#intro { position: fixed; left: var(--pad); top: 50%; transform: translateY(-56%); width: min(34vw, 480px); pointer-events: none; }
+h1 { font-size: clamp(46px, 6.5vw, 116px); line-height: .88; letter-spacing: -.045em; font-weight: 800; font-stretch: 78%; margin-left: -.04em; text-wrap: balance; }
+#intro p { margin-top: 1.3em; font-size: clamp(16px, 1.25vw, 20px); max-width: 26em; text-wrap: pretty; }
+
+#tools { position: fixed; left: var(--pad); bottom: calc(118px + var(--pad)); display: flex; flex-wrap: wrap; gap: 8px; }
+#tools > button, .seg { background: var(--panel); border-radius: 14px; }
+#tools > button:hover, .seg button:hover { background: var(--line); }
+#pause { width: 48px; padding: 0; }
+.seg { display: inline-flex; padding: 4px; gap: 2px; } .seg button { min-height: 40px; border-radius: 10px; }
+#tools > button { min-height: 48px; }
+.seg [aria-checked=true], .seg [aria-checked=true]:hover, #labBtn[aria-expanded=true], #pause[aria-pressed=true] { background: var(--on); color: var(--onInk); }
+
+#species { position: fixed; right: var(--pad); top: 50%; transform: translateY(-58%); display: grid; gap: 10px; }
+#species button { width: 76px; height: 76px; padding: 0; border-radius: 20px; background: var(--sw); overflow: hidden; border: 3px solid transparent; box-shadow: 0 0 0 1px var(--line); transition: transform .2s; }
+#species button:hover { transform: scale(1.06); } #species img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+#species [aria-checked=true] { border-color: var(--ink); }
+
+.short { display: none; }
+#lab { position: fixed; left: var(--pad); bottom: calc(180px + var(--pad)); width: 330px; padding: 20px; background: #fff; color: #16282b; border-radius: 20px; display: grid; gap: 4px; box-shadow: 0 18px 50px rgb(0 0 0 / .22); --panel: rgb(0 0 0 / .07); --line: rgb(0 0 0 / .13); --on: #16282b; --onInk: #fff; --ink: #16282b; }
+#lab[hidden] { display: none; } #lab fieldset { border: 0; padding: 0; } #lab legend { padding: 0 0 6px; }
+#lab legend, #lab label { font-weight: 700; } #lab .seg { display: flex; } #lab .seg button { flex: 1; }
+#lab output { float: right; font-weight: 500; font-variant-numeric: tabular-nums; }
+.hint { font-size: 14px; color: #52666a; margin: 2px 0 12px; }
+input[type=range] { width: 100%; height: 32px; accent-color: var(--ink); display: block; cursor: pointer; }
+
+#vitals { position: fixed; left: 0; right: 0; bottom: 0; height: 104px; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: clamp(16px, 3vw, 44px); padding: 0 var(--pad) max(10px, env(safe-area-inset-bottom)); pointer-events: none; }
+#vitals .big { font-size: 60px; font-weight: 800; font-stretch: 78%; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; min-width: 178px; }
+#vitals .big small { font-size: 18px; letter-spacing: -.01em; font-weight: 600; font-stretch: 100%; margin-left: 4px; }
+#trace { width: 100%; height: 72px; }
+dl { display: flex; gap: 28px; } dt { font-size: 14px; opacity: .85; } dd { margin: 0; font-weight: 700; font-size: 20px; font-variant-numeric: tabular-nums; min-width: 3.2em; }
+
+#hint { position: fixed; left: 57%; bottom: calc(118px + var(--pad)); transform: translate(-50%, 8px); background: #fff; color: #16282b; padding: 10px 18px; border-radius: 14px; font-weight: 600; opacity: 0; transition: .3s; pointer-events: none; text-align: center; }
+#hint.on { opacity: 1; transform: translate(-50%, 0); }
+
+dialog { width: min(640px, 100vw); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto; border: 0; padding: clamp(24px, 5vw, 56px); background: #fff; color: #16282b; font-size: 18px; line-height: 1.5; overscroll-behavior: contain; -webkit-user-select: text; user-select: text; --ink: #16282b; }
+dialog::backdrop { background: rgb(0 0 0 / .35); }
+dialog form { position: sticky; top: 0; display: flex; justify-content: flex-end; height: 0; margin: 0; } dialog form button { background: #16282b; color: #fff; }
+dialog h2 { font-size: clamp(34px, 5vw, 52px); line-height: .95; font-weight: 800; font-stretch: 80%; letter-spacing: -.035em; max-width: 9em; padding-right: 60px; text-wrap: balance; }
+dialog h3 { font-size: 20px; margin-top: 1.8em; } dialog p { margin-top: .9em; max-width: 34em; } #curve { width: 100%; height: 190px; margin-top: 10px; display: block; }
+.clean header, .clean #tools, .clean #species, .clean #lab, .clean #hint, .clean #intro p { display: none; }
+
+@media (max-aspect-ratio: 11/10) {
+  :root { --pad: 18px; }
+  header { padding-top: max(8px, env(safe-area-inset-top)); }
+  #intro { top: max(60px, calc(env(safe-area-inset-top) + 52px)); transform: none; width: auto; right: var(--pad); }
+  h1 { font-size: clamp(44px, 13.6vw, 104px); }
+  #intro p { margin-top: .7em; font-size: 15.5px; line-height: 1.4; }
+  #species { top: auto; left: var(--pad); right: var(--pad); bottom: 154px; transform: none; grid-auto-flow: column; justify-content: space-between; gap: 8px; }
+  #species button { width: min(15.5vw, 84px); height: min(15.5vw, 84px); border-radius: 16px; }
+  #tools { bottom: 92px; right: var(--pad); flex-wrap: nowrap; gap: 6px; } #tools button { padding: 0 9px; font-size: 15px; gap: 5px; } #tools svg { width: 17px; height: 17px; } #tools .seg { padding: 3px; } #tools #labBtn { padding: 0 12px; } #tools #again { flex: 1; } #tools #again span { display: none; } #tools #again .short { display: inline; } #tools #pause { width: 46px; padding: 0; flex: none; }
+  #vitals { height: 84px; gap: 14px; } #vitals .big { font-size: 42px; min-width: 124px; } #vitals .big small { font-size: 14px; } #trace { height: 52px; } dl { gap: 0; } dl div:last-child { display: none; } dd { font-size: 17px; min-width: 2.6em; }
+  #lab { left: 10px; right: 10px; width: auto; bottom: 150px; padding: 14px 18px 8px; z-index: 2; gap: 2px; } #lab .hint { display: none; } #lab fieldset { margin-bottom: 8px; }
+  .lab #intro { display: none; }
+  #hint { left: 50%; bottom: calc(166px + 15.5vw); white-space: nowrap; font-size: 15px; }
+}
+@media (max-aspect-ratio: 11/10) and (max-height: 700px) { #intro p { display: none; } }
+@media (min-aspect-ratio: 11/10) and (max-height: 560px) { #intro p { display: none; } #species { top: 44%; gap: 6px; } #species button { width: 46px; height: 46px; border-radius: 12px; } #vitals { height: 66px; } #vitals .big { font-size: 38px; } #tools { bottom: 74px; } #trace { height: 44px; } #lab { bottom: 60px; top: 10px; overflow: auto; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
