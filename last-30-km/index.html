@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Last 30 Kilometres</title>
+<meta name="description" content="Land on the Moon with one button, down the same path India’s Vikram lander took in August 2023.">
+<meta name="theme-color" content="#000000">
+<meta property="og:title" content="The Last 30 Kilometres">
+<meta property="og:description" content="Land on the Moon with one button, down the same path India’s Vikram lander took in August 2023.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://tringytrongy.github.io/overnight-lab/last-30-km/docs/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="docs/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/khand-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="src/main.js"></script>
+</head>
+<body data-mode="show">
+<canvas id="stage" role="img" aria-label="A gold and blue lander on its side, thirty kilometres above the cratered Moon, with a small half-lit Earth beyond."></canvas>
+<div id="pad" aria-hidden="true"></div>
+<p id="wait">Coming round the far side…</p>
+<section id="hud" aria-hidden="true">
+  <div id="tall"><b id="high"></b><span id="unit"></span></div>
+  <dl><div><dt>Sideways</dt><dd id="side"></dd></div><div><dt id="downs">Sinking</dt><dd id="sink"></dd></div><div><dt>Fuel</dt><dd id="fuel"></dd></div></dl>
+  <p id="stagename"></p>
+  <canvas id="strip"></canvas>
+</section>
+<p id="note" role="status"></p>
+<main id="card">
+  <h1>The Last 30<br>Kilometres</h1>
+  <p>You’re flying over the Moon at 1,680 metres a second, and you have one button. This is the way down India’s Vikram lander took in August 2023.</p>
+  <button type="button" id="go">Start braking</button>
+</main>
+<section id="end"><h2 id="sum"></h2><p id="how"></p><button type="button" id="again">Go round again</button></section>
+<nav><button type="button" id="quit">Stop</button><button type="button" id="mute">Sound is on</button><button type="button" id="watch">Let it land itself</button><a href="https://github.com/TringyTrongy/overnight-lab/tree/main/last-30-km">How it works</a></nav>
+<p id="no3d">This one needs 3D graphics, and this browser doesn’t have them switched on.</p>
+</body>
+</html>
