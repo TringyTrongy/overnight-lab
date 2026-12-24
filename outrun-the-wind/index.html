@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Outrun the Wind</title>
+<meta name="description" content="A cart with no engine, blown along by the wind, that goes nearly three times as fast as the wind. Race it against a balloon.">
+<meta name="theme-color" content="#1d43e0">
+<meta property="og:title" content="Outrun the Wind">
+<meta property="og:description" content="A physicist bet $10,000 that this cart couldn't work. Take the lever and race it against a balloon.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://tringytrongy.github.io/overnight-lab/outrun-the-wind/docs/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="docs/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="src/main.js"></script>
+</head>
+<body>
+<section id="hero">
+  <div id="sky" aria-hidden="true"><b id="times">0.0<span>times<br>the wind</span></b></div>
+  <canvas id="stage" role="img" aria-label="A three-wheeled cart with a big propeller on a salt flat, racing a hot-air balloon"></canvas>
+  <header>
+    <h1>Outrun the Wind</h1>
+    <div id="track"><i id="balloondot"></i><i id="cartdot"></i></div>
+    <p><span id="gap"></span><span id="speed"></span></p>
+  </header>
+  <div id="deck">
+    <p id="tell" role="status"><b id="what"></b> <span id="why"></span></p>
+    <p id="ask"><a href="#why-not">But how?</a><button type="button" id="take">Take the lever</button></p>
+    <div id="shift">
+      <canvas id="strip" aria-hidden="true"></canvas>
+      <input type="range" id="lever" min="0" max="1000" value="0" step="10" aria-label="Propeller angle, from flat to steep">
+      <p><span>Flat blades</span><span id="hint">Follow the tallest bars</span><span>Steep blades</span></p>
+    </div>
+    <div id="end" hidden>
+      <h2 id="verdict"></h2>
+      <p id="detail"></p>
+      <div><button type="button" id="again">Race again</button><button type="button" id="share">Share your run</button></div>
+    </div>
+  </div>
+</section>
+<main>
+  <h2 id="why-not">That can’t be right.</h2>
+  <p class="big">Plenty of people have said so. In 2021 a physics professor bet $10,000 against it, and lost.</p>
+  <p>The puzzle is the moment you pass the wind. A sail would go slack. What’s left to push you?</p>
+  <p>Most people guess that the wind spins the propeller, like a windmill. It’s the other way round. The <strong>wheels</strong> turn the propeller, through a chain, and the propeller pushes back against the air.</p>
+
+  <h2>Try it with a reel of thread</h2>
+  <p>Pull the yellow knob to the right. Watch which goes further, your hand or the reel.</p>
+  <canvas id="spool" role="img" aria-label="A reel of thread on a table. Pulling the thread to the right makes the reel roll further than your hand moves."></canvas>
+  <p class="key"><span class="reel">The reel</span><span class="hand">Your hand</span></p>
+  <p>Your hand is the only thing pulling, and yet the reel overtakes it. It can, because it holds on to two things at once: the thread, which moves, and the table, which doesn’t. It works like a lever between them.</p>
+  <p>The cart does the same between the wind and the ground. The wind is the thread. The lake bed is the table. The energy still comes from the wind, and the air behind the propeller ends up slower than it was.</p>
+
+  <h2>The real one</h2>
+  <p>It’s called Blackbird. In July 2010, on El Mirage dry lake in California, it averaged 27.7 miles an hour in a 10 mile an hour wind: 2.8 times as fast, going straight downwind. This race uses that wind, that size of propeller and that weight. <a href="https://github.com/TringyTrongy/overnight-lab/tree/main/outrun-the-wind">How it works, and what’s simplified</a></p>
+  <p><a href="#hero" id="back">Back to the race</a></p>
+</main>
+</body>
+</html>
