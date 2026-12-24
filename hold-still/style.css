@@ -3,7 +3,7 @@
 * { box-sizing: border-box; margin: 0; }
 body { background: var(--enamel); color: var(--ink); font: 400 17px/1.5 Bricolage, system-ui, sans-serif; }
 
-#booth { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); min-height: 100dvh; }
+#booth { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); height: 100dvh; min-height: 660px; }
 #stage { background: var(--booth); color: #dfe8df; padding: 28px clamp(16px, 3vw, 44px) 20px; display: grid; grid-template-rows: minmax(0, 1fr) auto auto; gap: 14px; justify-items: center; align-content: center; }
 #frame { position: relative; display: grid; place-items: center; max-width: 100%; }
 #picture, #cam { grid-area: 1 / 1; display: block; background: #000; image-rendering: pixelated; outline: 10px solid var(--deep); }
@@ -23,13 +23,14 @@ progress::-moz-progress-bar { background: var(--bulb); }
 #head { position: absolute; top: -6px; bottom: -6px; left: 0; width: 3px; margin-left: -1px; background: var(--bulb); pointer-events: none; }
 #strip-note { font-size: 14px; line-height: 1.4; color: #a9bfb5; justify-self: start; }
 
-#side { padding: 34px clamp(20px, 2.4vw, 36px) 28px; display: flex; flex-direction: column; gap: 14px; justify-content: center; }
-h1 { font-size: clamp(56px, 6.2vw, 92px); line-height: .84; font-weight: 800; letter-spacing: -.045em; margin-bottom: 6px; }
-.lead { font-size: 21px; line-height: 1.32; }
+#side { padding: 24px clamp(20px, 2.2vw, 34px) 16px; display: flex; flex-direction: column; gap: 12px; justify-content: safe center; overflow-y: auto; }
+h1 { font-size: clamp(58px, 5.3vw, 78px); line-height: .9; font-weight: 800; letter-spacing: -.05em; white-space: nowrap; }
+.lead { font-size: 20px; line-height: 1.32; }
 .lead b { font-weight: 700; background: linear-gradient(var(--bulb), var(--bulb)) 0 88% / 100% 34% no-repeat; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .small { font-size: 14px; color: #48574f; }
-button, .btn { font: 600 16px/1.2 Bricolage, system-ui, sans-serif; color: var(--ink); background: none; border: 2px solid var(--ink); border-radius: 0; padding: 11px 15px; cursor: pointer; }
+button, .btn { font: 600 16px/1.2 Bricolage, system-ui, sans-serif; color: var(--ink); background: none; border: 2px solid var(--ink); border-radius: 0; padding: 10px 14px; cursor: pointer; }
+.quiet button { font-size: 15px; padding: 8px 11px; }
 button:hover, .btn:hover { background: var(--ink); color: var(--enamel); }
 button:disabled { opacity: .4; pointer-events: none; }
 .main { background: var(--rec); border-color: var(--rec); color: #fff; }
@@ -47,13 +48,13 @@ fieldset { border: 0; padding: 0; display: grid; gap: 2px; margin-top: 4px; }
 legend { font-size: 14px; color: #48574f; padding: 0 0 4px; }
 fieldset label { cursor: pointer; }
 fieldset input { position: absolute; opacity: 0; }
-fieldset span { display: block; padding: 6px 10px; border-left: 4px solid #a8b5aa; }
+fieldset span { display: block; padding: 5px 10px; border-left: 4px solid #a8b5aa; }
 fieldset label:hover span { border-color: var(--ink); }
 fieldset input:checked + span { border-color: var(--rec); font-weight: 700; background: #c4cec4; }
 fieldset input:focus-visible + span { outline: 3px solid var(--rec); }
 fieldset input:disabled + span { opacity: .45; }
 #facts { font-size: 15px; line-height: 1.45; font-variant-numeric: tabular-nums; }
-#note { min-height: 1.4em; font-size: 15px; }
+#note { min-height: 1.4em; font-size: 15px; line-height: 1.4; }
 #note.bad { color: #9c2415; font-weight: 600; }
 :focus-visible { outline: 3px solid var(--rec); outline-offset: 3px; }
 #strip:focus-visible { outline-color: var(--bulb); }
@@ -65,7 +66,7 @@ article p + p { margin-top: 14px; }
 a { color: inherit; text-underline-offset: 4px; text-decoration-thickness: 2px; text-decoration-color: var(--rec); }
 
 @media (max-width: 860px) {
-  #booth { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  #booth { grid-template-columns: minmax(0, 1fr); height: auto; min-height: 0; }
   #stage { padding: 14px 14px 14px; gap: 12px; }
   #picture, #cam { outline-width: 5px; }
   #film { height: 84px; }

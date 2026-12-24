@@ -40,8 +40,8 @@
       <button id="shoot" class="main">Use your camera</button>
       <label class="btn main2" for="file">Choose a video</label><input id="file" type="file" accept="video/*">
     </div>
-    <p class="small">Your video stays on this device. Nothing is uploaded.</p>
-    <p class="row samples">Or look at <button data-sample="globe" aria-pressed="true">a turning globe</button> <button data-sample="lamp" aria-pressed="false">a swinging lamp</button></p>
+    <p class="small">Your video never leaves this device.</p>
+    <p class="row samples">Or try <button data-sample="globe" aria-pressed="true">a turning globe</button> <button data-sample="lamp" aria-pressed="false">a swinging lamp</button></p>
     <label id="trim" hidden>Start at <output id="trim-out">0.0 s</output><input id="start" type="range" min="0" max="1" step="0.1" value="0"></label>
 
     <fieldset id="views">
@@ -52,7 +52,7 @@
     </fieldset>
 
     <p id="facts"></p>
-    <div class="row">
+    <div class="row quiet">
       <button id="page">Save as a web page</button>
       <button id="movie">Save as a video</button>
     </div>
