@@ -32,7 +32,7 @@ h1 { font-size: clamp(62px, 7.7vw, 140px); margin-left: -.03em; width: max-conte
 #meter i { position: absolute; left: 50%; white-space: nowrap; font: 700 16px/1 Barlow; transition: top .12s linear; }
 #meter i::before { content: ''; position: absolute; width: 20px; height: 20px; border-radius: 50%; background: var(--c); border: 3px solid #fff; transform: translate(-50%, -50%); }
 #meter i b { position: absolute; left: 20px; transform: translateY(-50%); }
-#meter .goal { --c: var(--you); } #meter .goal::before { border-radius: 3px; width: 30px; height: 7px; border: 0; }
+#meter .goal { --c: var(--you); } #meter .goal b { left: -14px; top: 22px; } #meter .goal::before { border-radius: 3px; width: 30px; height: 7px; border: 0; }
 #net { position: fixed; right: var(--pad); bottom: var(--pad); width: 172px; background: #fff; border-radius: 10px; padding: 8px 8px 10px; pointer-events: none; }
 #net canvas { width: 100%; aspect-ratio: 1; border-radius: 5px; display: block; } #net figcaption { padding: 8px 4px 0; line-height: 1.15; } #net b { font-size: 24px; } #net small { display: block; font-size: 15px; font-variant-numeric: tabular-nums; }
 #tags b { position: fixed; left: 0; top: 0; padding: 5px 10px 6px; border-radius: 6px; color: #fff; background: var(--c); font: 700 16px/1 Barlow; white-space: nowrap; will-change: transform; }
@@ -43,7 +43,7 @@ h1 { font-size: clamp(62px, 7.7vw, 140px); margin-left: -.03em; width: max-conte
 #board li { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; padding: 10px 0; font-weight: 700; } #board li + li { border-top: 2px solid #e8eef7; }
 #board i { width: 18px; height: 18px; border-radius: 50%; background: var(--c); } #board .sgd i, #board .momentum i { border-radius: 50%; } #board .adam i { border-radius: 2px; transform: rotate(45deg) scale(.85); }
 #board span:last-child { font-variant-numeric: tabular-nums; } #note { margin-bottom: 18px; text-wrap: pretty; }
-#code { position: fixed; top: calc(var(--pad) * .7); right: var(--pad); text-decoration: none; padding: 12px 0; } #code:hover { text-decoration: underline; } .race #code { display: none; }
+#nav { position: fixed; top: calc(var(--pad) * .6); right: calc(var(--pad) - 12px); display: flex; align-items: center; } #nav > * { background: none; padding: 0 12px; min-height: 44px; display: inline-flex; align-items: center; text-decoration: none; } #nav > :hover { text-decoration: underline; text-underline-offset: 5px; } .race #code { display: none; }
 
 dialog { width: min(660px, 100vw); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto; border: 0; padding: clamp(24px, 5vw, 60px); color: var(--ink); background: #fff; -webkit-user-select: text; user-select: text; }
 dialog::backdrop { background: rgb(20 38 77 / .4); } dialog form { position: sticky; top: 0; height: 0; display: flex; justify-content: flex-end; }

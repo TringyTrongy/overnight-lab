@@ -21,7 +21,7 @@ export class Mountain {
   }
   plant() {
     let a = this.seed * 7919 | 0; const r = () => { a = Math.imul(a ^ a >>> 15, 0x2c1b3c6d) + 0x6D2B79F5 | 0; return ((a ^ a >>> 13) >>> 0) / 4294967296; }, out = [], low = lossToHeight(.16);
-    for (let n = 0; n < 5200 && out.length < 760; n++) { const x = (r() - .5) * SIZE * .97, z = (r() - .5) * SIZE * .97, y = this.height(x, z), [gx, gz] = this.slope(x, z), s = Math.hypot(gx, gz), clump = Math.sin(x * .043 + this.seed) + Math.sin(z * .051 - x * .021) + Math.sin((x + z) * .083); if (y < low || s > .8 || clump < .55 + r() * .9) continue; out.push([x, y, z, .75 + r() * .7, r()]); } return out;
+    for (let n = 0; n < 16000 && out.length < 1700; n++) { const x = (r() - .5) * SIZE * .97, z = (r() - .5) * SIZE * .97, y = this.height(x, z), [gx, gz] = this.slope(x, z), s = Math.hypot(gx, gz), clump = Math.sin(x * .043 + this.seed) + Math.sin(z * .051 - x * .021) + Math.sin((x + z) * .083); if (y < low || s > .8 || clump < .1 + r() * 1.1) continue; out.push([x, y, z, .75 + r() * .7, r()]); } return out;
   }
   build() {
     const g = this.group = new THREE.Group(), F = this.F, n = F * F, s = SIZE / (F - 1), pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), lit = new Float32Array(n * 2), h = this.h, sun = new THREE.Vector3(-.62, .5, .42).normalize(); this.sun = sun;
@@ -39,9 +39,10 @@ export class Mountain {
         float h2(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
         float ns(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+1.),f.x),f.y); }
         void main(){ vec3 n=normalize(vN); float near=exp(-vD*.018), d=mix(ns(vP.xz*.2),ns(vP.xz*1.7)*.6+ns(vP.xz*5.3)*.4,near), w=ns(vP.xz*vec2(.22,.5)+ns(vP.xz*.12)*3.);
-          n=normalize(n+vec3(ns(vP.xz*2.3)-.5,0.,ns(vP.zx*2.3+9.)-.5)*.28*near);
+          vec2 q=vP.xz*vec2(.35,.9)+ns(vP.xz*.09)*4.; float drift=ns(q)-ns(q+vec2(.35,.25));  // wind-blown ridges
+          n=normalize(vec3(n.x*1.9,n.y,n.z*1.9)+vec3(ns(vP.xz*2.3)-.5,0.,ns(vP.zx*2.3+9.)-.5)*.26*near+vec3(drift,0.,drift*.6)*.75*exp(-vD*.007));
           float sun=max(0.,dot(n,uSun))*vL.x, sky=.5+.5*n.y;
-          vec3 snow=mix(vec3(.60,.70,.90),vec3(.70,.79,.95),w)*sky*vL.y+vec3(1.,.90,.76)*sun*.62; 
+          vec3 snow=mix(vec3(.46,.58,.86),vec3(.56,.68,.93),w)*sky*vL.y+vec3(1.,.88,.70)*sun*.80; 
           snow+=step(.985,h2(floor(vP.xz*9.)))*near*sun*.5;
           float steep=smoothstep(.70,.60,normalize(vN).y+(d-.5)*.16*near+(ns(vP.xz*.16)-.5)*.16+(ns(vP.xz*.05)-.5)*.1); vec3 rock=mix(vec3(.23,.27,.38),vec3(.42,.44,.52),d)*(sky*.7*vL.y+sun*.9);
           vec3 c=mix(snow,rock,steep*.92);
@@ -58,7 +59,7 @@ export class Mountain {
     // trees: three stacked cones with snow on top
     const cone = (r, H, y, col, tip) => { const k = new THREE.ConeGeometry(r, H, 7, 1, false).toNonIndexed(); k.translate(0, y, 0); const p = k.attributes.position, cc = new Float32Array(p.count * 3), a = new THREE.Color(col), b = new THREE.Color('#f3f7ff'); for (let i = 0; i < p.count; i++) (p.getY(i) > y + H * .2 && tip ? b : a).toArray(cc, i * 3); k.setAttribute('color', new THREE.BufferAttribute(cc, 3)); return k; };
     const parts = [cone(.28, 1.6, .5, '#4c3a35'), cone(1.75, 2.8, 2.2, '#1d4a4a', 1), cone(1.35, 2.5, 3.8, '#235654', 1), cone(.9, 2.2, 5.3, '#2a625d', 1)], merged = new THREE.BufferGeometry(); for (const a of ['position', 'normal', 'color']) { const arr = parts.map(p => p.attributes[a].array), o = new Float32Array(arr.reduce((t, x) => t + x.length, 0)); let q = 0; for (const x of arr) { o.set(x, q); q += x.length; } merged.setAttribute(a, new THREE.BufferAttribute(o, 3)); }
-    const treeMat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }); treeMat.onBeforeCompile = q => { q.fragmentShader = q.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n{ float d = length(vViewPosition); if (d < 9. && fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5) > (d - 4.) / 5.) discard; }'); };  // trees dissolve instead of blocking the view
+    const treeMat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }); treeMat.onBeforeCompile = q => { q.vertexShader = q.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed *= smoothstep(4.5, 10., length((modelViewMatrix * instanceMatrix * vec4(0., 2.5, 0., 1.)).xyz));'); };  // trees shrink away instead of blocking the view
     const tm = this.treeMesh = new THREE.InstancedMesh(merged, treeMat, this.trees.length), m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0); this.trees.forEach(([x, y, z, k, a], i) => tm.setMatrixAt(i, m4.compose(new THREE.Vector3(x, y - .5, z), q4.setFromAxisAngle(up, a * 6), new THREE.Vector3(k, k * (1 + a * .35), k)))); tm.frustumCulled = false; g.add(tm);
     // orange finish flags along the contour
     const poles = []; for (const p of this.flags) if (Math.abs(p[0]) < SIZE * .49 && Math.abs(p[1]) < SIZE * .49 && poles.every(q => (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2 > 49)) poles.push(p);

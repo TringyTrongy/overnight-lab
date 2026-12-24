@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { world, loss, accuracy, predict, SPAN, P } from './net.js';
 import { Mountain, G, SIZE, U, GOAL, heightToLoss, lossToHeight } from './mountain.js';
 import { Skier, Track } from './skier.js';
+import { setSound, soundOn, hiss, chime } from './sound.js';
 
 const $ = q => document.querySelector(q), base = new URL('.', import.meta.url), params = new URLSearchParams(location.search);
 const STEPS = 420, LIMIT = 45; let RATE = 5;  // RATE: training steps a second for every rival, set per mountain so the race is close
@@ -31,9 +32,9 @@ function prepare() {
   const [sx, sz] = race.start.map(v => v * U), yaw = Math.atan2(race.down[0], race.down[1]);
   { const a = race.paths.adam.findIndex(q => q[2] < GOAL), me0 = trial(sx, sz, yaw); RATE = a > 0 ? Math.max(2.5, Math.min(12, a / Math.max(8, Math.min(26, me0 * .97)))) : 5; }
   M.clear(sx, sz, 24);
-  for (const k in CREW) { const c = CREW[k], sk = new Skier(c.c, c.d, c.pants), tr = new Track(c.c, k === 'you' ? .2 : .14), tag = document.createElement('b'); tag.textContent = c.name; tag.style.setProperty('--c', c.c); $('#tags').append(tag); scene.add(sk.group, tr.mesh);
+  for (const k in CREW) { const c = CREW[k], sk = new Skier(c.c, c.d, c.pants), tr = new Track(c.c, k === 'you' ? .09 : .1), tag = document.createElement('b'); tag.textContent = c.name; tag.style.setProperty('--c', c.c); $('#tags').append(tag); scene.add(sk.group, tr.mesh);
     crew[k] = { sk, tr, tag, x: sx, z: sz, yaw, done: null, k }; if (k !== 'you') { const p = race.paths[k], f = p.findIndex(q => q[2] < GOAL); crew[k].path = p; crew[k].end = f < 0 ? null : f / RATE; } }
-  me = Object.assign(crew.you, { v: 0, y: M.height(sx, sz), vy: 0, air: false, steer: 0, best: 9 }); t = 0; orbit = 0; mode = 'ready'; fog(1); for (const k in crew) { crew[k].tr.w = k === 'you' ? .2 : .14; }
+  me = Object.assign(crew.you, { v: 0, y: M.height(sx, sz), vy: 0, air: false, steer: 0, best: 9 }); t = 0; orbit = 0; mode = 'ready'; fog(1); for (const k in crew) { crew[k].tr.w = k === 'you' ? .09 : .1; }
   pose(0); chase(1, true); meter(); picture();
 }
 const setClass = c => { document.body.className = c; };
@@ -46,7 +47,7 @@ function ride(me, keys, dt, real = true) {
   const fx = Math.sin(me.yaw), fz = Math.cos(me.yaw), [gx, gz] = M.slope(me.x, me.z), along = gx * fx + gz * fz, side = gx * fz - gz * fx;
   if (!me.air) { let a = -9.8 * 1.25 * along / Math.sqrt(1 + along * along) - .35 - me.v * me.v * .0062 - Math.abs(me.steer) * me.v * .16; if (keys.d) a -= 11; if (me.v < 9 && !keys.d) a += 7; me.v = Math.max(0, me.v + a * dt); me.yaw -= side * dt * .55 * Math.min(1, 8 / (me.v + 2)); }
   const ox = me.x, oz = me.z; me.x += fx * me.v * dt; me.z += fz * me.v * dt; const E = SIZE * .485; if (Math.abs(me.x) > E || Math.abs(me.z) > E) { me.x = Math.max(-E, Math.min(E, me.x)); me.z = Math.max(-E, Math.min(E, me.z)); me.v *= .92; me.yaw += dt * 2.5; }
-  const g = M.height(me.x, me.z), hit = !me.air && M.treeAt(me.x, me.z); if (hit) { const d = Math.hypot(me.x - hit[0], me.z - hit[2]) || 1; me.x = hit[0] + (ox - hit[0]) * 1.25; me.z = hit[2] + (oz - hit[2]) * 1.25; if (me.v > 3) { if (real) { shake = .5; puff(30, 4); } } me.v *= .3; }
+  const g = M.height(me.x, me.z), hit = !me.air && M.treeAt(me.x, me.z); if (hit) { const d = Math.hypot(me.x - hit[0], me.z - hit[2]) || 1; me.x = hit[0] + (ox - hit[0]) * 1.25; me.z = hit[2] + (oz - hit[2]) * 1.25; if (me.v > 3) { if (real) { shake = .5; puff(30, 4); } } me.v *= .3; me.yaw += (Math.sin(me.yaw) * (hit[2] - oz) - Math.cos(me.yaw) * (hit[0] - ox) > 0 ? 1 : -1) * .45; }
   const climb = (g - me.y) / Math.max(dt, 1e-3); if (me.air) { me.vy -= 9.8 * 1.6 * dt; me.y += me.vy * dt; if (me.y <= g) { me.air = false; me.y = g; if (real) { shake = Math.min(.35, -me.vy * .02); puff(22, 3); } } } else if (climb < me.vy - 7 && me.v > 9) { me.air = true; me.y += me.vy * dt; } else { me.vy = Math.max(-30, Math.min(14, climb)); me.y = g; }
   if (!real) return; if (!me.air && me.v > 5 && Math.abs(me.steer) > .4) puff(2, 1.6, -me.steer); if (!me.air) me.tr.add(me.x, me.z, M);
 }
@@ -61,7 +62,7 @@ function pose(dt) {
 }
 const cp = new THREE.Vector3(), look = new THREE.Vector3();
 function chase(dt, snap) {
-  const fx = Math.sin(me.yaw), fz = Math.cos(me.yaw), wide = innerWidth > innerHeight, intro = mode === 'ready' || t < 0, back = intro ? 8.5 : 7.4 + me.v * .06, want = new THREE.Vector3(me.x - fx * back, 0, me.z - fz * back); want.y = Math.max(M.height(want.x, want.z) + 1.7, me.y + 3.5);
+  const fx = Math.sin(me.yaw), fz = Math.cos(me.yaw), wide = innerWidth > innerHeight, intro = mode === 'ready' || t < 0, back = intro ? 8.5 : 6.6 + me.v * .05, want = new THREE.Vector3(me.x - fx * back, 0, me.z - fz * back); want.y = Math.max(M.height(want.x, want.z) + 1.7, me.y + (intro ? 3.5 : 2.9));
   const k = snap ? 1 : 1 - Math.exp(-dt * 5.5); cp.lerp(want, k); cp.y = Math.max(cp.y, M.height(cp.x, cp.z) + 1.2); look.lerp(new THREE.Vector3(me.x + fx * 7, me.y + .9 + Math.max(-4, me.vy * .12), me.z + fz * 7), snap ? 1 : 1 - Math.exp(-dt * 9)); shake *= Math.exp(-dt * 6);
   cam.position.copy(cp).add(new THREE.Vector3((Math.random() - .5) * shake, (Math.random() - .5) * shake, 0)); cam.lookAt(look); cam.fov = (wide ? 56 : 68) + Math.min(16, me.v * .5); const w = innerWidth, h = innerHeight; if (mode === 'ready') wide ? cam.setViewOffset(w, h, -w * .21, 0, w, h) : cam.setViewOffset(w, h, 0, h * .29, w, h); else cam.clearViewOffset(); cam.near = .3; cam.updateProjectionMatrix();
 }
@@ -85,8 +86,8 @@ function picture() { const w = W.at(me.x / U, me.z / U, tmpW), d = pic.data; for
 function tags() { const v = new THREE.Vector3(), used = []; for (const k in crew) { const c = crew[k], far = mode === 'done', s = far ? 6 : 1; v.set(c.px, c.py + 2.7 * s, c.pz); const d = v.distanceTo(cam.position); v.project(cam); const show = v.z < 1 && (far ? orbit > 2 : d < 60 && (k !== 'you' || mode !== 'race')); c.tag.style.display = show ? '' : 'none'; if (!show) continue; let x = (v.x + 1) / 2 * innerWidth, y = (1 - v.y) / 2 * innerHeight; for (const u of used) if (Math.abs(u[0] - x) < 78 && Math.abs(u[1] - y) < 27) y = u[1] - 28; used.push([x, y]); c.tag.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`; } }
 
 export function tick(dt) {
-  if (!M || mode === 'load') return; if (mode === 'race') { t += dt; if (t > 0) { const n = Math.max(1, Math.ceil(dt / .012)); for (let i = 0; i < n; i++) ride(me, keys, dt / n); const L = heightToLoss(M.height(me.x, me.z)); if (L < GOAL && me.done === null) { me.done = t; me.glide = t + .9; } if (me.done !== null ? t > me.glide : t > LIMIT) finish(); } $('#clock').textContent = t < 0 ? Math.ceil(-t / .75) || 1 : (me.done ?? t).toFixed(1); }
-  pose(dt); mode === 'done' ? above(dt) : chase(dt); if ((clock += dt) > .07 && mode !== 'done') { clock = 0; meter(); picture(); } tags();
+  if (!M || mode === 'load') return; if (mode === 'race') { t += dt; if (t > 0) { const n = Math.max(1, Math.ceil(dt / .012)); for (let i = 0; i < n; i++) ride(me, keys, dt / n); const L = heightToLoss(M.height(me.x, me.z)); if (L < GOAL && me.done === null) { me.done = t; me.glide = t + .9; chime(crew.adam.end === null || t < crew.adam.end); } if (me.done !== null ? t > me.glide : t > LIMIT) finish(); } $('#clock').textContent = t < 0 ? Math.ceil(-t / .75) || 1 : (me.done ?? t).toFixed(1); }
+  hiss(mode === 'race' && t > 0 ? me.v : 0, me.air ? 0 : Math.abs(me.steer)); pose(dt); mode === 'done' ? above(dt) : chase(dt); if ((clock += dt) > .07 && mode !== 'done') { clock = 0; meter(); picture(); } tags();
   for (let i = 0; i < SP; i++) if (spray.life[i] > 0) { spray.life[i] -= dt; spray.v[i * 3 + 1] -= 9 * dt; for (let c = 0; c < 3; c++) spray.p[i * 3 + c] += spray.v[i * 3 + c] * dt; if (spray.life[i] <= 0) spray.p[i * 3 + 1] = -999; } sprayG.attributes.position.needsUpdate = true;
   if (flakes.visible) { for (let i = 0; i < snowN; i++) { snowP[i * 3] += dt * 1.5; snowP[i * 3 + 1] -= dt * 2.6; for (let c = 0; c < 3; c++) { const o = cam.position.getComponent(c); let q = snowP[i * 3 + c]; q = ((q - o + 20) % 40 + 40) % 40 + o - 20; snowP[i * 3 + c] = q; } } snowG.attributes.position.needsUpdate = true; }
 }
@@ -100,6 +101,7 @@ const fingers = new Map(), hands = () => { keys.l = keys.r = 0; for (const x of 
 const v = $('#view'); v.addEventListener('pointerdown', e => { if (mode === 'race') { fingers.set(e.pointerId, e.clientX); hands(); } }); v.addEventListener('pointermove', e => { if (fingers.has(e.pointerId)) { fingers.set(e.pointerId, e.clientX); hands(); } }); for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (fingers.delete(e.pointerId)) hands(); }); v.addEventListener('contextmenu', e => e.preventDefault());
 $('#go').onclick = start; $('#again').onclick = start; $('#fresh').onclick = () => { $('#result').hidden = true; const s = 1 + Math.floor(Math.random() * 99998); history.replaceState(null, '', '?m=' + s); load(s); };
 $('#copy').onclick = async () => { try { await navigator.clipboard.writeText(finish.text); $('#copy').textContent = 'Copied'; } catch { $('#copy').textContent = 'Could not copy'; } setTimeout(() => { $('#copy').textContent = 'Copy result'; }, 1600); };
+$('#sound').onclick = () => { setSound(!soundOn()); $('#sound').textContent = soundOn() ? 'Sound on' : 'Sound off'; $('#sound').setAttribute('aria-pressed', soundOn()); };
 $('#why').onclick = () => { $('#how').showModal(); $('#how').scrollTop = 0; }; $('#how').onclick = e => { if (e.target === $('#how')) $('#how').close(); };
 
 let botOn = params.has('bot'); function bot() {  // skis itself for tests and recordings: heads for the nearest flags
