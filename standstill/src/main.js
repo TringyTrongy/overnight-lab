@@ -51,9 +51,10 @@ worker.onmessage = ({ data: m }) => {
     screen.setPicture(m.w, m.h, m.index);
     place();
     for (let i = 0; i < 256; i++) {
-      // Flat colours for "Paint by numbers": one hue family per material.
-      const g = m.info[i]?.group || '', hue = [...g].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7);
-      const [r, gg, b] = hsl((hue + ((i * 47) % 60)) % 360, 0.55 + ((i * 13) % 5) * 0.08, 0.34 + ((i * 29) % 9) * 0.05);
+      // Flat colours for "Paint by numbers": one hue per material, a different
+      // shade for each number.
+      const e = m.info[i] || { group: '', light: 0 }, base = HUES[e.group] ?? 210, vivid = ['sun', 'moon', 'window'].includes(e.group);
+      const [r, gg, b] = vivid ? hsl(48, 0.95, 0.62) : hsl((base + ((i * 7) % 5) * 7 - 14 + 360) % 360, 0.42 + ((i * 3) % 4) * 0.07, 0.24 + e.light * 0.42 + ((i * 5) % 7) * 0.024);
       numbers.set([r, gg, b, 255], i * 4);
     }
     $('ideas').textContent = m.ideas.toLocaleString('en');
@@ -66,6 +67,9 @@ worker.onmessage = ({ data: m }) => {
 };
 function place() { const f = fit(), c = $('picture'); c.style.width = `${art.w * f.css}px`; c.style.height = `${art.h * f.css}px`; }
 function hsl(h, s, l) { const f = (n) => { const k = (n + h / 30) % 12; return 255 * (l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1))); }; return [f(0), f(8), f(4)]; }
+
+// The hue each material wears in "Paint by numbers".
+const HUES = { sky: 214, cloud: 196, star: 230, moon: 50, sun: 48, milky: 260, rock: 18, forest: 128, grass: 92, bank: 140, wood: 150, leaf: 112, bark: 28, mirror: 204, ripple: 188, falls: 176, foam: 172, fly: 70, glow: 34, smoke: 280, bird: 330, wall: 16, roof: 4, rain: 250, snowfall: 250, snow: 200, ice: 184, aurora: 158, beam: 46, sand: 40, neon: 318, lamp: 36, road: 236, board: 300, people: 350, auto: 54, metal: 222, tower: 26, gold: 44, concrete: 270, train: 288, car: 50, cloth: 340, cloth2: 356, wire: 240, glass: 200, splash: 262, lighthouse: 356 };
 
 // ---------- the clock ----------
 
