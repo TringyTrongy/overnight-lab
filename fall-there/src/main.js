@@ -154,8 +154,12 @@ function words() {
 function tick(dt) {
   if (state.moving && state.cam) {
     const k = calm ? 1 : 1 - Math.exp(-dt * 7), a = state.cam, b = state.goal;
-    a.scale *= (b.scale / a.scale) ** k;
-    for (const n of ['x', 'y', 'sx', 'sy']) a[n] += (b[n] - a[n]) * k;
+    // zoom about a point that stays put on the screen, so that the cities never leave the view
+    const was = a.scale, gap = 1 / was - 1 / b.scale;
+    a.scale *= (b.scale / was) ** k;
+    const j = Math.abs(gap * b.scale) > 0.02 ? (1 / was - 1 / a.scale) / gap : k;
+    for (const n of ['x', 'y']) a[n] += (b[n] - a[n]) * j;
+    for (const n of ['sx', 'sy']) a[n] += (b[n] - a[n]) * k;
     if (Math.abs(Math.log(b.scale / a.scale)) < 0.002 && Math.abs(b.y - a.y) * a.scale < 0.4) { Object.assign(a, b); state.moving = 0; }
   }
   if (state.falling && !state.moving) {
