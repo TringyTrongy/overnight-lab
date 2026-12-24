@@ -4,7 +4,7 @@ import { makeNoise, rng, clamp, lerp, smooth, fract, bayer } from '../noise.js';
 import { renderTerrain, project } from '../terrain.js';
 import { paintWater } from '../water.js';
 import { conifer, house, smoke, glow, windowSlot, line, SNOW } from '../props.js';
-import { lin, lit, light, moonEyes, paintSky, paintSuns, paintStars, paintClouds, paintMoon, snow, pulse } from '../surface.js';
+import { lin, lit, light, moonEyes, paintSky, paintSuns, paintStars, paintClouds, paintMoon, clearSpot, snow, pulse } from '../surface.js';
 
 const ROCK = [lin('#5d5a68'), lin('#7b7076')], PINE = [lin('#1f3a35'), lin('#35564a')];
 
@@ -33,9 +33,10 @@ export const tarn = {
 
     paintSky(pic, W, hy, noise, { en: 15, xn: 3 });
     paintStars(pic, W, hy, noise, rand, { density: 0.008, milky: false });
-    paintMoon(pic, Math.round(W * (side > 0 ? 0.16 : 0.84)), Math.round(hy * 0.2), 8, noise);
     paintClouds(pic, W, hy, noise, { cover: 0.06, at: 0.72, scale: 190, fall: 0.8 });
     paintSuns(pic, W, hy, 23, 5);
+    const moon = clearSpot(pic, Math.round(W * (side > 0 ? 0.17 : 0.83)), Math.round(hy * 0.2), 8, W * 0.12);
+    paintMoon(pic, moon[0], moon[1], 8, noise);
 
     const haze = (Z) => clamp(1 - Math.exp(-Z / 5200)) * 0.85;
     renderTerrain(pic, cam, height, (x, y, X, Y, Z, nx, up, nz) => {

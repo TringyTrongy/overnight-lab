@@ -32,7 +32,7 @@ export function paintWater(pic, cam, noise, opt = {}) {
       const p = Math.floor(fract(v * 1.4 + n2 * 0.8 + y * 0.013) * N);
       const crest = Math.abs(n1) * (0.8 + near * 0.4);
       const lvl = dq(clamp(crest * 1.5 - 0.12), 3, x, y, 0);
-      px[y * w + x] = lvl ? ripple(pic, mirror, p, N, lvl, dq(x / w, 7, x, y, 2)) : mirror;
+      px[y * w + x] = lvl ? ripple(pic, mirror, p, N, lvl, dq(x / w, 7, x, y, 2), opt.moonX ?? -0.6) : mirror;
       if (opt.each) opt.each(x, y, near, v);
     }
   }
@@ -52,7 +52,7 @@ function reflect(pic, base, fres, t, deep) {
   }, { group: home(b.group) });
 }
 
-function ripple(pic, base, p, N, lvl, xb) {
+function ripple(pic, base, p, N, lvl, xb, moonX) {
   const b = pic.slots[base];
   return pic.slot(`ripple:${base}:${p}:${lvl}:${xb}`, () => {
     const f = b.fn, xx = (xb / 6) * 2 - 1, s = [0, 0, 0];
@@ -61,7 +61,7 @@ function ripple(pic, base, p, N, lvl, xb) {
       const v = pulse(env.time * 0.42, p / N, 2) * lvl * 0.5;
       // the sun's path across the water follows the sun
       const dx = xx - env.sx * 0.82, path = Math.exp(-dx * dx * 16) * (1 - env.sy * 0.8) * env.up * (1 - env.rain);
-      const mx = xx + 0.6, mpath = Math.exp(-mx * mx * 22) * env.night * (1 - env.rain);
+      const mx = xx - moonX, mpath = Math.exp(-mx * mx * 22) * env.night * (1 - env.rain);
       for (let c = 0; c < 3; c++) o[c] = o[c] * (1 - v * 0.38) + s[c] * v * 0.34 + env.sun[c] * path * v * v * 1.1 + env.moon[c] * mpath * v * v * 3.5;
     };
   }, { group: 'ripple' });

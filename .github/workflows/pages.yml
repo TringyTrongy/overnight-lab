@@ -22,6 +22,8 @@ jobs:
       # Every top-level folder is a self-contained static site, so the whole
       # repository is served as is. A project that needs a build step can add
       # one above this line that writes into its own folder.
+      - name: Stamp standstill's modules with this commit
+        run: node standstill/tools/stamp.mjs "$GITHUB_SHA"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .

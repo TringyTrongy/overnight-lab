@@ -4,7 +4,7 @@ import { makeNoise, rng, clamp, lerp, smooth, fract, bayer } from '../noise.js';
 import { renderTerrain, project } from '../terrain.js';
 import { paintWater } from '../water.js';
 import { broadleaf, clump, house, birds, fireflies, smoke, glow, windowSlot, palm } from '../props.js';
-import { lin, lit, light, hazeCol, paintSky, paintSuns, paintStars, paintClouds, paintMoon, rain, pulse } from '../surface.js';
+import { lin, lit, light, hazeCol, paintSky, paintSuns, paintStars, paintClouds, paintMoon, clearSpot, rain, pulse } from '../surface.js';
 
 const FOREST = [lin('#3f6b34'), lin('#5b8a3a'), lin('#2f5540')];
 const GRASS = [lin('#86a844'), lin('#a3b552')];
@@ -47,7 +47,8 @@ export const ghats = {
     paintStars(pic, W, hy, noise, rand);
     paintClouds(pic, W, hy, noise, { cover: 0.12, at: 0.55 });
     paintSuns(pic, W, hy);
-    paintMoon(pic, Math.round(W * 0.47), Math.round(hy * 0.17), 8, noise);
+    const moon = clearSpot(pic, Math.round(W * 0.42), Math.round(hy * 0.2), 9, W * 0.2);
+    paintMoon(pic, moon[0], moon[1], 9, noise);
 
     const mistAt = (X, Y, Z) => {
       const base = clamp(1 - Math.exp(-Z / 2600)) * 0.95;
@@ -75,7 +76,7 @@ export const ghats = {
     const shore = this.falls(pic, cam, noise, rand, xf, zf);
     this.woods(pic, cam, noise, rand, height, mistAt);
     birds(pic, (t) => [W * (0.86 - t * 0.7), hy * (0.42 - 0.18 * Math.sin(t * 2.6)) + Math.sin(t * 17) * 2], 11);
-    paintWater(pic, cam, noise);
+    paintWater(pic, cam, noise, { moonX: (moon[0] / W) * 2 - 1 });
     this.foreground(pic, noise, rand, W, H, hy);
     pic.overlays = [rain(rand)];
     return pic;

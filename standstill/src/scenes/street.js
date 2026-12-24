@@ -3,7 +3,7 @@ import { Picture, dq } from '../picture.js';
 import { makeNoise, rng, clamp, lerp, smooth, fract, bayer } from '../noise.js';
 import { letter } from '../letters.js';
 import { glow, palm, line } from '../props.js';
-import { lin, lit, light, hazeCol, moonEyes, paintSky, paintSuns, paintStars, paintClouds, paintMoon, rain, pulse } from '../surface.js';
+import { lin, lit, light, hazeCol, moonEyes, paintSky, paintSuns, paintStars, paintClouds, paintMoon, clearSpot, rain, pulse } from '../surface.js';
 
 const WALLS = ['#d9b48a', '#7fb3a6', '#c98a86', '#c9b765', '#8d9fc0', '#b7c49a', '#c7a0b4', '#d8d0bd'].map(lin);
 const NEON = { pink: [1, 0.06, 0.32], cyan: [0.03, 0.75, 1], amber: [1, 0.42, 0.03], green: [0.08, 1, 0.3], violet: [0.5, 0.12, 1], red: [1, 0.05, 0.04] };
@@ -23,7 +23,8 @@ export const street = {
     paintStars(pic, W, hy, noise, rand, { milky: false, density: 0.004 });
     paintClouds(pic, W, hy, noise, { cover: 0.16, at: 0.5, scale: 120 });
     paintSuns(pic, W, hy, 23, 6);
-    paintMoon(pic, cx + Math.round(W * 0.05), Math.round(hy * 0.14), 7, noise);
+    const moon = clearSpot(pic, cx + Math.round(W * 0.05), Math.round(hy * 0.14), 7, W * 0.09);
+    paintMoon(pic, moon[0], moon[1], 7, noise);
 
     // ---- the far end: palms, a temple tower, a metro viaduct ----
     this.tower(pic, noise, cx - 3, syOf, f, 104, haze);

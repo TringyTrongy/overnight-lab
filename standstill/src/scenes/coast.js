@@ -3,7 +3,7 @@ import { Picture, dq } from '../picture.js';
 import { makeNoise, rng, clamp, lerp, smooth, fract, bayer } from '../noise.js';
 import { renderTerrain, project, WATER } from '../terrain.js';
 import { broadleaf, palm, birds, glow, house, windowSlot, line } from '../props.js';
-import { lin, lit, light, hazeCol, moonEyes, paintSky, paintSuns, paintStars, paintClouds, paintMoon, rain, pulse } from '../surface.js';
+import { lin, lit, light, hazeCol, moonEyes, paintSky, paintSuns, paintStars, paintClouds, paintMoon, clearSpot, rain, pulse } from '../surface.js';
 import { sky } from '../light.js';
 
 const GRASS = [lin('#6d8a3c'), lin('#93a24a')], ROCK = [lin('#8d5f45'), lin('#a87a55')], SAND = lin('#d9b983');
@@ -31,7 +31,8 @@ export const coast = {
     paintStars(pic, W, hy, noise, rand, { milky: false, density: 0.008 });
     paintClouds(pic, W, hy, noise, { cover: 0.05, at: 0.7, scale: 170, fall: 0.7 });
     paintSuns(pic, W, hy, 23, 6);
-    paintMoon(pic, Math.round(W * 0.22), Math.round(hy * 0.24), 8, noise);
+    const moon = clearSpot(pic, Math.round(W * 0.27), Math.round(hy * 0.26), 9, W * 0.12);
+    paintMoon(pic, moon[0], moon[1], 9, noise);
 
     const haze = (Z) => clamp(1 - Math.exp(-Z / 3000)) * 0.95;
     renderTerrain(pic, cam, height, (x, y, X, Y, Z, nx, up, nz) => {
@@ -46,7 +47,7 @@ export const coast = {
     let XL = xr - 30, best = -1e9;
     for (let X = xr - 110; X < xr + 40; X += 3) { const v = height(X, zl) - Math.abs(X - (xr - 42)) * 0.22; if (v > best) { best = v; XL = X; } }
     const [lx, ly] = project(cam, XL, height(XL, zl) - 1, zl), s = cam.f / zl;
-    this.sea(pic, cam, noise, W, H, height);
+    this.sea(pic, cam, noise, W, H, height, (moon[0] / W) * 2 - 1);
     const lampY = this.tower(pic, noise, Math.round(lx), Math.round(ly), s, zl, haze(zl));
     const win = windowSlot(pic, 'keeper', [1, 0.6, 0.2], { flick: 0.3 });
     const [hx, hyy] = project(cam, XL + 32, height(XL + 32, zl) - 0.6, zl), hs = clamp(17 * s, 14, 60);
@@ -74,7 +75,7 @@ export const coast = {
 
   // Open sea. Swells are bands of equal phase that march toward the beach; near
   // the sand they gather into foam.
-  sea(pic, cam, noise, W, H, height) {
+  sea(pic, cam, noise, W, H, height, moonX) {
     const { px } = pic, N = 10, hy = cam.hy, src = px.slice();
     for (let x = 0; x < W; x++) for (let y = hy; y < H; y++) {
       const i = y * W + x; if (src[i] !== WATER) continue;
@@ -92,7 +93,7 @@ export const coast = {
         return (env, o) => {
           sky(env, 0.35 + 0.35 * (1 - k), xx, S); sky(env, 0.04, xx, R);
           const w = pulse(env.time * 0.16, p / N, 1.5), glint = pulse(env.time * 0.55, fract(p / N * 3 + lv * 0.33), 2);
-          const dx = xx - env.sx * 0.82, path = Math.exp(-dx * dx * 15) * (1 - env.sy * 0.75) * env.up * (1 - env.rain), mx = xx + 0.56, mp = Math.exp(-mx * mx * 20) * env.night * (1 - env.rain * 0.9);
+          const dx = xx - env.sx * 0.82, path = Math.exp(-dx * dx * 15) * (1 - env.sy * 0.75) * env.up * (1 - env.rain), mx = xx - moonX, mp = Math.exp(-mx * mx * 20) * env.night * (1 - env.rain * 0.9);
           const facing = 0.22 + 0.5 * k + 0.16 * lv * 0.5;
           for (let q = 0; q < 3; q++) {
             const body = lerp(DEEP[q], SHAL[q], (1 - k) * (0.35 + 0.5 * w)) * (env.amb[q] * 1.5 + env.sun[q] * env.sy * 1.2 + env.moon[q]);

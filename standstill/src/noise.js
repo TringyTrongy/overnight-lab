@@ -65,8 +65,8 @@ export function makeNoise(seed) {
     return s / n;
   }
 
-  // Per-cell white noise, 0..1
-  function cell(x, y) { return p[p[x & 255] + (y & 255)] / 255; }
+  // Per-cell white noise, 0 up to but not including 1
+  function cell(x, y) { return p[p[x & 255] + (y & 255)] / 256; }
 
   return { n2, fbm, ridged, cell };
 }

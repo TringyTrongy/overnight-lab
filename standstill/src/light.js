@@ -67,7 +67,7 @@ export function makeEnv({ hour = 12, rain = 0, time = 0, flash = 0, mood } = {})
     // The camera looks north, so the sun rises on the right and sets on the left.
     sx: Math.cos(ang), sy: Math.max(0, Math.sin(ang)), ang,
     up: Math.sin(ang) > -0.1 ? 1 : 0,
-    moon: [0.075 * night * (1 - rain * 0.8), 0.105 * night * (1 - rain * 0.8), 0.190 * night * (1 - rain * 0.8)],
+    moon: [0.100 * night * (1 - rain * 0.8), 0.138 * night * (1 - rain * 0.8), 0.235 * night * (1 - rain * 0.8)],
     lamps: smooth(0.75, 0.25, day) * 1.0 || 0,
   };
   env.lamps = Math.max(env.lamps, rain * 0.75);

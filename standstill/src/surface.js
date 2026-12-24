@@ -98,7 +98,7 @@ export function paintStars(pic, W, horizon, noise, rand, opt = {}) {
     const eb = dq(1 - y / horizon, 9, x, y, 0), xx = dq(x / W, 4, x, y, 1) / 1.5 - 1;
     pic.px[y * pic.w + x] = pic.slot(`milky:${l}:${eb}:${xx}`, () => (env, o) => {
       sky(env, eb / 8, xx, o);
-      const g = Math.pow(l / 5, 1.5) * env.stars * 0.26;
+      const g = Math.pow(l / 5, 1.5) * env.stars * 0.2;
       o[0] += g * (0.5 + l * 0.05); o[1] += g * 0.62; o[2] += g;
     }, { group: 'sky' });
   }
@@ -154,6 +154,18 @@ export function paintClouds(pic, W, horizon, noise, opt = {}) {
       };
     }, { group: 'cloud' });
   }
+}
+
+// The clearest patch of sky near where a scene would like its moon.
+export function clearSpot(pic, x, y, r, spread) {
+  let best = [x, y], bs = 1e9;
+  for (let k = 0; k < 90; k++) {
+    const a = k * 2.4, d = (k / 90) * spread, cx = Math.round(x + Math.cos(a) * d), cy = Math.round(clamp(y + Math.sin(a) * d * 0.5, r * 2, 1e9));
+    let s = d * 0.6;
+    for (let dy = -r - 2; dy <= r + 2; dy += 2) for (let dx = -r - 2; dx <= r + 2; dx += 2) { const q = pic.slots[pic.get(cx + dx, cy + dy)]; s += !q ? 50 : q.group === 'cloud' ? 6 : q.group === 'sun' ? 9 : 0; }
+    if (cx > r && cx < pic.w - r && s < bs) { bs = s; best = [cx, cy]; }
+  }
+  return best;
 }
 
 export function paintMoon(pic, cx, cy, r, noise) {
