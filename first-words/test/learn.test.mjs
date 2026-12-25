@@ -1,0 +1,5 @@
+// It has to learn: node test/learn.test.mjs
+import fs from 'fs'; import assert from 'assert'; import { school } from '../src/school.js'; const at = p => new URL(p, import.meta.url), s = await school(fs.readFileSync(at('../lm.wasm')));
+s.read(fs.readFileSync(at('../texts/shakespeare.txt'), 'utf8')); const a = s.quiz(), t = performance.now(); for (let i = 0; i < 2500; i++) s.round(); const ms = (performance.now() - t) / 2500, b = s.quiz(); console.log(`${s.weights} weights, ${s.abc.length} letters; right ${(a * 100).toFixed(1)}% of the time at birth and ${(b * 100).toFixed(1)}% after 2,500 rounds of ${ms.toFixed(1)} ms`); assert(a < .1 && b > .36);
+let tail = s.start(.3), o = ''; for (let i = 0; i < 200; i++) { const x = s.next(tail, Math.random()); assert(Math.abs(x.top.reduce((q, [, p]) => q + p, 0)) <= 1.0001); tail.push(x.id); o += x.ch; } console.log(o);
+s.read('the cat sat on the mat. '.repeat(40)); for (let i = 0; i < 400; i++) s.round(); assert(s.quiz() > .97); console.log('learns a short text by heart');

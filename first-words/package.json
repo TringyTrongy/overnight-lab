@@ -1,0 +1,15 @@
+{
+  "name": "first-words",
+  "private": true,
+  "type": "module",
+  "description": "A small language model that learns to write in the browser",
+  "license": "MIT",
+  "scripts": {
+    "wasm": "clang --target=wasm32 -msimd128 -O3 -ffast-math -nostdlib -Wl,--no-entry -Wl,--strip-all -o lm.wasm src/lm.c",
+    "build": "esbuild src/main.js --bundle --minify --format=esm --outfile=app.js --log-level=warning && esbuild src/worker.js --bundle --minify --format=esm --outfile=worker.js --log-level=warning",
+    "test": "clang -O2 -w test/grad.c -lm -o /tmp/grad && /tmp/grad && node test/learn.test.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

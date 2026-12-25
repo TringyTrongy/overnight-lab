@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>First Words: watch a language model grow up</title>
+<meta name="description" content="A small language model is born in your browser and learns to write from Shakespeare, one letter at a time. A pencil mark goes on the door frame every time it gets better.">
+<meta property="og:title" content="First Words: watch a language model grow up">
+<meta property="og:description" content="A small language model is born in your browser and learns to write, one letter at a time.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tringytrongy.github.io/overnight-lab/first-words/">
+<meta property="og:image" content="https://tringytrongy.github.io/overnight-lab/first-words/media/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="media/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/gochi.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <nav><button id="openHow">How it works</button><a href="https://github.com/TringyTrongy/overnight-lab/tree/main/first-words">Code</a></nav>
+  <h1>First words</h1>
+  <p id="blurb">A language model was just born in this page. It knows nothing. It is reading <span class="book">Shakespeare</span> and playing one game over and over: guess the next letter.</p>
+  <section id="writing" aria-label="What it writes now"><p id="live"></p></section>
+  <section id="mind"><h2 id="about">Its best guesses for the next letter</h2><div id="guess"></div></section>
+  <form id="form"><label for="say">Start it off</label><input id="say" type="text" maxlength="60" placeholder="My lord, I have" autocomplete="off" spellcheck="false" enterkeyhint="go"></form>
+  <div id="row"><button data-book="shakes" aria-pressed="true">Read Shakespeare</button><button data-book="own" aria-pressed="false">Read my own text</button><button id="pause">Pause</button><button id="again">Start over</button></div>
+</main>
+<aside aria-label="Growth chart: how often it guesses the next letter right">
+  <div id="post"><div id="ticks"></div></div>
+  <div id="chart"><div id="marks"></div><div id="now"><b id="score">0%</b><span>of next letters guessed right<br><small id="age"></small></span></div></div>
+</aside>
+<dialog id="paste"><form method="dialog"><button>Close</button></form><h2>Give it something else to read</h2><p>Paste your essays, chats, code or a whole book. It starts again from nothing and learns to sound like that. The text stays on your device.</p><textarea id="text" aria-label="Text to learn from" spellcheck="false"></textarea><p id="count"></p><button id="teach">Teach it this</button></dialog>
+<dialog id="how">
+  <form method="dialog"><button>Close</button></form>
+  <h2>It only ever guesses one letter</h2>
+  <p>The network looks at the last 20 letters and gives every letter in the alphabet a chance of coming next. Then one is drawn, a bit like rolling a loaded dice, and the game starts again with that letter added. Darker letters are ones it was surer of. Point at any of them to see what else it considered.</p>
+  <h3>How it learns</h3>
+  <p>One round of practice is 64 random places in the book. At each one it guesses, sees the real letter, and its weights are nudged so that the right letter would have been a little more likely. Nobody tells it what a word is, or that names in a play are followed by a colon. It works that out because it makes the guessing easier.</p>
+  <h3>The marks on the door frame</h3>
+  <p>The height is how often its first guess is right on a part of the text that it never practises on. A new pencil line goes up for every five points, with what it wrote at that age. It slows down well before 60%: plenty of letters really could go more than one way.</p>
+  <h3>Is this how chatbots work?</h3>
+  <p>The game is the same, guess what comes next. They guess pieces of words instead of letters, look back over far more than 20 of them, use a design called a transformer, have billions of weights where this has about 100,000, and are trained further to be helpful. This one is a simpler, older kind of network with two layers.</p>
+  <h3>What runs where</h3>
+  <p>All of it runs on your device: training, writing and any text you paste. The learning code is about a hundred lines of C, compiled to 15 KB of WebAssembly.</p>
+</dialog>
+<noscript>This page needs JavaScript to run the network.</noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>
