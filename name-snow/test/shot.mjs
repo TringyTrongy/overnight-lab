@@ -1,4 +1,4 @@
-// node test/shot.mjs '[{"out":"/tmp/a.png","w":1280,"h":720,"name":"Viswes"}]'
+// node test/shot.mjs '[{"out":"/tmp/a.png","w":1280,"h":720,"name":"Meera"}]'
 import { createRequire } from 'module'; const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright'); import { serve } from './serve.mjs';
 const port = await serve(), b = await chromium.launch({ executablePath: process.env.CHROME || '/tmp/chromium', args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 for (const { out, w = 1280, h = 720, name = 'Snow', y = 'red', scale = 1, js } of JSON.parse(process.argv[2])) {

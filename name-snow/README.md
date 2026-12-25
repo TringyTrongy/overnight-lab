@@ -4,7 +4,7 @@
 
 [Open it](https://tringytrongy.github.io/overnight-lab/name-snow/)
 
-![A glassy six-armed snowflake lying on red knitted wool, with the name Viswes](media/cover.jpg)
+![A glassy six-armed snowflake lying on red knitted wool, with the name Meera](media/cover.jpg)
 
 Each letter is a stretch of weather. The flake falls through the name from first letter to last, and the physics of freezing does the rest. The same name always gives the same flake.
 
