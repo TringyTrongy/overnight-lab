@@ -23,3 +23,4 @@ Things built in one night. Each folder is a self-contained project, and every pu
 | [regrow](regrow/) | A 3D creature of thousands of cells sharing one tiny neural network. Slice it and it grows back |
 | [beat-adam](beat-adam/) | Ski down the error of a real neural network, in fog, against the algorithms that train them |
 | [noise-loom](noise-loom/) | Draw something and watch a small neural network learn to weave random dots into it |
+| [talking-pot](talking-pot/) | Speak and a clay pot rises on the wheel. The ridges on it are your voice, so it can say it back |

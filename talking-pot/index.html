@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Talking Pot: a pot that remembers what you said</title>
+<meta name="description" content="Speak, and a clay pot rises on the wheel. The ridges on its wall are the sound of your voice, so the pot can say it back.">
+<meta name="theme-color" content="#f2a48f">
+<meta property="og:title" content="This pot can talk">
+<meta property="og:description" content="Speak, and a clay pot rises on the wheel. The ridges on its wall are your voice, so the pot can say it back.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tringytrongy.github.io/overnight-lab/talking-pot/">
+<meta property="og:image" content="https://tringytrongy.github.io/overnight-lab/talking-pot/media/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="media/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/caprasimo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="stage" tabindex="0" aria-label="A clay pot on a potter’s wheel. Drag or use the arrow keys to turn it."></canvas>
+<header>
+  <h1>This pot can talk</h1>
+  <p id="blurb">Speak, and clay rises on the wheel. The ridges on its wall are the sound of your voice, so the pot can say it back. <span>A word makes a bowl, a long sentence makes a vase.</span></p>
+</header>
+<section id="panel" aria-label="Controls">
+  <div id="main">
+    <button id="rec"><i></i><span>Speak to the clay</span></button>
+    <button id="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg><span>Play the pot</span></button>
+  </div>
+  <p id="note" role="status"></p>
+  <div id="row">
+    <div id="glazes" role="radiogroup" aria-label="Glaze"></div>
+    <button id="rub" aria-pressed="false">Rub it smooth</button>
+    <button id="save">Save pot</button>
+    <button id="open">Open a pot</button>
+  </div>
+  <div id="ex"><span>Or hear</span><button data-ex="hello">Hello</button><button data-ex="bird">Birdsong</button><button data-ex="drums">Drums</button></div>
+</section>
+<nav><button id="openHow">How it works</button><a href="https://github.com/TringyTrongy/overnight-lab/tree/main/talking-pot">Code</a></nav>
+<input id="file" type="file" accept=".stl" hidden>
+<dialog id="how">
+  <form method="dialog"><button>Close</button></form>
+  <h2>The sound really is in the clay</h2>
+  <p>In 1969 a letter in an engineering journal, “Acoustic Recordings from Antiquity”, suggested that old pots might have recorded the workshop around them by accident, scratched in by a tool as the wheel turned. Nobody has convincingly pulled words out of an ancient pot. So here is a pot that does it on purpose.</p>
+  <h3>From voice to wall</h3>
+  <p>The page takes 8,000 measurements of your voice each second, about the quality of a phone call. The pot’s outer wall is a single spiral of points, 512 to a turn, and each point is one measurement. The louder that instant, the further the point sticks out or dips in, by up to 1.4 mm. How loud you are overall sets the pot’s silhouette.</p>
+  <h3>From wall to voice</h3>
+  <p>When you press play, your recording is not used. The page follows the spiral up the 3D shape, measures how far each point is from the centre, takes away the slow curve of the pot, and sends what is left to your speaker. Rub a patch smooth and the sound drops out there, once every turn.</p>
+  <p>At true speed the wheel would spin about 16 times a second. On screen it turns slower, so that you can see it.</p>
+  <h3>Save it, send it</h3>
+  <p>“Save pot” gives you an ordinary 3D file, an STL in millimetres. There is no audio in it, only triangles. Open it here, or drop it on the page, and it talks. Resaving it in a 3D program is fine as long as the points stay where they are.</p>
+  <h3>Your voice stays with you</h3>
+  <p>Everything happens on your device and nothing is uploaded. A saved pot does contain your voice, so share it like a recording.</p>
+</dialog>
+<noscript>This page needs JavaScript to throw the pot.</noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>

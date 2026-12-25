@@ -1,0 +1,23 @@
+{
+  "type": "module",
+  "name": "talking-pot",
+  "description": "A pot whose wall is a recording",
+  "directories": {
+    "type": "module",
+    "test": "test"
+  },
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --format=esm --outfile=app.js --log-level=warning",
+    "test": "node test/pot.test.mjs"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "type": "module",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "type": "module",
+    "esbuild": "^0.28.2"
+  },
+  "private": true
+}
