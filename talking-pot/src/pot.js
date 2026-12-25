@@ -32,6 +32,7 @@ export function wall(sound, body, amp, out, from = 0, to = sound.length) {
 
 // a closed solid: foot, wall, lip, inside
 export function solid(outer, body) {
+  const off = z => (Math.floor(z * TURN / PITCH) + .5) * PITCH / TURN;  // between two heights of the spiral, never on one
   const N = outer.length / 3, P = Array.from(outer), T = [], tri = (a, b, c) => T.push(a, b, c), add = (x, y, z) => (P.push(x, y, z), P.length / 3 - 1), ring = (n, z, r) => { const s = P.length / 3; for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2, q = typeof r === 'function' ? r(k) : r; add(Math.cos(a) * q, Math.sin(a) * q, z); } return s; };
   const top = N - 1 - TURN, zTop = FOOT + (N - 1) * PITCH / TURN;
   for (let i = 0; i < top; i++) { tri(i, i + 1, i + TURN + 1); tri(i, i + TURN + 1, i + TURN); }
@@ -40,8 +41,8 @@ export function solid(outer, body) {
   let l = ring(TURN, zTop + 1.2, k => body[N - 1] - .3); for (let k = 0; k < TURN; k++) { const n = (k + 1) % TURN; tri(top + k, top + k + 1, l + n); tri(top + k, l + n, l + k); } tri(top, l, N - 1);
   const l2 = ring(TURN, zTop + 1.9, body[N - 1] - 1.6); for (let k = 0; k < TURN; k++) { const n = (k + 1) % TURN; tri(l + k, l + n, l2 + n); tri(l + k, l2 + n, l2 + k); }
   const m = TURN / IN; let r = ring(IN, zTop + 1.1, body[N - 1] - 3.2); for (let j = 0; j < IN; j++) { const jn = (j + 1) % IN; for (let k = 0; k < m; k++) tri(l2 + j * m + k, l2 + (j * m + k + 1) % TURN, r + j); tri(l2 + ((j + 1) * m) % TURN, r + jn, r + j); }
-  const floor = FOOT + 1.013, steps = Math.max(3, Math.round((zTop - floor) / 3)); for (let s = 1; s <= steps; s++) { const z = zTop + (floor - zTop) * s / steps, i = Math.min(N - 1, Math.max(0, Math.round((z - FOOT) / PITCH * TURN))), q = ring(IN, z - .0007, (body[i] - 4) * (s === steps ? .86 : 1)); for (let j = 0; j < IN; j++) { const n = (j + 1) % IN; tri(r + j, r + n, q + n); tri(r + j, q + n, q + j); } r = q; }
-  const c = add(0, 0, floor - .3); for (let j = 0; j < IN; j++) tri(r + j, r + (j + 1) % IN, c); return { points: Float32Array.from(P), tris: Uint32Array.from(T) };
+  const floor = FOOT + 1.013, steps = Math.max(3, Math.round((zTop - floor) / 3)); for (let s = 1; s <= steps; s++) { const z = zTop + (floor - zTop) * s / steps, i = Math.min(N - 1, Math.max(0, Math.round((z - FOOT) / PITCH * TURN))), q = ring(IN, off(z), (body[i] - 4) * (s === steps ? .86 : 1)); for (let j = 0; j < IN; j++) { const n = (j + 1) % IN; tri(r + j, r + n, q + n); tri(r + j, q + n, q + j); } r = q; }
+  const c = add(0, 0, off(floor - .3)); for (let j = 0; j < IN; j++) tri(r + j, r + (j + 1) % IN, c); return { points: Float32Array.from(P), tris: Uint32Array.from(T) };
 }
 
 export function toSTL({ points: p, tris: t }) {
