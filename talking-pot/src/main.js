@@ -6,7 +6,7 @@ studio.shift = 0; studio.band = .5; let mode = 'rest', ctx = null, heard = null,
 const audio = () => { ctx ||= new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); return ctx; };
 function say(t) { $('#note').textContent = t; }
 const secs = n => (n / RATE).toFixed(1) + ' seconds';
-function ui() { document.body.dataset.mode = mode; const R = $('#rec'), P = $('#play'); R.querySelector('span').textContent = mode === 'throw' ? 'Stop' : 'Speak to the clay'; P.querySelector('span').textContent = mode === 'play' ? 'Stop' : 'Play the pot'; P.disabled = mode === 'throw' || mode === 'fire'; R.disabled = mode === 'fire' || mode === 'ask'; for (const b of document.querySelectorAll('#save,#open,[data-ex],#rub')) b.disabled = mode === 'throw' || mode === 'fire' || mode === 'ask'; }
+function ui() { document.body.dataset.mode = mode; const R = $('#rec'), P = $('#play'); R.querySelector('span').textContent = mode === 'throw' ? 'Stop' : 'Speak to the clay'; P.querySelector('span').textContent = mode === 'play' ? 'Stop' : 'Play the pot'; P.querySelector('path').setAttribute('d', mode === 'play' ? 'M7 6h10v12H7z' : 'M8 5l11 7-11 7z'); P.disabled = mode === 'throw' || mode === 'fire'; R.disabled = mode === 'fire' || mode === 'ask'; for (const b of document.querySelectorAll('#save,#open,[data-ex],#rub')) b.disabled = mode === 'throw' || mode === 'fire' || mode === 'ask'; }
 
 // ---- making a pot ----
 function make(raw, { play = true, hot = true } = {}) { const s = prepare(Float32Array.from(raw)); if (!s) return false; finish(s, silhouette(s), play, hot); return true; }
@@ -21,7 +21,8 @@ function done() { const raw = stop(); stop = null; mode = 'rest'; let top = 0; f
 
 // ---- playing it: the sound comes from the shape on screen, never from the recording ----
 export function voice() { const p = studio.live.geometry.attributes.position.array; return listen(trace(p)); }
-function start() { const c = audio(), s = voice(), b = c.createBuffer(1, s.length, RATE); b.copyToChannel(s.map(v => v * .9), 0); node = c.createBufferSource(); node.buffer = b; node.connect(c.destination); node.onended = () => { if (mode === 'play') halt(); }; from = c.currentTime + .25; node.start(from); clip = b.duration; mode = 'play'; ui(); }
+function sheet(c, s) { let b, up = 1; try { b = c.createBuffer(1, s.length, RATE); } catch { up = 6; b = c.createBuffer(1, s.length * up, RATE * up); } const o = b.getChannelData(0); for (let i = 0; i < o.length; i++) { const q = i / up, a = q | 0; o[i] = .9 * (s[a] + ((s[a + 1] ?? s[a]) - s[a]) * (q - a)); } return b; }  // some browsers refuse 8,000 a second
+function start() { const c = audio(), s = voice(), b = sheet(c, s); node = c.createBufferSource(); node.buffer = b; node.connect(c.destination); node.onended = () => { if (mode === 'play') halt(); }; from = c.currentTime + .25; node.start(from); clip = b.duration; mode = 'play'; ui(); }
 function halt() { if (node) { node.onended = null; try { node.stop(); } catch {} node = null; } if (mode === 'play') mode = 'rest'; ui(); }
 $('#play').onclick = () => mode === 'play' ? halt() : start(); $('#rec').onclick = record;
 
