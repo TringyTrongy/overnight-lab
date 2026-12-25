@@ -13,9 +13,9 @@ function make(raw, { play = true, hot = true } = {}) { const s = prepare(Float32
 let after = false; function finish(sound, body, play, hot) { halt(); studio.live.visible = true; studio.set(sound, body); rubbed = false; after = play; if (hot && !quiet) { mode = 'fire'; fired = 0; studio.u.fire.value = -30; } else { studio.u.fire.value = 1e4; studio.u.heat.value = 0; mode = 'rest'; if (play) start(); } ui(); facts(); }
 function facts() { const n = studio.sound.length; say(`${secs(n)} of sound in ${((n - 1) / TURN)} turns of the wheel`); }
 async function record() {
-  if (mode === 'throw') return done(); halt(); if (!navigator.mediaDevices?.getUserMedia) return say('This browser gives pages no microphone. The three pots below still talk.'); mode = 'ask'; ui(); say('Allow the microphone, then say something.');
+  if (mode === 'throw') return done(); halt(); if (!navigator.mediaDevices?.getUserMedia) return say('This app gives pages no microphone. Open the page in Safari or Chrome to use your voice. The three pots below still talk.'); mode = 'ask'; ui(); say('Allow the microphone, then say something.');
   try { const c = audio(); peak = .02; stop = await listenTo(c, o => { heard = o; if (mode === 'throw' && o.length > MAX * RATE) done(); }); heard = []; mode = 'throw'; studio.live.visible = false; studio.u.fire.value = -30; studio.u.heat.value = 0; say('The clay is listening. Up to six seconds.'); }
-  catch (e) { mode = 'rest'; say(e.name === 'NotAllowedError' ? 'The microphone is blocked. Allow it in your browser’s site settings and try again.' : 'No microphone found. The three pots below still talk.'); } ui();
+  catch (e) { mode = 'rest'; say(e.name === 'NotAllowedError' ? 'The microphone is blocked here. Allow it in the site settings, or open the page in Safari or Chrome.' : 'No microphone found. The three pots below still talk.'); } ui();
 }
 function done() { const raw = stop(); stop = null; mode = 'rest'; let top = 0; for (const v of raw) top = Math.max(top, Math.abs(v)); if (raw.length < RATE * .3 || top < .004 || !make(raw)) { say('The clay heard nothing. Try again, a little closer.'); load('hello', false); say('The clay heard nothing. Try again, a little closer.'); } }
 

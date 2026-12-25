@@ -24,10 +24,10 @@ dialog form { position: sticky; top: 0; height: 0; display: flex; justify-conten
   :root { --pad: 18px; } body { font-size: 16px; } header { top: 56px; right: 18px; width: auto; transform: none; } h1 { font-size: clamp(40px, 12.4vw, 92px); max-width: 8em; } #blurb { margin-top: .6em; font-size: 16px; line-height: 1.35; } nav { left: 4px; right: auto; top: 4px; }
   #panel { left: 18px; right: 18px; width: auto; bottom: max(14px, env(safe-area-inset-bottom)); gap: 8px; } #main { flex-wrap: nowrap; gap: 8px; } #main button { flex: 1; justify-content: center; min-height: 56px; font-size: 16px; padding: 0 8px; gap: 8px; } #row > button, #ex button { font-size: 15px; padding: 0 12px; } #note { font-size: 14.5px; line-height: 1.3; min-height: 2.6em; display: flex; align-items: end; } 
 }
-@media (max-width: 420px) and (max-aspect-ratio: 9/10) { #glazes { width: 100%; } #ex { display: none; } }
+@media (max-width: 420px) and (max-aspect-ratio: 9/10) { #glazes { width: 100%; } #ex span { display: none; } #blurb span { display: none; } #ex button, #row > button { min-height: 40px; } }
 @media (max-height: 720px) and (min-aspect-ratio: 9/10) { header { transform: translateY(calc(-50% - 128px)); } h1 { font-size: min(7vw, 13vh); } #blurb { font-size: 16px; } #panel { gap: 8px; } }
 @media (max-height: 560px) and (min-aspect-ratio: 9/10) { #blurb { display: none; } header { top: var(--pad); transform: none; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 @media (max-height: 500px) and (min-aspect-ratio: 9/10) { :root { --pad: 18px; } #ex, #note { display: none; } h1 { font-size: 13vh; } #row > button { padding: 0 11px; font-size: 14.5px; } #glazes { width: 100%; } #main button { min-height: 48px; font-size: 16px; padding: 0 16px 0 14px; } #main { flex-wrap: nowrap; } #panel { width: min(52vw, 480px); } }
 @media (max-width: 400px) and (max-aspect-ratio: 9/10) { #main button { font-size: 15px; } #rec i { width: 14px; height: 14px; } }
-@media (max-height: 700px) and (max-aspect-ratio: 9/10) { header { top: 48px; } #blurb span, #note { display: none; } #panel { gap: 4px; } }
+@media (max-height: 700px) and (max-aspect-ratio: 9/10) { header { top: 48px; } #blurb span { display: none; } #note { min-height: 0; } #note:empty { display: none; } #panel { gap: 4px; } }
