@@ -24,3 +24,4 @@ Things built in one night. Each folder is a self-contained project, and every pu
 | [beat-adam](beat-adam/) | Ski down the error of a real neural network, in fog, against the algorithms that train them |
 | [noise-loom](noise-loom/) | Draw something and watch a small neural network learn to weave random dots into it |
 | [talking-pot](talking-pot/) | Speak and a clay pot rises on the wheel. The ridges on it are your voice, so it can say it back |
+| [walkaround](walkaround/) | A cloud of dots that spells a different word from every side. Walk around it to read the sentence |

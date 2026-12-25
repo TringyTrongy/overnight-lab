@@ -1,0 +1,17 @@
+{
+  "name": "walkaround",
+  "private": true,
+  "type": "module",
+  "description": "A cloud of dust that spells a different word from every side",
+  "license": "MIT",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --format=esm --outfile=app.js --log-level=warning && esbuild src/worker.js --bundle --minify --format=esm --outfile=worker.js --log-level=warning",
+    "test": "node test/dust.test.mjs"
+  },
+  "dependencies": {
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

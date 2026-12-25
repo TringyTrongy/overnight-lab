@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Walkaround: a sentence you have to walk around</title>
+<meta name="description" content="A cloud of dust that spells a different word from every side. Walk around it to read the sentence, then hide one of your own in a link.">
+<meta property="og:title" content="Walk around it to read it">
+<meta property="og:description" content="This cloud of dust spells a different word from every side.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tringytrongy.github.io/overnight-lab/walkaround/">
+<meta property="og:image" content="https://tringytrongy.github.io/overnight-lab/walkaround/media/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="media/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="stage" aria-label="A cloud of dots. From each side it spells a different word. Use the arrow keys to walk around it."></canvas>
+<header>
+  <h1 id="title">Walk around this sentence</h1>
+  <nav><button id="openHow">How it works</button><a href="https://github.com/TringyTrongy/overnight-lab/tree/main/walkaround">Code</a></nav>
+</header>
+<section id="panel" aria-label="Controls">
+  <div id="walk"><button id="prev" aria-label="Walk to the previous side"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div id="dots"></div><button id="next" aria-label="Walk to the next side"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <form id="form"><input id="say" type="text" maxlength="90" placeholder="Write your own" aria-label="Your sentence" autocomplete="off" enterkeyhint="done"><button>Copy link</button></form>
+  <button id="own">Write one yourself</button>
+  <p id="hint" role="status">Drag or scroll to walk. Up to fifteen words, five read best.</p>
+</section>
+<dialog id="how">
+  <form method="dialog"><button>Close</button></form>
+  <h2>One cloud, five words, no tricks of the light</h2>
+  <p>The dots never move while you walk. Every word is there all the time, in the same few thousand dots. You only see one when you stand in the right place, because then the dots line up.</p>
+  <h3>Where does a dot go?</h3>
+  <p>Seen from one side, a dot has to sit behind some ink of that word, or it would show up as a stray speck. The same goes for every other side. So for each height in the cloud, the page tries about 44,000 spots and keeps only those that land on ink from all sides at once.</p>
+  <p>Then it picks the fewest dots it can that still fill in every letter. On average a dot does a job in more than three of the five words. That is why the cloud looks like dust from anywhere else: no dot belongs to just one word.</p>
+  <h3>Why it folds flat</h3>
+  <p>As you get close to a reading place the camera steps back and zooms in, until there is almost no perspective left. Film crews call it a dolly zoom. It makes near and far dots the same size, so the letters come out clean.</p>
+  <h3>Your sentence</h3>
+  <p>It is worked out on your device, and it travels inside the link itself. The link is scrambled so that nobody reads it by accident, but it is not a secret code.</p>
+</dialog>
+<noscript>This page needs JavaScript to build the cloud.</noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>
