@@ -11,7 +11,7 @@ const nudge = (t, k) => Math.sin(t * 5.1 + k) * 0.55 + Math.sin(t * 8.7 + k * 2.
 export function start(seed = 1) { return { seed, t: 0, h: LOW, v: 0, from: 0, cup: [CUP, 0], temp: START, spilled: 0, air: [], at: fall(LOW) * THROW, aim: fall(LOW) * THROW, pours: 0, phase: 'pour', wait: 0.35, best: 0, high: 0, froth: 0, drops: [], done: false, owed: 0, k: 7 + seed * 13 }; }
 const rnd = (s) => { s.k = (s.k * 16807) % 2147483647; return s.k / 2147483647 - 0.5; };
 export function step(s, up) {
-  const dt = DT; s.t += dt; if (s.done) return s;
+  const dt = DT; if (s.done) return s; s.t += dt;
   const want = s.phase === 'pour' && up ? LIFT : -LIFT * (s.phase === 'swap' ? 1.5 : 1); s.v += (want - s.v) * (1 - Math.exp(-dt * 9)); s.h += s.v * dt; if (s.h < LOW) { s.h = LOW; s.v = Math.max(0, s.v); } if (s.h > TOP) { s.h = TOP; s.v = Math.min(0, s.v); } s.high = Math.max(s.high, s.h);
   // The other hand goes where the stream should land, a moment late.
   const to = 1 - s.from, right = THROW * fall(s.h); s.aim += (right - s.aim) * (1 - Math.exp(-dt * 4.6)); s.at += (s.aim - s.at) * (1 - Math.exp(-dt * 16));
