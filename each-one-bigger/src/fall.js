@@ -28,6 +28,7 @@ export function run(r, { n = needed(r), gap = GAP, flick = 1, fine = 1 } = {}) {
 // How tall that is, in things you know.
 export const LIKE = [[0.006, 'a grain of rice'], [0.02, 'a peanut'], [0.05, 'a matchbox'], [0.1, 'a glass of chai'], [0.3, 'a ruler'], [0.7, 'a goat'], [1.65, 'a person'], [4, 'a house'], [12, 'a coconut palm'], [30, 'ten storeys'], [72.5, 'the Qutub Minar'], [182, 'the Statue of Unity'], [330, 'the Eiffel Tower'], [828, 'the Burj Khalifa']];
 export const like = (h) => LIKE.reduce((a, b) => (Math.abs(Math.log(b[0] / h)) < Math.abs(Math.log(a[0] / h)) ? b : a));
+export const beside = (h) => { const [t, name] = like(h), k = h / t; return `${k > 1.14 ? 'taller than' : k > 0.96 ? 'as tall as' : k > 0.74 ? 'nearly as tall as' : 'smaller than'} ${name}`; };
 export const size = (h) => (h < 0.01 ? `${(h * 1000).toFixed(0)} mm` : h < 1 ? `${(h * 100).toFixed(h < 0.1 ? 1 : 0)} cm` : h < 10 ? `${h.toFixed(1)} m` : `${Math.round(h).toLocaleString('en-IN')} m`);
 export const weight = (h) => { const m = HEAVY * h * h * h * THICK * WIDE; return m < 0.001 ? `${(m * 1e6).toFixed(0)} mg` : m < 1 ? `${(m * 1000).toFixed(0)} g` : m < 1000 ? `${m.toFixed(0)} kg` : m < 1e9 ? `${Math.round(m / 1000).toLocaleString('en-IN')} tonnes` : `${Math.round(m / 1e9)} million tonnes`; };
 // The angle of domino i at time t, from a run's record.

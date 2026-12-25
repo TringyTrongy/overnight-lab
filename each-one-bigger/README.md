@@ -11,7 +11,7 @@ You choose how much bigger each one is, and how far apart they stand. Fewer domi
 ## What it shows
 
 - **31 dominoes get there**, if each is 1.5 times the size of the last. The first is 6 millimetres tall and weighs about as much as a few mosquitoes. The last is over a kilometre tall.
-- **You can't rush it.** If each is 1.9 times the last, the first one only rocks the second, which settles back.
+- **You can't rush it.** If each is 1.9 times the last, the first one hits the second, which barely moves.
 - **Flicking harder doesn't help.** After a few dominoes, the line has forgotten how you started it. The push isn't coming from you: each domino was stood up on its end, and that's where the energy is.
 - **The gap matters as much as the size.** Close together, each one hits before it has picked up any speed.
 - **Bigger ones fall more slowly.** In real time, the small ones are done in a second or so, and the last takes over half a minute. The page speeds up time as it goes, and the clock shows the real time.

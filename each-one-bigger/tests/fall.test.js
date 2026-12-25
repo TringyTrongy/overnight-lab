@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { run, line, step, tick, needed, height, angle, size, like, weight, G, SMALL, TALLEST, THICK, HEAVY } from '../src/fall.js';
+import { run, line, step, tick, needed, height, angle, size, like, beside, weight, G, SMALL, TALLEST, THICK, HEAVY } from '../src/fall.js';
 import { show, moment } from '../src/play.js';
 
 test('one domino on its own falls as fast as the pendulum equation says', () => {
@@ -16,4 +16,4 @@ test('each one takes sqrt(growth) times longer than the last', () => { const S =
 test('smaller time steps give the same answer', () => { for (const [r, gap] of [[1.5, 0.6], [1.3, 0.4], [1.72, 0.95], [1.6, 0.5]]) { const a = run(r, { gap }), b = run(r, { gap, fine: 3 }); assert.equal(a.all, b.all, `${r} ${gap}`); if (a.all) assert.ok(Math.abs(a.t / b.t - 1) < 0.02, `${a.t} ${b.t}`); } });
 test('every setting on the sliders ends one way or the other', () => { let all = 0, not = 0, best = 99; for (let g = 30; g <= 95; g += 5) for (let r = 110; r <= 200; r += 5) { const P = show(r / 100, g / 100); if (P.good) { all++; best = Math.min(best, P.n); } else { not++; assert.ok(P.down < P.n); } assert.ok(P.length > 0.5 && P.length < 60, `${r} ${g} ${P.length}`); } assert.ok(all > 60 && not > 60, `${all} ${not}`); assert.ok(best >= 23); });
 test('what you watch runs forwards and ends with the last one down', () => { const P = show(1.5, 0.6); let t = -1, p = -1; for (let s = 0; s <= P.length; s += 0.03) { const m = moment(P, s); assert.ok(m.t >= t - 1e-9 && m.p >= p - 1e-9); t = m.t; p = m.p; } assert.ok(angle(P, P.n - 1, moment(P, P.length).t) > 1.1); });
-test('names and weights', () => { assert.equal(size(0.006), '6 mm'); assert.equal(size(1151), '1,151 m'); assert.equal(like(1.7)[1], 'a person'); assert.equal(weight(0.006), '9 mg'); assert.equal(needed(2), 19); assert.ok(HEAVY === 600 && SMALL === 0.006); });
+test('names and weights', () => { assert.equal(size(0.006), '6 mm'); assert.equal(size(1151), '1,151 m'); assert.equal(like(1.7)[1], 'a person'); assert.equal(beside(767), 'nearly as tall as the Burj Khalifa'); assert.equal(beside(1151), 'taller than the Burj Khalifa'); assert.equal(beside(341), 'as tall as the Eiffel Tower'); assert.equal(weight(0.006), '9 mg'); assert.equal(needed(2), 19); assert.ok(HEAVY === 600 && SMALL === 0.006); });
