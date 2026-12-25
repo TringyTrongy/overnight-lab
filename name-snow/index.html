@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Name Snow: every name grows its own snowflake</title>
+<meta name="description" content="Type a name and watch a snowflake grow from it. Each letter is a stretch of weather, and the physics of freezing does the rest.">
+<meta name="theme-color" content="#a80f16">
+<meta property="og:title" content="Every name grows its own snowflake">
+<meta property="og:description" content="Type a name. Each letter is a stretch of weather, and the physics of freezing does the rest.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tringytrongy.github.io/overnight-lab/name-snow/">
+<meta property="og:image" content="https://tringytrongy.github.io/overnight-lab/name-snow/media/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="media/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/bodoni.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="stage" aria-label="A snowflake growing on knitted wool"></canvas>
+<header><h1>Every name grows its own snowflake</h1></header>
+<section id="panel" aria-label="Controls">
+  <form id="form"><input id="say" type="text" maxlength="24" placeholder="Type a name" aria-label="Type a name" autocomplete="off" spellcheck="false" enterkeyhint="done"></form>
+  <div id="letters" aria-hidden="true"></div>
+  <p id="note" role="status"></p>
+  <div id="row"><button id="save">Save picture</button><button id="share">Copy link</button><div id="yarns" role="radiogroup" aria-label="Wool"></div></div>
+  <nav><button id="openHow">How it works</button><a href="https://github.com/TringyTrongy/overnight-lab/tree/main/name-snow">Code</a></nav>
+</section>
+<dialog id="how">
+  <form method="dialog"><button>Close</button></form>
+  <h2>Nobody drew this flake</h2>
+  <p>A snowflake is a diary of its fall. It starts as a speck of ice, and the air it passes through decides what grows next: broad plates in one kind of air, feathery branches in another. All six arms meet the same weather at the same time, so they come out alike.</p>
+  <h3>Your name is the weather</h3>
+  <p>Here each letter stands for its own kind of air, always the same for the same letter. The flake falls through your name from first letter to last. Change one letter and everything after it grows differently. The real thing works with temperature and humidity, and the letters here stand in for those.</p>
+  <h3>The rest is freezing</h3>
+  <p>The page runs a published model of snow crystal growth by Janko Gravner and David Griffeath (2008). Water vapour spreads over a honeycomb grid, settles on the edge of the ice, melts back a little, and freezes for good once enough has gathered. Tips stick out into fresh vapour, so they grow faster. That is where branches come from. Nothing in the code says “branch”.</p>
+  <p>It takes ten to twenty-five thousand steps for most names. Because a flake is the same twelve times over, one twelfth is worked out and the rest is mirrored. Real flakes are never quite that perfect.</p>
+  <h3>What runs where</h3>
+  <p>All of it runs on your device. The name is only in the link you copy.</p>
+</dialog>
+<noscript>This page needs JavaScript to grow the flake.</noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>

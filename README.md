@@ -27,3 +27,4 @@ Things built in one night. Each folder is a self-contained project, and every pu
 | [talking-pot](talking-pot/) | Speak and a clay pot rises on the wheel. The ridges on it are your voice, so it can say it back |
 | [walkaround](walkaround/) | A cloud of dots that spells a different word from every side. Walk around it to read the sentence |
 | [first-words](first-words/) | A small language model is born in the page and learns to write, one letter at a time |
+| [name-snow](name-snow/) | Every name grows its own snowflake, by the physics of freezing |

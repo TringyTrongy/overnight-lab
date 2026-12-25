@@ -1,0 +1,15 @@
+{
+  "name": "name-snow",
+  "private": true,
+  "type": "module",
+  "description": "Every name grows its own snowflake",
+  "license": "MIT",
+  "scripts": {
+    "wasm": "clang --target=wasm32 -msimd128 -O3 -ffast-math -nostdlib -Wl,--no-entry -Wl,--strip-all -o snow.wasm src/snow.c",
+    "build": "esbuild src/main.js --bundle --minify --format=esm --outfile=app.js --log-level=warning && esbuild src/worker.js --bundle --minify --format=esm --outfile=worker.js --log-level=warning",
+    "test": "node test/grow.test.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
