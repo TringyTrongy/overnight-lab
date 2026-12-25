@@ -1,6 +1,6 @@
 const $ = s => document.querySelector(s), W = new Worker('worker.js', { type: 'module' }), quiet = matchMedia('(prefers-reduced-motion: reduce)').matches, TOP = 60;
 let info = { rounds: 0, right: 0, time: 0 }, queue = [], line = [], asked = 0, busy = false, start = '', shown = 0, acc = 0, paused = false, grown = false, rest = 0, own = '', book = '', fresh = true, last = 0, marks = [], held = null;
-const age = ms => ms < 950 ? 'under 1 s' : ms < 59500 ? Math.round(ms / 1000) + ' s' : `${Math.floor(ms / 60000)} min ${String(Math.round(ms / 1000) % 60).padStart(2, '0')} s`;
+const age = ms => { const s = Math.round(ms / 1000); return s < 1 ? 'under 1 s' : s < 60 ? s + ' s' : `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')} s`; };
 
 // ---- the door frame: a pencil line for every five points ----
 const wall = $('#marks'), y = v => (1 - v / TOP) * 100;
