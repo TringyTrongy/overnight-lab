@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nobody Built These Bumps</title>
+<meta name="description" content="Dirt roads grow rows of bumps all by themselves. Drive a bus through the mountains, and watch the road change under you.">
+<meta name="theme-color" content="#3b201c">
+<meta property="og:title" content="Nobody Built These Bumps">
+<meta property="og:description" content="Dirt roads grow rows of bumps all by themselves. Drive a bus through the mountains, and watch the road change under you.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://tringytrongy.github.io/overnight-lab/nobody-built-these-bumps/docs/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="docs/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/dela.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="src/main.js"></script>
+</head>
+<body data-mode="show">
+<canvas id="stage" role="img" aria-label="A painted bus with a goat on its roof, driving along a bumpy dirt road in the mountains. The ground is cut away so you can see the bumps from the side."></canvas>
+<p id="wait">Loading the goat…</p>
+<main id="card">
+  <h1 aria-label="Nobody Built These Bumps"></h1>
+  <p>Dirt roads grow rows of bumps by themselves. All it takes is traffic. You’re driving the bus, and the next few hundred after it.</p>
+  <button type="button" id="go">Drive</button>
+</main>
+<section id="play">
+  <p id="note" role="status"></p>
+  <div id="speed"><label for="v"><b id="kmh">40</b> km/h</label><input id="v" type="range" min="5" max="100" step="1" value="40"></div>
+  <dl><div><dt>Buses so far</dt><dd id="many">0</dd></div><div><dt>Bumps</dt><dd id="tall">0 mm</dd></div><div><dt>Shaking</dt><dd id="shake">None</dd></div><div><dt>Wheels off the ground</dt><dd id="air">0%</dd></div></dl>
+</section>
+<nav><button type="button" id="fresh">Scrape it flat</button><button type="button" id="quit">Stop</button><button type="button" id="mute">Sound is on</button><a href="https://github.com/TringyTrongy/overnight-lab/tree/main/nobody-built-these-bumps">How it works</a></nav>
+<p id="no3d">This one needs 3D graphics, and this browser doesn’t have them switched on.</p>
+</body>
+</html>

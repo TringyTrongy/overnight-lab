@@ -22,6 +22,7 @@ Things built in one night. Each folder is a self-contained project, and every pu
 | [dont-stop-walking](dont-stop-walking/) | Cross six busy Indian roads where nobody stops, but everyone goes round you |
 | [three-whistles](three-whistles/) | A pressure cooker cut in half, and why three whistles isn’t a cooking time |
 | [let-them-off](let-them-off/) | A packed train door, and why everyone ends up pushing |
+| [nobody-built-these-bumps](nobody-built-these-bumps/) | Dirt roads grow bumps by themselves, and a bus to find out with |
 | [regrow](regrow/) | A 3D creature of thousands of cells sharing one tiny neural network. Slice it and it grows back |
 | [beat-adam](beat-adam/) | Ski down the error of a real neural network, in fog, against the algorithms that train them |
 | [noise-loom](noise-loom/) | Draw something and watch a small neural network learn to weave random dots into it |
