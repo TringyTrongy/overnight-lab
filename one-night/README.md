@@ -1,10 +1,10 @@
-# One night, 21 browser toys
+# One night, 22 browser toys
 
-One page for twenty-one small games and experiments, all built in the same night. They're in the order they went up, so the page starts just after midnight and ends after sunrise.
+One page for twenty-two small games and experiments, all built in the same night. They're in the order they went up, so the page starts just after midnight and ends after sunrise.
 
 **[Open it](https://tringytrongy.github.io/overnight-lab/one-night/)**
 
-![Pictures from ten of the toys under the title One night, 21 browser toys](docs/card.jpg)
+![Pictures from ten of the toys under the title One night, 22 browser toys](docs/card.jpg)
 
 The times are when each one was first put on GitHub, in India's time.
 
