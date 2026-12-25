@@ -21,6 +21,7 @@ Things built in one night. Each folder is a self-contained project, and every pu
 | [last-30-km](last-30-km/) | Land on the Moon with one button, down the same path Chandrayaan-3 took |
 | [dont-stop-walking](dont-stop-walking/) | Cross six busy Indian roads where nobody stops, but everyone goes round you |
 | [three-whistles](three-whistles/) | A pressure cooker cut in half, and why three whistles isn’t a cooking time |
+| [let-them-off](let-them-off/) | A packed train door, and why everyone ends up pushing |
 | [regrow](regrow/) | A 3D creature of thousands of cells sharing one tiny neural network. Slice it and it grows back |
 | [beat-adam](beat-adam/) | Ski down the error of a real neural network, in fog, against the algorithms that train them |
 | [noise-loom](noise-loom/) | Draw something and watch a small neural network learn to weave random dots into it |

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Let Them Off First</title>
+<meta name="description" content="A packed train, one door, and a choice: wait, or push in. See what happens when everyone else starts doing what you did.">
+<meta name="theme-color" content="#f3b9a0">
+<meta property="og:title" content="Let Them Off First">
+<meta property="og:description" content="A packed train, one door, and a choice: wait, or push in. See what happens when everyone else starts doing what you did.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://tringytrongy.github.io/overnight-lab/let-them-off/docs/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="docs/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/anek-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="src/main.js"></script>
+</head>
+<body data-mode="show">
+<canvas id="stage" role="img" aria-label="A train door seen from above. People in yellow want to get off, and people in blue and red are waiting to get on."></canvas>
+<p id="wait">The train’s coming…</p>
+<main id="card">
+  <h1>Let Them Off First</h1>
+  <p>The train’s full, and everyone in yellow wants to get off. You’re the one in white. Wait for them, or push in?</p>
+  <button type="button" id="go">Catch a train</button>
+</main>
+<section id="hud"><p id="clock"><b id="secs">0</b><span>seconds</span></p><p id="said" role="status"></p></section>
+<div id="pick" role="group" aria-label="What will you do?"><button type="button" id="hold">Wait</button><button type="button" id="push">Push in</button></div>
+<section id="end"><h2 id="sum"></h2><p id="how"></p><canvas id="chart" aria-hidden="true"></canvas><p id="news"></p><button type="button" id="next"></button></section>
+<nav><button type="button" id="quit">Leave</button><button type="button" id="mute">Sound is on</button><a href="https://github.com/TringyTrongy/overnight-lab/tree/main/let-them-off">How it works</a></nav>
+<p id="no3d">This one needs 3D graphics, and this browser doesn’t have them switched on.</p>
+</body>
+</html>
