@@ -1,0 +1,23 @@
+name: Other browsers (beat-adam and friends in Firefox and WebKit)
+on:
+  workflow_dispatch:
+  push:
+    paths: ['beat-adam/test/browsers.mjs', '.github/workflows/other-browsers.yml']
+permissions:
+  contents: read
+jobs:
+  open:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix: { browser: [firefox, webkit] }
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save playwright@1.63.0 && npx playwright install --with-deps ${{ matrix.browser }}
+        working-directory: beat-adam
+      - run: xvfb-run -a node test/browsers.mjs ${{ matrix.browser }}
+        working-directory: beat-adam
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'pictures-${{ matrix.browser }}', path: beat-adam/*.png, if-no-files-found: ignore }
