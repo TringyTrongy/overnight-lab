@@ -25,6 +25,7 @@ Things built in one night. Each folder is a self-contained project, and every pu
 | [nobody-built-these-bumps](nobody-built-these-bumps/) | Dirt roads grow bumps by themselves, and a bus to find out with |
 | [milkmans-bicycle](milkmans-bicycle/) | A bicycle that balances with nobody on it, and a milkman who wants it back |
 | [each-one-bigger](each-one-bigger/) | Dominoes that each knock over a bigger one, from a grain of rice to past the Burj Khalifa |
+| [meter-coffee](meter-coffee/) | Filter coffee poured from a height to cool it, and how high is too high |
 | [one-night](one-night/) | Twenty of these toys on one page, in the order they went up, from midnight to sunrise |
 | [regrow](regrow/) | A 3D creature of thousands of cells sharing one tiny neural network. Slice it and it grows back |
 | [beat-adam](beat-adam/) | Ski down the error of a real neural network, in fog, against the algorithms that train them |

@@ -1,0 +1,11 @@
+// Pouring, a clink when the cups change over, and a splat when it misses.
+export function noises(own) {
+  const A = window.AudioContext || window.webkitAudioContext; if (!own && !A) return null; const c = own || new A(), out = c.createGain(), limit = c.createDynamicsCompressor(); out.gain.value = 0.9; out.connect(limit).connect(c.destination); const n = c.sampleRate * 3, buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0); let z = 11; for (let i = 0; i < n; i++) d[i] = ((z = (z * 16807) % 2147483647) / 2147483647) * 2 - 1;
+  const noise = (type, f, q) => { const s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(); s.buffer = buf; s.loop = true; b.type = type; b.frequency.value = f; b.Q.value = q; g.gain.value = 0; s.connect(b).connect(g).connect(out); s.start(); return { b, g }; }, ring = noise('bandpass', 700, 7), rush = noise('bandpass', 1900, 0.8), hum = noise('lowpass', 240, 0.5); hum.g.gain.value = 0.05;
+  const tone = (f, t, long, v, type = 'sine') => { const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.003); g.gain.exponentialRampToValueAtTime(0.0004, t + long); o.connect(g).connect(out); o.start(t); o.stop(t + long + 0.02); };
+  return {
+    // The note of a filling cup goes up as the air left in it gets shorter. That's how you can hear when to stop.
+    ctx: c, set({ on, full, h, miss, t = c.currentTime }) { ring.b.frequency.setTargetAtTime(520 + 1500 * full * full + 380 * full, t, 0.05); ring.g.gain.setTargetAtTime(on ? 0.75 + h * 0.5 : 0, t, 0.05); rush.g.gain.setTargetAtTime(on ? 0.05 + h * 0.13 : 0, t, 0.06); rush.b.frequency.setTargetAtTime(1500 + h * 1300, t, 0.08); if (miss) { rush.g.gain.setTargetAtTime(0.4, t, 0.02); } },
+    clink(t = c.currentTime) { for (const [f, v] of [[2350, 0.13], [3710, 0.09], [5230, 0.05]]) tone(f * (0.97 + (z = (z * 16807) % 2147483647) / 2147483647 * 0.06), t, 0.32, v); }, done(t = c.currentTime) { [659, 784, 988, 1319].forEach((f, i) => tone(f, t + i * 0.11, 0.6, 0.16, 'triangle')); }, sad(t = c.currentTime) { tone(330, t, 0.3, 0.16, 'triangle'); tone(262, t + 0.24, 0.6, 0.16, 'triangle'); }, mute(m) { out.gain.setTargetAtTime(m ? 0 : 0.9, c.currentTime, 0.03); },
+  };
+}

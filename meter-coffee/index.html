@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Meter Coffee</title>
+<meta name="description" content="Filter coffee gets poured from a height to cool it down. How high can you go before it misses the cup?">
+<meta name="theme-color" content="#177f6b">
+<meta property="og:title" content="Meter Coffee">
+<meta property="og:description" content="Filter coffee gets poured from a height to cool it down. How high can you go before it misses the cup?">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://tringytrongy.github.io/overnight-lab/meter-coffee/docs/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="docs/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/lemon.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="src/main.js"></script>
+</head>
+<body data-mode="card">
+<canvas id="stage" role="img" aria-label="A man in a white shirt at a coffee stall, pouring filter coffee in a long stream from one steel cup into another."></canvas>
+<p id="wait">Heating the milk…</p>
+<main id="card">
+  <h1>Meter Coffee</h1>
+  <p>It comes out at 85 degrees, and you can drink it at 60. So he pours it from one cup to the other, from as high as he dares. You’re his top hand.</p>
+  <button type="button" id="go">Pour</button>
+</main>
+<section id="hud"><p><b id="deg">85°</b>drink it at 60°</p><p id="right"><b id="ml">150 ml</b><span id="high">0.1 m</span></p></section>
+<p id="hint" role="status"></p>
+<section id="end"><h2 id="sum"></h2><p id="how"></p><p id="tip"></p><button type="button" id="again">Pour another</button></section>
+<nav><button type="button" id="mute">Sound is on</button><a href="https://github.com/TringyTrongy/overnight-lab/tree/main/meter-coffee">How it works</a></nav>
+<p id="no3d">This one needs 3D graphics, and this browser doesn’t have them switched on.</p>
+</body>
+</html>
