@@ -1,6 +1,3 @@
 [
-  { "name": "tree-2", "target": "tree", "from": "tree", "seconds": 11000, "settings": "DEC=.35 DMG=0 START=5500 LR=1e-3 DETAIL=3 INNER=.6 TW=.02" },
-  { "name": "tree-3", "target": "tree", "from": "tree", "seconds": 11000, "settings": "DEC=.35 DMG=0 START=5500 LR=1.5e-3 DETAIL=5 INNER=.4 TW=.02" },
-  { "name": "mushroom-2", "target": "mushroom", "from": "mushroom", "seconds": 11000, "settings": "DEC=.35 DMG=0 START=6100 LR=1e-3 DETAIL=3 INNER=.6 TW=.02" },
-  { "name": "mushroom-3", "target": "mushroom", "from": "mushroom", "seconds": 11000, "settings": "DEC=.35 DMG=0 START=6100 LR=1.5e-3 DETAIL=5 INNER=.4 TW=.02" }
+  { "name": "tree", "target": "tree", "seconds": 18000, "settings": "DEC=.25 DETAIL=3 INNER=.6 TW=.02" }
 ]
