@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Each One Bigger</title>
+<meta name="description" content="A domino can knock over one bigger than itself. Start with one as small as a grain of rice, and see if you can knock over something taller than the Burj Khalifa.">
+<meta name="theme-color" content="#ff3f86">
+<meta property="og:title" content="Each One Bigger">
+<meta property="og:description" content="A domino can knock over one bigger than itself. Start with one as small as a grain of rice, and see if you can knock over something taller than the Burj Khalifa.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://tringytrongy.github.io/overnight-lab/each-one-bigger/docs/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="docs/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/bowlby.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="src/main.js"></script>
+</head>
+<body data-mode="set">
+<canvas id="stage" role="img" aria-label="A row of ivory dominoes on a pink floor, each one bigger than the last, starting beside a few grains of rice."></canvas>
+<p id="wait">Lining them up…</p>
+<main id="card">
+  <h1>Each One Bigger</h1>
+  <p>The first domino is as small as a grain of rice. Each one has to knock over one that’s bigger. Can you get past the Burj Khalifa?</p>
+  <label for="grow"><span>Each one is <b id="rv">1.50</b> times the last</span><input id="grow" type="range" min="1.1" max="2" step="0.01" value="1.5"></label>
+  <label for="gap"><span>The gap is <b id="gv">60%</b> of its height</span><input id="gap" type="range" min="30" max="95" step="5" value="60"></label>
+  <button type="button" id="go">Flick the first one</button>
+  <p id="need"></p>
+</main>
+<section id="hud"><p id="tall"><b id="h">6 mm</b><span id="as"></span></p><p id="count"><b id="n">1</b><span id="of"></span></p><p id="clock"></p></section>
+<section id="end"><h2 id="sum"></h2><p id="how"></p><button type="button" id="again">Try another line</button></section>
+<nav><button type="button" id="mute">Sound is on</button><a href="https://github.com/TringyTrongy/overnight-lab/tree/main/each-one-bigger">How it works</a></nav>
+<p id="no3d">This one needs 3D graphics, and this browser doesn’t have them switched on.</p>
+</body>
+</html>
