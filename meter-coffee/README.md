@@ -12,7 +12,7 @@ Hold to lift the top cup, and let go to bring it down. Any mouse, finger, or the
 
 - **Left alone, the cup takes about 14 minutes** to go from 85 to 60 degrees. **Poured from 0.85 metres, it takes about a minute.**
 - **Higher is quicker.** A longer fall means more time in the air, and the stream gets faster and thinner, so more of it touches the air.
-- **Past about 0.85 metres, it breaks into drops.** Those cool faster still, but they scatter. From the full 1.3 metres it's ready in 36 seconds, and more than half of it is on the floor.
+- **Past about 0.85 metres, it breaks into drops.** Those cool faster still, but they scatter. From the full 1.3 metres it's ready in about 35 seconds, and about half of it is on the floor.
 - **Lifting fast spills too.** The coffee in the air was poured a moment ago, from a different height, and the lower hand is always catching up.
 - **The tumbler is harder to hit than the davara**, the wide bowl it comes with. They take turns.
 
