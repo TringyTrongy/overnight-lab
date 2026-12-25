@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Every Carrom Break</title>
+<meta name="description" content="A map of 144,000 ways to break in carrom. Every dot is a strike. Touch one and watch it play.">
+<meta name="theme-color" content="#22143a">
+<meta property="og:title" content="Every Carrom Break">
+<meta property="og:description" content="A map of 144,000 ways to break in carrom. Every dot is a strike. Touch one and watch it play.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://tringytrongy.github.io/overnight-lab/every-carrom-break/docs/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="docs/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/bagel.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="src/main.js"></script>
+</head>
+<body>
+<canvas id="board" role="img" aria-label="A carrom board from above, with nineteen coins in the middle and the striker on the near line."></canvas>
+<main>
+  <h1>Every Carrom Break</h1>
+  <p id="lead">Each dot on this map is one way to break: left to right is where you aim, bottom to top is how hard. The brighter it is, the more coins go in.</p>
+  <p id="tip">Each dot is one way to break. Drag to pick one, and let go to play it.</p>
+  <div id="plot"><canvas id="map" role="application" tabindex="0" aria-label="The map of strikes. Use the arrow keys to move by one dot, and Enter to play it."></canvas><i class="a">Hard</i><i class="c">Aim left</i><i class="d">Aim right</i></div>
+  <p id="say" role="status"><b id="got">&nbsp;</b><span id="more"></span></p>
+  <div id="act"><button type="button" id="go">Play it again</button><button type="button" id="best">Show me a good one</button></div>
+  <nav><button type="button" id="mute">Sound is on</button><a href="https://github.com/TringyTrongy/overnight-lab/tree/main/every-carrom-break">How it works</a></nav>
+</main>
+</body>
+</html>
