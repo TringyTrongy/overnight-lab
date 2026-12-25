@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Milkman’s Bicycle</title>
+<meta name="description" content="A bicycle can balance by itself with nobody on it. This one’s run off without its milkman. Blow on it to keep it on the path.">
+<meta name="theme-color" content="#f6dcb4">
+<meta property="og:title" content="The Milkman’s Bicycle">
+<meta property="og:description" content="A bicycle can balance by itself with nobody on it. This one’s run off without its milkman. Blow on it to keep it on the path.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://tringytrongy.github.io/overnight-lab/milkmans-bicycle/docs/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="docs/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/yatra.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="src/main.js"></script>
+</head>
+<body data-mode="show">
+<canvas id="stage" role="img" aria-label="A bicycle with two milk cans and nobody on it, riding by itself along a red earth path through paddy fields. Its milkman is running after it."></canvas>
+<p id="wait">Milking the cow…</p>
+<main id="card">
+  <h1>The Milkman’s Bicycle</h1>
+  <p>It’s run off without him. At the right speed a bicycle balances by itself, so it won’t fall over. But it can’t see the path. You’re the wind. Blow on it.</p>
+  <button type="button" id="go">Let it go</button>
+</main>
+<section id="hud">
+  <p id="far"><b id="m">0</b><span>metres</span></p>
+  <div id="pace"><p id="feel"></p><div id="bar"><i id="safe"></i><i id="pin"></i></div><p id="kmh"></p></div>
+  <p id="note" role="status"></p>
+</section>
+<div id="blow" role="group" aria-label="Blow on it"><button type="button" id="left"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M44 10H12M36 22H16M12 10l8-7M12 10l8 7"/></svg>Blow left</button><button type="button" id="right"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M4 10h32M12 22h20M36 10l-8-7M36 10l-8 7"/></svg>Blow right</button></div>
+<section id="end"><h2 id="sum"></h2><p id="how"></p><div><button type="button" id="again">Let it go again</button><button type="button" id="lock">Lock the handlebars</button></div></section>
+<nav><button type="button" id="quit">Stop</button><button type="button" id="mute">Sound is on</button><a href="https://github.com/TringyTrongy/overnight-lab/tree/main/milkmans-bicycle">How it works</a></nav>
+<p id="no3d">This one needs 3D graphics, and this browser doesn’t have them switched on.</p>
+</body>
+</html>
