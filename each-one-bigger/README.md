@@ -6,7 +6,7 @@ A domino can knock over one that's bigger than itself. So start with one as smal
 
 ![A row of ivory dominoes on a pink floor, from tiny ones lying flat to ones taller than a goat and a house](docs/card.jpg)
 
-You choose how much bigger each one is, and how far apart they stand. Fewer dominoes is better, but if each step is too big, the line stops.
+You choose how much bigger each one is, and how far apart they stand. Fewer dominoes is better, but if each step is too big, the line stops. When a line is done, you can copy a link to it, so someone else can flick the same one.
 
 ## What it shows
 
