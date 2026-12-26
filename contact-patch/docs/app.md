@@ -62,7 +62,7 @@ __app.autopilot(true, 0.9); __app.drive({ steer: 0, throttle: 1, brake: 0 }); __
 | `node tools/play-vr.mjs` | VR on the iwer emulator |
 | `node tools/line-run.mjs tools/play-bench.ts [track]` | CPU time per frame with 1 and 12 cars |
 
-Add `--dist` to play the production build in `dist/`, served from `/some/sub/path/`. `CP_DIST=/folder` picks another copy. Pictures go to `shots/play`.
+Add `--dist` to play the production build in `dist/`, served from `/some/sub/path/`. `CP_DIST=/folder` picks another copy, `CP_SITE=https://…/` plays a published page. Pictures go to `shots/play`.
 
 `node tools/line-run.mjs tools/fuel-guess.ts [track]` compares the fuel figure shown before anything is measured with driven laps.
 
