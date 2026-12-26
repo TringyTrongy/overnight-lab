@@ -1,0 +1,17 @@
+// What the wheel's motor is told, through the real force feedback engine and a made-up USB wheel. Strength is a share of the device's full force.
+// node --import ./tools/drive-ts.mjs tools/feel-ffb.mjs [car] [--track=thistledown] [--gain=0.5]
+import { args, CARS, lineFor, track } from './feel-lib.mjs';
+const { AIDS, Human, PEOPLE } = await import('../tests/feel-humans.ts'), B = await import('../tests/vehicle-bench.ts'), { ffbRig } = await import('../tests/feel-ffb-rig.ts');
+const { RaceWorld } = await import('../src/physics/world.ts'), { Vehicle } = await import('../src/physics/vehicle.ts'), { defaultSetup } = await import('../src/cars/index.ts'), { defaultEnvironment } = await import('../src/core/types.ts');
+const a = args(), tr = track(a.track ?? 'thistledown'), pct = (v, p) => v.length ? v.sort((x, y) => x - y)[Math.min(v.length - 1, Math.floor(p * v.length))] : 0;
+const gain = a.gain ? +a.gain : undefined, rig = (ms, step, deg, seen) => ffbRig(ms, step, deg, seen, gain);
+console.log('car                     lap: middle  95 %  most  clipped  biggest step in 4 ms (off kerbs)   steady turn at 120 km/h: most (at slip)  at slip 1  1.5  2.5   parked');
+for (const c of CARS) if (!a._[0] || c.id.includes(a._[0])) {
+  const line = lineFor(tr, c), plan = lineFor(tr, c, PEOPLE.expert.pace), w = new RaceWorld(tr, defaultEnvironment()), v = new Vehicle(c, defaultSetup(c), { ...AIDS.some }), h = new Human('wheel', 'expert', 1, line, plan.speed, c); w.add(v); w.teleport(0, 5, line.lat[1], 25);
+  const lap = [], step = []; let last = 0, clip = 0, n = 0, i = 0, calm = 0; const full = c.steerLock * c.steerRatio * 57.3;
+  await rig(Math.min(60, line.lapTime * 1.2) * 1000, () => { if (i++ % 8 === 0) h.frame(v, tr, 0.016); w.step(); w.events.length = 0; return v; }, () => Math.max(-450, Math.min(450, v.state.steer * full)), (s, f, cl) => { n++; if (n < 800) { last = f; return; } lap.push(Math.abs(f)); calm = s.wheels[0].surface === 5 || s.wheels[1].surface === 5 || s.wheels[0].surface > 2 && s.wheels[0].surface !== 6 ? 0 : calm + 1; if (calm > 50) step.push(Math.abs(f - last)); last = f; if (cl > 0) clip++; });
+  // Slowly more lock at a held speed
+  const p = B.pad(), e = B.calm(), u = B.car(c, p, 33.3), at = {}; let top = 0, topSlip = 0, t0 = 0; await rig(9000, t => { u.controls.steer = Math.min(1, Math.max(0, t - 2.6) * 0.045 / c.steerLock); u.controls.throttle = Math.max(0, Math.min(1, 0.3 + (33.3 - u.state.speed) * 0.4)); u.step(0.002, p, e); return u; }, () => u.state.steer * full, (s, f) => { const sl = (s.wheels[0].slip + s.wheels[1].slip) / 2, q = Math.abs(f); if (q > top) { top = q; topSlip = sl; } for (const x of [1, 1.5, 2.5]) if (sl > x - 0.1 && sl < x + 0.1) (at[x] ??= []).push(q); });
+  const z = B.car(c, p, 0); let parked = 0; await rig(4500, t => { z.controls.steer = Math.max(0, Math.min(0.3, (t - 2.8) * 0.3)); z.step(0.002, p, e); return z; }, () => 0, (s, f) => { parked = Math.max(parked, Math.abs(f)); });
+  const m = x => (at[x] ? (at[x].reduce((q, y) => q + y, 0) / at[x].length).toFixed(2) : '   -'); console.log(c.id.padEnd(24), pct(lap, .5).toFixed(2).padStart(9), pct(lap, .95).toFixed(2).padStart(6), pct(lap, .9999).toFixed(2).padStart(5), ((100 * clip) / n).toFixed(1).padStart(7) + '%', pct(step, .99).toFixed(3).padStart(12), pct(step, .9999).toFixed(3), top.toFixed(2).padStart(36), `(${topSlip.toFixed(2)})`, m(1).padStart(9), m(1.5), m(2.5), parked.toFixed(2).padStart(8));
+}

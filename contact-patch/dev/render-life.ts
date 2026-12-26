@@ -1,0 +1,47 @@
+// Life-cycle checks in a real browser: every circuit in turn, lost context, sizes, presets, studio, dispose. Results in window.LIFE; LIFE.bad lists what went wrong.
+// ?part=tracks|context|sizes|presets|nofloat (default context)
+import { defaultEnvironment, Snap } from '../src/core/types';
+import { TrackModel } from '../src/track/model';
+import { trackById, TRACKS } from '../src/track/library';
+import { CARS } from '../src/cars/index';
+import { Renderer } from '../src/render/renderer';
+import { detectQuality, PRESET_IDS, presetQuality } from '../src/render/quality';
+import type { FrameInput } from '../src/render/types';
+const Qs = new URLSearchParams(location.search), part = Qs.get('part') ?? 'context', L: Record<string, any> = ((window as any).LIFE = { part, bad: [] as string[] }), env = { ...defaultEnvironment(), timeOfDay: 13 };
+if (part === 'nofloat') { const old = WebGL2RenderingContext.prototype.getExtension; (WebGL2RenderingContext.prototype as any).getExtension = function (n: string) { return /color_buffer_(half_)?float/.test(n) ? null : (old as any).call(this, n); }; const sup = WebGL2RenderingContext.prototype.getSupportedExtensions; WebGL2RenderingContext.prototype.getSupportedExtensions = function () { return sup.call(this)!.filter(n => !/color_buffer_(half_)?float/.test(n)); }; }
+const d = detectQuality(); L.detected = `${d.gpu.renderer.slice(0, 60)} -> ${d.quality.preset}`;
+const r = new Renderer(document.getElementById('c') as HTMLCanvasElement, { ...presetQuality(part === 'nofloat' ? d.quality.preset : 'medium'), dynamicResolution: false }), g = r.gl.getContext() as WebGL2RenderingContext; r.resize(innerWidth, innerHeight, 1); (window as any).R = r;
+const s = new Float32Array(Snap.SIZE * 2), pose = { pos: { x: 0, y: 0, z: 0 }, quat: { x: 0, y: 0, z: 0, w: 1 } }; let time = 0, t: TrackModel | null = null;
+const place = (i: number) => { if (t) t.poseAt(80 - i * 9, i * 2, pose); else { pose.pos = { x: 0, y: 0, z: i * 3 }; pose.quat = { x: 0, y: 0, z: 0, w: 1 }; } s.set([pose.pos.x, pose.pos.y + CARS[0].cgHeight, pose.pos.z, pose.quat.x, pose.quat.y, pose.quat.z, pose.quat.w], i * Snap.SIZE); };
+const frame = (camera = 'chase', e = env) => { time += 1 / 60; place(0); place(1); r.frame({ dt: 1 / 60, time, snaps: s, carCount: 2, focus: 0, camera, env: e, events: [], paused: false, look: { yaw: 0, pitch: 0, back: false, zoom: 1 }, line: null, startLights: -1 } as FrameInput); };
+const check = (what: string) => { const e = g.getError(); if (e && !g.isContextLost()) L.bad.push(`${what}: GL error 0x${e.toString(16)}`); }, mem = () => ({ geometries: r.gl.info.memory.geometries, textures: r.gl.info.memory.textures, programs: r.gl.info.programs!.length }), tick = (ms = 30) => new Promise(z => setTimeout(z, ms));
+/** Mean brightness and spread of the picture just drawn: a black, white or flat picture is a fault. */
+const look = (camera = 'chase', e = env) => { frame(camera, e); const w = g.drawingBufferWidth, h = g.drawingBufferHeight, p = new Uint8Array(4 * w), v: number[] = []; for (const y of [0.2, 0.45, 0.6, 0.85]) { g.readPixels(0, Math.floor(h * y), w, 1, g.RGBA, g.UNSIGNED_BYTE, p); for (let i = 0; i < w; i += 5) v.push((p[i * 4] + p[i * 4 + 1] + p[i * 4 + 2]) / 3); } const m = v.reduce((a, b) => a + b, 0) / v.length, sd = Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / v.length); return { mean: Math.round(m), spread: Math.round(sd) }; };
+const sane = (what: string, l: { mean: number; spread: number }) => { check(what); if (l.mean < 12 || l.mean > 235 || l.spread < 8) L.bad.push(`${what}: picture looks wrong, mean ${l.mean}, spread ${l.spread}`); return l; };
+const cars = [0, 1].map(i => ({ spec: CARS[i], paint: '#1c5fb8', number: 4 + i, name: 'A' })), load = async (id: string) => { t = new TrackModel(trackById(id)!); await r.loadTrack(t, env); };
+const small = 'thistledown';
+if (part === 'tracks') { // twice round: the second lap may not hold more than the first
+  await r.setCars(cars); L.laps = []; for (let lap = 0; lap < 2; lap++) { const o: Record<string, any> = {}; for (const k of TRACKS) { await load(k.id); frame(); o[k.id] = { ...mem(), ...sane(k.id, look()) }; } L.laps.push(o); }
+  for (const k of TRACKS) for (const m of ['geometries', 'textures', 'programs']) if (L.laps[1][k.id][m] > L.laps[0][k.id][m]) L.bad.push(`${k.id}: ${m} grew from ${L.laps[0][k.id][m]} to ${L.laps[1][k.id][m]}`);
+  r.unloadTrack(); L.unloaded = mem(); await load(TRACKS[0].id); r.unloadTrack(); L.unloadedAgain = mem(); if (L.unloadedAgain.geometries > L.unloaded.geometries || L.unloadedAgain.textures > L.unloaded.textures) L.bad.push('memory left after unloading');
+  const a = r.loadTrack(new TrackModel(trackById('saltmarrow')!), env); t = new TrackModel(trackById(small)!); const b = r.loadTrack(t, env); await Promise.all([a, b]); L.raced = sane('second load overtakes the first', look()); if ((r as any).track !== t) L.bad.push('an overtaken load won');
+}
+if (part === 'context') {
+  await load(small); await r.setCars(cars); frame(); const trees = () => { r.camera.updateMatrixWorld(); return look('tv'); }; L.before = { chase: sane('before', look()), tv: trees(), ...mem() };
+  for (const k of [1, 2]) { const ext = g.getExtension('WEBGL_lose_context')!; let lost = 0, back = 0; r.onContext = x => (x ? lost++ : back++); ext.loseContext(); await tick(60); frame(); ext.restoreContext(); for (let i = 0; i < 4000 && !back; i++) await tick(); while (g.getError()); /* deleting what the old context owned is refused, harmlessly: only drawing counts */ frame(); frame(); L[`after${k}`] = { lost, back, chase: sane('after the context came back', look()), tv: trees(), ...mem() }; if (lost !== 1 || back !== 1) L.bad.push(`context callbacks: lost ${lost}, back ${back}`); if (Math.abs(L[`after${k}`].chase.mean - L.before.chase.mean) > 6) L.bad.push('the picture changed after the context came back'); if (L[`after${k}`].textures > L.before.textures + 2 || L[`after${k}`].geometries > L.before.geometries) L.bad.push(`memory after restore ${JSON.stringify(mem())}`); }
+  r.unloadTrack(); await r.setCars([]); t = null; L.unloaded = mem(); r.openStudio(); await r.setCars(cars); while (g.getError()); frame('showroom'); frame('showroom'); L.studio = { ...mem(), ...look('showroom') }; check('studio'); r.dispose(); L.disposed = mem(); if (L.disposed.geometries || L.disposed.textures) L.bad.push(`left after dispose: ${JSON.stringify(L.disposed)}`);
+}
+if (part === 'sizes') {
+  await load(small); await r.setCars(cars); frame(); L.sizes = {}; const wet = { ...env, wetness: 0.8, rain: 0.4, cloud: 0.8 };
+  for (const [w, h, dpr] of [[1280, 720, 1], [390, 844, 3], [844, 390, 3], [640, 360, 1.5], [1920, 1080, 0.5], [2560, 400, 1], [2, 2, 1], [640, 361, 1]]) { r.resize(w, h, dpr); frame('chase', wet); const l = look('chase', wet), st = r.stats(); if (w > 2) sane(`${w}x${h}@${dpr}`, l); else check('tiny'); L.sizes[`${w}x${h}@${dpr}`] = `${st.width}x${st.height} mean ${l.mean}`; if (Math.abs(r.camera.aspect - w / h) > 1e-6) L.bad.push('aspect'); }
+  const a = mem(); for (let i = 0; i < 12; i++) { r.resize(300 + i * 40, 200 + i * 11, 1); frame('chase', wet); } if (mem().textures > a.textures) L.bad.push(`textures grew while resizing: ${a.textures} to ${mem().textures}`);
+}
+if (part === 'presets') {
+  await load(small); await r.setCars(cars); L.presets = {}; const night = { ...env, timeOfDay: 23 }, wet = { ...env, wetness: 0.8, rain: 0.4, cloud: 0.8 };
+  for (const p of [...PRESET_IDS, 'medium' as const]) { r.setQuality({ ...presetQuality(p), dynamicResolution: false }); frame(); const o: Record<string, any> = { day: sane(p, look()), cockpit: look('cockpit'), wet: sane(p + ' wet', look('chase', wet)) }; (r as any).light.snapExposure(); o.night = look('chase', night); (r as any).light.snapExposure(); check(p); if (o.night.mean < 4) L.bad.push(`${p}: night is black`); for (let i = 0; i < 8; i++) frame('cockpit'); check(p + ' cockpit'); L.presets[p] = { ...o, ...mem(), calls: r.stats().drawCalls }; }
+  // Single switches, each away from the medium preset
+  for (const x of [{ shadows: 0 }, { shadows: 3 }, { antialias: 'off' }, { antialias: 'msaa' }, { bloom: false }, { ambientOcclusion: true }, { motionBlur: true }, { reflections: 2 }, { reflections: 0 }, { mirrors: false }, { particles: 0 }, { scenery: 0 }, { renderScale: 0.5 }, { renderScale: 1.5 }] as any[]) { r.setQuality({ ...presetQuality('medium'), dynamicResolution: false, ...x }); for (let i = 0; i < 2; i++) frame('cockpit', wet); sane(JSON.stringify(x), look('chase', wet)); }
+  r.setQuality({ ...presetQuality('potato'), mirrors: true, shadows: 1, reflections: 2 }); for (let i = 0; i < 9; i++) frame('cockpit'); sane('potato with mirrors', look()); const e = r.gl.info.memory.textures; for (let k = 0; k < 4; k++) for (const p of ['ultra', 'low'] as const) { r.setQuality(presetQuality(p)); frame(); } r.setQuality({ ...presetQuality('potato'), mirrors: true, shadows: 1, reflections: 2 }); for (let i = 0; i < 9; i++) frame('cockpit'); if (r.gl.info.memory.textures > e) L.bad.push(`textures grew while switching presets: ${e} to ${r.gl.info.memory.textures}`);
+}
+if (part === 'nofloat') { await load(small); await r.setCars(cars); frame(); L.day = sane('no float targets', look()); L.studio = null; r.unloadTrack(); t = null; r.openStudio(); frame('showroom'); L.studio = look('showroom'); check('studio'); }
+(window as any).__ready = true;

@@ -35,6 +35,14 @@ jobs:
           mv sixteen-tunnels/dist "$RUNNER_TEMP/sixteen-tunnels"
           rm -rf sixteen-tunnels
           mv "$RUNNER_TEMP/sixteen-tunnels" sixteen-tunnels
+      # Contact Patch is bundled the same way
+      - name: Build contact-patch
+        continue-on-error: true
+        run: |
+          (cd contact-patch && npm ci && npm run build)
+          mv contact-patch/dist "$RUNNER_TEMP/contact-patch"
+          rm -rf contact-patch
+          mv "$RUNNER_TEMP/contact-patch" contact-patch
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .

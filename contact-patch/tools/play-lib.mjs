@@ -1,0 +1,21 @@
+// Shared by the tools/play-*.mjs scripts: opens the game (dev server, or a built copy with --dist), prints page errors, takes pictures.
+import { launch } from './browser.mjs';
+import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
+/** Serves a folder under /some/sub/path/, as GitHub Pages would. */
+export async function serve(dir, base = '/some/sub/path/', headers = {}) {
+  const s = http.createServer((q, r) => { const u = decodeURIComponent(new URL(q.url, 'http://x').pathname), f = u.startsWith(base) ? path.join(dir, path.normalize(u.slice(base.length)) || 'index.html') : '', g = f && fs.existsSync(f) && fs.statSync(f).isDirectory() ? path.join(f, 'index.html') : f; if (!g || !g.startsWith(dir) || !fs.existsSync(g)) { r.writeHead(404).end(); return; } r.writeHead(200, { 'content-type': TYPES[path.extname(g)] ?? 'application/octet-stream', ...headers }).end(fs.readFileSync(g)); });
+  await new Promise(r => s.listen(0, '127.0.0.1', r)); return { url: `http://127.0.0.1:${s.address().port}${base}`, close: () => s.close() };
+}
+export async function open({ w = 480, h = 270, query = 'test=1', dist = false, init = null, after = '', args = [] } = {}) {
+  const site = dist ? await serve(path.resolve(root, process.env.CP_DIST || 'dist')) : { url: 'http://localhost:5173/', close() {} }, b = await launch(args), ctx = await b.newContext({ viewport: { width: w, height: h } }), p = await ctx.newPage(), problems = []; if (init) { await p.addInitScript({ path: init }); await p.addInitScript(after); }
+  p.setDefaultTimeout(120000); p.on('console', m => { if (['error', 'warning'].includes(m.type()) && !/GPU stall|GL Driver Message/.test(m.text())) { problems.push(m.text()); console.log(`  [${m.type()}]`, m.text().slice(0, 500)); } }); p.on('pageerror', e => { problems.push(String(e)); console.log('  [pageerror]', String(e.stack || e).slice(0, 900)); }); p.on('requestfailed', r => { const t = r.failure()?.errorText ?? ''; if (!/ABORTED/.test(t)) { problems.push(r.url()); console.log('  [request failed]', r.url(), t); } });
+  const t0 = Date.now(); await p.goto(site.url + '?' + query, { waitUntil: 'load' }); await p.waitForFunction('window.__ready===true'); console.log(`ready in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+  const shot = async name => { const f = path.join(root, 'shots/play', name + '.png'); fs.mkdirSync(path.dirname(f), { recursive: true }); await p.screenshot({ path: f }); };
+  const state = () => p.evaluate(() => window.__app.state()), until = (js, what = js, timeout = 120000) => p.waitForFunction(js, null, { timeout }).catch(e => { throw new Error(`waited for ${what}: ${e.message.split('\n')[0]}`); });
+  return { p, b, ctx, shot, state, until, problems, async close() { await b.close(); site.close(); } };
+}
+let failed = 0; export const check = (ok, text, extra = '') => { if (!ok) failed++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${text}${extra !== '' ? '  ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)) : ''}`); return ok; }; export const failures = () => failed;
+/** A race config as the menus would build it. */
+export const raceConfig = (o = {}) => { const n = o.cars ?? 4, car = o.car ?? 'tamarin-kite'; return { kind: o.kind ?? 'race', track: o.track ?? 'thistledown', laps: o.laps ?? 2, entries: Array.from({ length: n }, (_, i) => ({ name: i === (o.me ?? n - 1) ? 'Test Driver' : ['Ada Voss', 'Ben Ruiz', 'Cleo Hart', 'Dov Lindt', 'Eka Moss', 'Finn Oduya', 'Gia Sund', 'Hal Brisk', 'Ines Roth', 'Jo Tamm', 'Kit Wen', 'Lou Arden'][i], carId: car, number: 2 + i, paint: ['#c8452e', '#2f6f9f', '#d8d3c4', '#5b6b4a', '#6a6f86', '#a89a6b'][i % 6], ai: i === (o.me ?? n - 1) ? null : { skill: 0.7, aggression: 0.4, seed: i + 1 } })), env: o.env ?? {}, rules: { trackLimits: true, penalties: true, jumpStart: true, mandatoryPit: false, flags: true }, assists: { abs: 'factory', tc: 'factory', stability: false, autoGears: true, autoClutch: true, steerHelp: 0, racingLine: 'full', damage: true, tyreWear: 1, fuelUse: 1, ...(o.assists ?? {}) }, timeScale: 1, seed: 7 }; };

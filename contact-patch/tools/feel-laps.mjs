@@ -1,0 +1,19 @@
+// Simulated people drive the cars through the real input code. Results: docs/feel.md
+// node --import ./tools/drive-ts.mjs tools/feel-laps.mjs [--cars=wisp,gt] [--tracks=thistledown,arvenna,saltmarrow] [--dev=keyboard,gamepad,wheel] [--skill=beginner,expert] [--aids=full] [--laps=1] [--seeds=1] [--where] [--jobs=3]
+import { spawn } from 'node:child_process';
+import { args, CARS, lineFor, track } from './feel-lib.mjs';
+const { AIDS, driveLaps, PEOPLE } = await import('../tests/feel-humans.ts');
+const a = args(), list = (v, d) => (typeof v === 'string' ? v : d).split(','), cars = CARS.filter(c => !a.cars || list(a.cars).some(k => c.id === k || (!a.part && c.id.includes(k)))), tracks = list(a.tracks, 'thistledown,arvenna,saltmarrow'), devs = list(a.dev, 'keyboard,gamepad,wheel'), skills = list(a.skill, 'beginner,expert'), seeds = +(a.seeds ?? 1);
+const jobs = +(a.jobs ?? 3); if (!a.part) { // one process per share of the cars
+  const out = await Promise.all(Array.from({ length: jobs }, (_, k) => new Promise(done => { const mine = cars.filter((_, i) => i % jobs === k).map(c => c.id); if (!mine.length) return done(''); let s = ''; const p = spawn(process.execPath, ['--import', './tools/drive-ts.mjs', 'tools/feel-laps.mjs', ...process.argv.slice(2).filter(x => !/^--(cars|jobs)/.test(x)), '--cars=' + mine.join(','), '--part'], { stdio: ['ignore', 'pipe', 'inherit'] }); p.stdout.on('data', d => (s += d)); p.on('close', () => done(s)); })));
+  const rows = out.join('').trim().split('\n').filter(Boolean).map(x => JSON.parse(x)); rows.sort((x, y) => x.o - y.o);
+  console.log('who                 aids  track        car                      lap   /ideal  spin slide  off  offs hit rst  rev/min worst  front abs%  tc%  sc%');
+  for (const r of rows) console.log(r.t); const by = new Map(); for (const r of rows) { const k = r.k, q = by.get(k) ?? { n: 0, spins: 0, offs: 0, hits: 0, resets: 0, clean: 0, ratio: 0, m: 0, rev: 0 }; q.n++; q.spins += r.spins; q.offs += r.offs; q.hits += r.hits; q.resets += r.resets; q.clean += r.spins + r.offs + r.hits + r.resets === 0 ? 1 : 0; if (r.ratio) { q.ratio += r.ratio; q.m++; } q.rev += r.rev; by.set(k, q); }
+  console.log(); for (const [k, q] of by) console.log(k.padEnd(26), `runs ${q.n}, clean ${q.clean}, spins ${q.spins}, offs ${q.offs}, hits ${q.hits}, resets ${q.resets}, lap/ideal ${(q.ratio / q.m).toFixed(3)}, reversals/min ${(q.rev / q.n).toFixed(0)}`); process.exit(0);
+}
+for (const sk of skills) for (const dev of devs) for (const id of tracks) for (const c of cars) for (let seed = 1; seed <= seeds; seed++) {
+  const tr = track(id), ideal = lineFor(tr, c), plan = lineFor(tr, c, a.pace ? +a.pace : PEOPLE[sk].pace), aid = a.aids ?? (sk === 'beginner' ? 'full' : 'some'), laps = +(a.laps ?? 1);
+  const r = driveLaps(tr, c, ideal, plan.speed, dev, sk, { assists: AIDS[aid], laps, seed, maxSeconds: ideal.lapTime * (laps + 1) * 1.8 + 40 }), best = Math.min(...r.laps.slice(1).filter(x => x === x), Infinity), f = (v, n, d = 0) => v.toFixed(d).padStart(n), ok = best < Infinity, pc = x => f((100 * x) / r.seconds, 4);
+  console.log(JSON.stringify({ o: skills.indexOf(sk) * 1e6 + devs.indexOf(dev) * 1e5 + tracks.indexOf(id) * 1e4 + CARS.indexOf(c) * 100 + seed, k: `${sk} ${dev} ${aid}`, spins: r.spins, offs: r.offs, hits: r.hits, resets: r.resets, ratio: ok ? best / ideal.lapTime : 0, rev: (r.reversals * 60) / r.seconds,
+    t: `${sk.padEnd(9)}${dev.padEnd(10)}${aid.padEnd(6)}${id.padEnd(13)}${c.id.padEnd(22)}${ok ? f(best, 7, 2) : '      -'} ${ok ? f(best / ideal.lapTime, 6, 3) : '     -'}  ${f(r.spins, 4)} ${f(r.slides, 5)} ${f(r.offs, 4)} ${f(r.offTime, 4, 1)}s ${f(r.hits, 3)} ${f(r.resets, 3)}  ${f((r.reversals * 60) / r.seconds, 6)} ${f(r.worst, 5)}° ${f(r.frontSlide, 5, 1)}s ${pc(r.aids.abs)} ${pc(r.aids.tc)} ${pc(r.aids.sc)}${a.where ? '  ' + r.where.join(', ') : ''}` }));
+}

@@ -1,0 +1,18 @@
+// Braking and lifting in a turn with the wheel held still (after ISO 7975): does the car stay behind its nose?
+// node --import ./tools/drive-ts.mjs tools/feel-balance.mjs [car-part] [share=0.7] [abs=factory]
+import { args, CARS } from './feel-lib.mjs';
+const B = await import('../tests/vehicle-bench.ts'); const a = args(), share = +(a.share ?? 0.7), abs = a.abs ?? 'factory', tr = B.pad(), env = B.calm(), dt = 0.002;
+/** Radius run at one speed: brings the car to `share` of its limit, freezes the steering, then lifts or brakes. */
+function run(spec, speed, pedal, sh = share) {
+  const v = B.car(spec, tr, speed, { assists: { abs, tc: a.tc ?? 'factory', autoGears: a.gears !== "off" } }), s = v.state, c = v.controls; let lim = 0, thr = 0.2, want = 0; const mu = () => { let f = 0, w = 0; for (let i = 0; i < 4; i++) { f += v.tyreOut[i].muY * s.wheels[i].load; w += v.mass * 9.81 / 4; } return f / w; };
+  for (let i = 0; i < 3500; i++) { lim = mu(); want = Math.min(1, i / 1500) * sh * lim * 9.81; const yaw = -s.angVel.y; c.steer += Math.max(-1, Math.min(1, (want / Math.max(5, s.speed) - yaw) * 0.6)) * dt * (i < 3000 ? 1 : 0.3); thr += ((speed - s.speed) * 1.2 - s.gLong * 1.5) * dt; thr = Math.max(0, Math.min(1, thr)); c.throttle = thr; v.step(dt, tr, env); }
+  const beta0 = Math.atan2(B.bodySide(v), s.speed), g0 = s.gLat, u0 = -s.angVel.y / s.speed; let worst = 0, ratio = 0, dec = 0, rs = 0; c.throttle = Math.max(0, -pedal); c.brake = Math.max(0, pedal);
+  for (let i = 0; i < 1000 && s.speed > 8; i++) { v.step(dt, tr, env); const b = Math.atan2(B.bodySide(v), Math.max(3, s.speed)); worst = Math.max(worst, Math.abs(b - beta0) * 57.3); if (i === 500) dec = -s.gLong; if (i < 750) ratio = Math.max(ratio, -s.angVel.y / s.speed / u0); rs = Math.max(rs, Math.max(s.wheels[2].slip, s.wheels[3].slip)); }
+  return `${worst > 45 ? 'SPIN' : worst.toFixed(0).padStart(3) + '°'} ${ratio.toFixed(2)}`;
+}
+if (a.what) { // which part of the car does it: one change at a time
+  const m = (c, f) => { const d = structuredClone(c); f(d); return d; }, V = { base: () => {}, 'no ground effect': d => (d.aero.groundEffect = 0), 'no downforce': d => (d.aero.clFront = d.aero.clRear = 0), 'bias +0.08': d => (d.brakes.bias += 0.08), 'coast lock 0.8': d => (d.diff.coast = 0.8), 'open diff': d => (d.diff.coast = d.diff.preload = 0), 'no engine braking': d => (d.engine.friction = 0), 'cg -30 %': d => (d.cgHeight *= 0.7), 'no anti': d => (d.suspension.front.antiDive = d.suspension.rear.antiDive = 0), 'front arb x2': d => (d.suspension.front.arb = d.suspension.front.arb * 2 + d.suspension.front.spring * 0.4), 'rear tyre fz0 +15 %': d => (d.tyres.rear.fz0 *= 1.15), 'aero 3 % rearward': d => { const t = d.aero.clFront + d.aero.clRear; d.aero.clFront -= 0.03 * t; d.aero.clRear += 0.03 * t; } };
+  for (const c of CARS) if (c.id.includes(a.what)) for (const [n, f] of Object.entries(V)) console.log(c.id.slice(0, 16).padEnd(17), n.padEnd(22), ...(a.speeds ?? '110,150').split(',').flatMap(k => [k.padStart(5), ...[0.2, 0.4].map(p => run(m(c, f), k / 3.6, p).padEnd(10))])); process.exit(0);
+}
+console.log(`share ${share} abs ${abs}: worst change of body slip, and tightest curvature against before (1 = keeps its line)`); console.log('car'.padEnd(24), 'km/h   lift       brake 20 %  40 %       60 %       100 %      power 50 % 100 %');
+for (const c of CARS) if (c.id.includes(a._[0] ?? '')) for (const k of c.class === 'club' ? [70, 110] : c.class === 'sport' ? [80, 140] : [90, 150, 200]) console.log(c.id.padEnd(24), String(k).padStart(4), ...[0, 0.2, 0.4, 0.6, 1, -0.5, -1].map(p => run(c, k / 3.6, p).padEnd(10)));

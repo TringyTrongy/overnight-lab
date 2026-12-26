@@ -1,0 +1,13 @@
+// Stand-in circuits for UI pages while src/track/library.ts is being written.
+import type { ThemeId, TrackDef } from '../src/core/types';
+const mk = (id: string, name: string, location: string, theme: ThemeId, blurb: string, xyz: [number, number, number][], corners: { u: number; name: string }[] = []): TrackDef => ({
+  id, name, version: 1, blurb, location, theme, points: xyz.map(([x, z, y]) => ({ x, z, y, wl: 6, wr: 6, bank: 0 })), startU: 0.5, sectors: [xyz.length / 3, (2 * xyz.length) / 3], kerbs: [], autoKerbs: true, runoff: [], walls: [], defaultWall: { offset: 14, type: 'armco' },
+  pit: { side: 'R', from: xyz.length - 0.6, to: 1.6, offset: 12, boxes: 10, speedLimit: 60 / 3.6 }, terrain: { seed: 3, amplitude: 14, scale: 300, base: 0 }, scenery: { seed: 1, density: 1, grandstands: [] }, corners,
+});
+export const MOCK_TRACKS: TrackDef[] = [
+  mk('saltmarsh', 'Saltmarsh', 'Estuary coast', 'coast', 'Flat, windy and quick, with one long corner that decides the front-left tyre.', [[-420, 160, 2], [-80, 190, 2], [260, 170, 2], [420, 70, 3], [330, -40, 4], [150, -10, 5], [40, -90, 5], [170, -210, 4], [60, -320, 3], [-160, -260, 2], [-210, -120, 2], [-380, -90, 1], [-520, 30, 1]], [{ u: 3, name: 'Breakwater' }, { u: 7, name: 'Heron' }, { u: 12, name: 'Sluice' }]),
+  mk('tamble', 'Tamble Hill', 'Tea country', 'teahills', 'Seventy metres of climb through the plantations and a blind drop back to the line.', [[-300, 220, 0], [0, 250, 4], [300, 200, 14], [360, 60, 28], [230, -40, 40], [330, -170, 54], [200, -300, 68], [20, -230, 72], [-60, -90, 58], [-200, -60, 44], [-260, -220, 36], [-430, -180, 22], [-450, 60, 6]], [{ u: 3, name: 'Terrace' }, { u: 7, name: 'The Shelf' }, { u: 10, name: 'Ladder' }]),
+  mk('corvane', 'Corvane Forest', 'Northern pines', 'forest', 'Narrow road between tall trees. Commitment is worth more than power here.', [[-500, 100, 10], [-150, 130, 12], [200, 90, 18], [470, 120, 22], [560, 0, 24], [430, -90, 20], [260, -60, 14], [120, -180, 10], [-40, -150, 12], [-140, -270, 18], [-360, -240, 16], [-420, -110, 12], [-580, -40, 9]]),
+  mk('kessel', 'Kessel Pass', 'High alpine road', 'alpine', 'Hairpins stacked on a mountainside, then a long run down with cold brakes.', [[-260, 260, 0], [80, 270, 6], [330, 230, 20], [350, 130, 30], [120, 110, 42], [100, 20, 50], [320, -20, 62], [330, -120, 74], [80, -150, 88], [-120, -240, 80], [-330, -160, 52], [-300, 0, 30], [-420, 130, 10]]),
+  mk('harbour', 'Old Harbour', 'City docks', 'city', 'Concrete on both sides, bumps under braking, no room to be nearly right.', [[-300, 120, 2], [0, 130, 2], [280, 120, 2], [330, 30, 2], [180, -10, 3], [170, -120, 3], [300, -170, 2], [240, -260, 2], [0, -240, 2], [-60, -110, 3], [-230, -120, 3], [-390, -60, 2], [-400, 60, 2]]),
+];

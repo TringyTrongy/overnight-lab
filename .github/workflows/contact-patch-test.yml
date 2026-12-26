@@ -1,0 +1,21 @@
+name: Test contact-patch
+on:
+  push:
+    paths: ['contact-patch/**']
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix: { shard: [1, 2, 3, 4] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+        working-directory: contact-patch
+      - run: npm run typecheck
+        working-directory: contact-patch
+      - run: npx vitest run --shard=${{ matrix.shard }}/4
+        working-directory: contact-patch

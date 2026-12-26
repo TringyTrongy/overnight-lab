@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Racing line</title>
+<style>
+  body { margin: 0; background: #0a0c0d; color: #edebe4; font: 400 14px/1.4 'Saira Variable', 'Arial Narrow', sans-serif; font-variant-numeric: tabular-nums; }
+  main { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 12px 20px; padding: 14px 18px; }
+  header { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+  h1 { font-size: 20px; font-weight: 650; font-stretch: 125%; margin: 0 10px 0 0; } h2 { font-size: 14px; font-weight: 600; margin: 0 0 2px; color: #edebe4; } h2 span { color: #91989b; font-weight: 400; }
+  select, button { font: inherit; color: #edebe4; background: #1b1f22; border: 1px solid #3b4247; border-radius: 2px; padding: 5px 8px; } button:disabled { color: #91989b; border-color: #272c30; } :focus-visible { outline: 2px solid #edebe4; outline-offset: 1px; }
+  #time { font-size: 26px; font-weight: 600; font-stretch: 70%; margin-left: auto; } #note { color: #b9bdbd; }
+  figure { margin: 0 0 8px; } svg { display: block; width: 100%; background: #121517; } svg text { fill: #b9bdbd; font-size: 13px; }
+  .grid { stroke: #272c30; } .l { fill: none; stroke-width: 2; stroke-linejoin: round; } #read { min-height: 20px; color: #edebe4; }
+  .key { display: flex; gap: 14px; color: #b9bdbd; margin-top: 4px; align-items: center; } .key i { display: inline-block; width: 18px; height: 0; border-top: 2px solid; vertical-align: middle; margin-right: 5px; }
+  table { border-collapse: collapse; } td, th { text-align: right; padding: 1px 12px 1px 0; font-weight: 400; } th { color: #91989b; }
+</style></head>
+<body><main>
+  <header><h1>Racing line</h1><select id="track" aria-label="Circuit"></select><select id="car" aria-label="Car"></select>
+    <select id="which" aria-label="Line"><option value="ideal">Ideal line</option><option value="defend">Defending line</option><option value="attack">Attacking line</option></select>
+    <select id="cond" aria-label="Conditions"><option value="0">Dry</option><option value="0.4">Damp</option><option value="0.8">Wet</option></select>
+    <button id="solve">Solve again in the worker</button><button id="cancel" disabled>Stop</button><span id="note" role="status"></span><span id="time"></span></header>
+  <section><figure><h2>Path <span>brighter = faster</span></h2><div id="map"></div><div class="key" id="ramp"></div></figure><div id="read"></div></section>
+  <section><figure><h2>Speed <span>km/h</span></h2><div id="speed"></div><div class="key"><span><i style="border-color:#3987e5"></i>Driven</span><span><i style="border-color:#5c656a"></i>Corner limit</span></div></figure>
+    <figure><h2>Curvature <span>1/km, left turns up</span></h2><div id="curv"></div></figure>
+    <figure><h2>Place on the road <span>m from the centre, right up</span></h2><div id="lat"></div><div class="key"><span><i style="border-color:#3987e5"></i>Car's centre</span><span><i style="border-color:#5c656a"></i>Limits</span></div></figure>
+    <figure><h2>Lap time as the optimiser works <span>s, by step. The jump is the change to the finer grid</span></h2><div id="hist"></div></figure>
+    <details><summary>Braking zones</summary><table id="zones"></table></details></section>
+</main><script type="module" src="./line-view.ts"></script></body></html>

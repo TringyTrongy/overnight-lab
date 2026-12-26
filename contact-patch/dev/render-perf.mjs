@@ -1,0 +1,9 @@
+// node dev/render-perf.mjs [--census] '{"track":"saltmarrow","preset":"medium","cam":"chase"}' ...   Prints one line per run, full records to shots/render/perf.json
+import { launch } from '../tools/browser.mjs'; import fs from 'node:fs';
+const a = process.argv.slice(2), census = a[0] === '--census' && a.shift(), b = await launch(), out = [];
+try {
+  const p = await b.newPage({ viewport: { width: 480, height: 270 } }); p.setDefaultTimeout(400000); p.on('console', m => { if (['error', 'warning'].includes(m.type()) && !m.text().includes('KHR_par')) console.log(`[${m.type()}]`, m.text().slice(0, 500)); }); p.on('pageerror', e => console.log('[pageerror]', String(e.stack || e).slice(0, 700)));
+  await p.goto('http://localhost:5173/dev/render-perf.html'); await p.waitForFunction('window.__ready===true');
+  for (const x of a) { const o = await p.evaluate(q => window.PERF.run(JSON.parse(q)), x); out.push(o); console.log(`${o.track} ${o.preset} ${o.cam} t=${o.t} wet=${o.wet}: calls ${o.calls} (max ${o.maxCalls}), tris ${(o.tris / 1e3) | 0}k (max ${(o.maxTris / 1e3) | 0}k), shadow ${o.shadowCalls}/${(o.shadowTris / 1e3) | 0}k, cpu ${o.cpu} ms, up ${o.uploadKB} KB, reads ${o.readbacks}, new prog ${o.newPrograms}/${o.programs}, tex ${o.textures.mb} MB, rt ${o.targets1080.total} MB, load ${o.load} ms\n   ${Object.entries(o.ms).sort((x, y) => y[1] - x[1]).map(([k, v]) => `${k} ${v}`).join(', ')}`); if (census) console.log('   ' + (await p.evaluate(() => window.PERF.census())).slice(0, 26).map(([k, v]) => `${k}:${v[0]}/${(v[1] / 1e3).toFixed(1)}k/${(v[2] / 1e3).toFixed(1)}k`).join('  ')); }
+  fs.mkdirSync('shots/render', { recursive: true }); fs.writeFileSync('shots/render/perf.json', JSON.stringify(out, null, 1));
+} catch (e) { console.log('[fail]', e.message.slice(0, 600)); process.exitCode = 1; } finally { await b.close(); }

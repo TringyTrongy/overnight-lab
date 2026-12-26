@@ -1,0 +1,4 @@
+// Random driving with collisions, 12 cars. node --import ./tools/drive-ts.mjs tools/feel-chaos.mjs [track,...] [--seconds=60] [--seed=1]
+import { args, track, TRACKS } from './feel-lib.mjs';
+const { chaos } = await import('../tests/feel-chaos.ts'), a = args(); console.log('circuit        NaN faults  under m  outside s (by m)  hits  rolled  fastest km/h  hash');
+for (const t of TRACKS) if (!a._[0] || a._[0].split(',').includes(t.id)) { const t0 = Date.now(), r = chaos(track(t.id), +(a.seconds ?? 60), +(a.seed ?? 1)); console.log(t.id.padEnd(14), String(r.nan).padStart(3), String(r.faults).padStart(6), r.under.toFixed(2).padStart(8), r.outside.toFixed(1).padStart(9), `(${r.outBy.toFixed(1)})`.padEnd(8), String(r.hits).padStart(5), String(r.rolled).padStart(7), (r.vmax * 3.6).toFixed(0).padStart(8), r.hash.padStart(16), `${((Date.now() - t0) / 1000).toFixed(0)} s`, r.notes.join('; ')); }

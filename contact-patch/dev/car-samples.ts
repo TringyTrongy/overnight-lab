@@ -1,0 +1,19 @@
+// Stand-in specs, one or two per body style, for working on the car models before (and beside) the real roster.
+import type { AxleSuspension, BodyStyle, CarClassId, CarSpec, TyreSpec } from '../src/core/types';
+const tyre = (radius: number, width: number): TyreSpec => ({ radius, width, mass: 20, inertia: 1.1, verticalRate: 250000, verticalDamping: 500, fz0: 3500, pDx1: 1.2, pDx2: -0.1, pDy1: 1.15, pDy2: -0.1, pDy3: 1, pCx: 1.6, pCy: 1.4, pEx: 0, pEy: -0.5, pKx1: 22, pKx2: 0, pKy1: 20, pKy2: 1.6, pKy3: 0.5, pVy: 0.5, trail: 0.03, relaxLong: 0.2, relaxLat: 0.4, optimalTemp: 80, tempWindow: 25, optimalPressure: 200, wearRate: 1 });
+const axle = (camber: number): AxleSuspension => ({ spring: 40000, bump: 3000, rebound: 5000, arb: 20000, travelBump: 0.07, travelDroop: 0.08, bumpStop: 2e5, rollCentre: 0.05, antiDive: 0.2, camber, toe: 0, camberGain: 0.5 });
+type S = [id: string, style: BodyStyle, cls: CarClassId, L: number, W: number, H: number, wb: number, fw: number, tf: number, tr: number, Rf: number, wf: number, Rr: number, wr: number, paint: string, accent: string, cg: number];
+const LIST: S[] = [
+  ['s-hatch', 'hatch', 'club', 4.02, 1.79, 1.42, 2.56, 0.61, 1.54, 1.53, 0.316, 0.225, 0.316, 0.225, '#c9331f', '#f2c230', 0.5], ['s-hatch2', 'hatch', 'club', 3.72, 1.7, 1.47, 2.4, 0.62, 1.46, 1.45, 0.3, 0.205, 0.3, 0.205, '#e8e4da', '#1d5fa8', 0.52],
+  ['s-road', 'roadster', 'club', 3.94, 1.73, 1.23, 2.31, 0.52, 1.49, 1.5, 0.3, 0.205, 0.3, 0.205, '#1f5c46', '#e9dcc0', 0.44],
+  ['s-coupe', 'coupe', 'sport', 4.42, 1.87, 1.3, 2.58, 0.53, 1.59, 1.6, 0.335, 0.245, 0.343, 0.275, '#1c4fa0', '#f0f0ec', 0.46], ['s-coupe2', 'coupe', 'sport', 4.68, 1.93, 1.36, 2.74, 0.54, 1.63, 1.64, 0.345, 0.255, 0.35, 0.285, '#e0a11b', '#17181b', 0.48],
+  ['s-gt', 'gt', 'gt', 4.62, 2.02, 1.2, 2.68, 0.44, 1.7, 1.67, 0.34, 0.3, 0.355, 0.325, '#e6e7e8', '#d6341f', 0.4], ['s-gt2', 'gt', 'gt', 4.56, 2.0, 1.17, 2.63, 0.43, 1.69, 1.66, 0.34, 0.3, 0.355, 0.32, '#16713c', '#f0c419', 0.4],
+  ['s-proto', 'proto', 'proto', 4.9, 1.97, 1.06, 3.05, 0.47, 1.65, 1.63, 0.345, 0.3, 0.355, 0.33, '#20262e', '#e8502a', 0.33],
+  ['s-formula', 'formula', 'formula', 5.15, 1.92, 0.98, 3.15, 0.45, 1.62, 1.55, 0.345, 0.3, 0.355, 0.385, '#c32227', '#f2efe6', 0.29],
+  ['s-ev', 'ev', 'sport', 4.66, 1.95, 1.37, 2.9, 0.49, 1.67, 1.67, 0.355, 0.265, 0.36, 0.295, '#8fa3ad', '#38c0c9', 0.44],
+];
+export const SAMPLES: CarSpec[] = LIST.map(([id, style, cls, length, width, height, wheelbase, frontWeight, trackFront, trackRear, rf, wf, rr, wr, defaultPaint, accent, cgHeight]) => ({
+  id, name: id, maker: 'Sample', class: cls, blurb: '', year: 2026, price: 1, mass: 1300, inertia: { x: 500, y: 2000, z: 1900 }, halfExtents: { x: length / 2, y: height / 2 - 0.07, z: width / 2 }, boxCentre: { x: 9, y: 0, z: 0 }, wheelbase, frontWeight, cgHeight, trackFront, trackRear, fuelCapacity: 50, steerLock: 0.55, steerRatio: style === 'formula' ? 9 : 12, ackermann: 0.5,
+  tyres: { front: tyre(rf, wf), rear: tyre(rr, wr), compounds: ['medium'] }, suspension: { front: axle(-0.035), rear: axle(-0.025) }, aero: { area: 2, cd: 0.35, clFront: 0.2, clRear: 0.3, groundEffect: 0, refRideHeight: 0.08, wing: { cd: 0.02, clFront: 0.05, clRear: 0.1 }, yawLoss: 0.2 },
+  engine: { kind: style === 'ev' ? 'electric' : 'ice', rpm: [1000, 8000], torque: [300, 300], idle: 900, limiter: 7800, inertia: 0.15, friction: 60, turboLag: 0, fuelRate: 0.3, cylinders: 4 }, gearbox: { ratios: [3, 2, 1.5, 1.2, 1, 0.85], reverse: 3, final: 4, shiftTime: 0.05, efficiency: 0.95, kind: 'sequential' }, drive: 'RWD', frontTorque: 0, diff: { preload: 50, power: 0.4, coast: 0.3 }, brakes: { maxTorque: 6000, bias: 0.6, discMass: 9, optimalTemp: 400 }, assistsBuiltIn: { abs: true, tc: true }, body: { style, length, width, height, defaultPaint, accent }, rating: 100,
+}));

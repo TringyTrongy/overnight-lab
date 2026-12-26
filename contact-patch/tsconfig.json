@@ -1,0 +1,11 @@
+{
+  "compilerOptions": {
+    "target": "ES2023", "module": "ESNext", "moduleResolution": "bundler",
+    "lib": ["ES2024", "DOM", "DOM.Iterable", "WebWorker"],
+    "types": ["node", "vite/client"],
+    "strict": true, "noUnusedLocals": false, "noImplicitOverride": true,
+    "skipLibCheck": true, "noEmit": true, "allowImportingTsExtensions": true,
+    "resolveJsonModule": true, "isolatedModules": true, "erasableSyntaxOnly": true
+  },
+  "include": ["src", "dev", "tests"]
+}

@@ -1,0 +1,28 @@
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Contact Patch: input lab</title>
+<style>
+:root{--bg:#0d0f10;--panel:#15181a;--line:#2a2f32;--ink:#e6e8e6;--dim:#949c9f;--cold:#4a90c8;--ok:#4fae62;--warm:#e2b93b;--hot:#dc4a35}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 14px/1.45 'Saira Variable',sans-serif;padding:20px;max-width:1500px}
+h1{font-size:26px;font-stretch:125%;font-weight:600;margin:0 0 4px}h2{font-size:16px;font-stretch:115%;font-weight:600;margin:0 0 10px}p{margin:0 0 10px;color:var(--dim);max-width:75ch}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px;margin-top:14px}section{background:var(--panel);border:1px solid var(--line);padding:14px;border-radius:2px;min-width:0}
+button,select{font:inherit;color:var(--ink);background:#20262a;border:1px solid #3a4246;border-radius:2px;padding:5px 11px;cursor:pointer}button:hover{background:#2a3236}button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.num{font-stretch:75%;font-variant-numeric:tabular-nums;font-weight:500}
+.bar{display:grid;grid-template-columns:112px 1fr 62px;gap:8px;align-items:center;height:21px;font-size:13px}.bar>i{display:block;height:9px;background:#23292c;position:relative;overflow:hidden}.bar>i>b{position:absolute;top:0;bottom:0;background:#c9cecc}.bar>i.mid::after{content:'';position:absolute;left:50%;top:0;bottom:0;width:1px;background:#7b8386}.bar .num{text-align:right}
+.btns{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px}.btns span{min-width:25px;height:21px;font-size:13px;text-align:center;background:#23292c;color:var(--dim);padding:0 3px}.btns .on{background:var(--ink);color:#000}
+.dev{border-top:1px solid var(--line);padding:10px 0}.dev:first-of-type{border-top:0}.dev strong{font-weight:600}.dev small{color:var(--dim);font-size:13px}
+canvas{width:100%;height:150px;background:#0f1213;display:block}label{display:grid;grid-template-columns:150px 1fr 48px;gap:8px;align-items:center;font-size:13px;height:26px}input[type=range]{accent-color:#c9cecc;width:100%}label.tick{grid-template-columns:20px 1fr}
+textarea{width:100%;height:190px;background:#0f1213;color:var(--ink);border:1px solid var(--line);font:13px/1.4 ui-monospace,monospace}#prompt{color:var(--ink);font-size:16px;min-height:24px}
+table{width:100%;border-collapse:collapse;font-size:13px}td{border-top:1px solid var(--line);padding:3px 6px 3px 0}td:first-child{color:var(--dim)}.scroll{max-height:360px;overflow:auto}.state{padding:2px 8px;background:#23292c;font-weight:600}
+</style></head><body><h1>Input lab</h1><p>Every controller the browser can see, live. Press a button or turn the wheel once: browsers hide a device until it is used.</p>
+<main>
+<section><h2>Devices</h2><div id="devices"></div></section>
+<section><h2>What the car gets</h2><div id="car"></div><div class="row"><label style="flex:1"><span>Pretend speed</span><input id="speed" type="range" min="0" max="80" value="0"><span class="num" id="speedv"></span></label></div>
+<h2>Calibration</h2><p id="prompt"></p><div class="row"><select id="pick" aria-label="Device to calibrate"></select><button id="cal">Start</button><button id="next">Next</button><button id="cancel">Cancel</button></div></section>
+<section><h2>Force feedback</h2><p><span class="state" id="status"></span> <span id="msg"></span></p>
+<label class="tick"><input type="checkbox" id="on"><span>Experimental: let the browser drive the motor of my wheel</span></label>
+<div class="row"><button id="connect">Connect wheel</button><button id="test">Test</button><button id="stop">Stop</button></div>
+<canvas id="trace" width="900" height="300" aria-label="Force over time"></canvas><div id="force"></div><div id="opts"></div>
+<div class="row"><label style="flex:1"><span>Pretend torque (N m)</span><input id="torque" type="range" min="-30" max="30" value="0" step="0.5"><span class="num" id="torquev"></span></label></div>
+<div class="row"><button data-fx="kerb">Kerb</button><button data-fx="slipFront">Slide</button><button data-fx="roadShake">Rough road</button><button id="hit">Hit</button><button id="shift">Shift</button></div></section>
+<section><h2>Bindings</h2><p id="cap">Choose Add, then press a key or a button, or move an axis. Esc cancels.</p><div class="scroll"><table id="binds"></table></div></section>
+<section><h2>Diagnostics</h2><p>If force feedback does not work, connect the wheel above, then copy this text and send it back. It holds the kind of device and its report layout, no serial number.</p><div class="row"><button id="diag">Refresh</button><button id="copy">Copy</button></div><textarea id="text" readonly aria-label="Diagnostics text"></textarea></section>
+</main><script type="module" src="./input-lab.ts"></script></body></html>

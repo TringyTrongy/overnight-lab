@@ -1,0 +1,46 @@
+// Closed endurance prototype: tall fenders over the wheels, a teardrop canopy between them, a fin and a full-width wing.
+import { Em, M, Shape2, add, bell, curve, mix, sstep, tint, type P2, type P3 } from '../geom';
+import { wheelSpec, type Built, type Dim } from '../common';
+import { BodyKit, type Design } from '../closed';
+
+export function proto(d: Dim): Built {
+  const { X, H, W, xN, xF, xR, xT } = d, hw = W / 2, h = H / 1.05, cv = (p: P2[], b = 0.08) => curve(p.map(([s, y]) => [X(s), y] as P2), b), fw = (p: P2[], b = 0.12) => cv(p.map(([s, y]) => [s, y * hw]), b);
+  const tyreTop = Math.max(d.yf + d.Rf, 0.6), rearTop = d.yr + d.Rr, wsB = X(1.08), wsT = X(1.44), midS = (x: number) => sstep(xF - 0.32, xF - 0.62, x) * sstep(xR + 0.3, xR + 0.6, x);
+  const deck = cv([[0, 0.3], [0.3, 0.36], [0.7, 0.44], [1, 0.5 * h], [1.3, 0.56 * h], [1.7, 0.56 * h], [2, 0.57 * h], [2.5, 0.56 * h], [3, 0.55 * h]]);
+  const fender = cv([[0, 0.38], [0.12, 0.52], [0.4, 0.665], [0.8, tyreTop + 0.075], [1.05, tyreTop + 0.085], [1.25, tyreTop + 0.02], [1.45, 0.6 * h], [1.6, 0.57 * h], [1.72, 0.6 * h], [1.86, rearTop + 0.03], [2.0, rearTop + 0.075], [2.25, rearTop + 0.07], [2.7, rearTop - 0.03], [3, rearTop - 0.09]], 0.09);
+  const inner = cv([[0, 0.38], [0.5, 0.42], [1, 0.44], [1.5, 0.5], [2, 0.44], [3, 0.42]]);
+  const g: Design = {
+    plan: fw([[0, 0.93], [0.4, 0.975], [1, 0.99], [1.3, 0.94], [1.5, 0.86], [1.72, 0.92], [2, 0.99], [2.6, 0.99], [3, 0.96]]), wy: cv([[0, 0.36], [1, 0.45], [2, 0.48], [3, 0.5]]), up: () => 0.4, lo: () => 0.3,
+    side: (x, y) => { const m = midS(x); return -0.09 * m * bell(y - 0.24, 0.16); },
+    deck, crown: () => 0.03, fendZ: () => 0, fendW: 1, fendH: () => 0, top: (x, z) => (fender(x) - deck(x)) * sstep(inner(x), inner(x) + 0.17, z),
+    nose: curve([[0.03, -0.12], [0.12, -0.01], [0.2, 0], [0.32, -0.03], [0.45, -0.1], [0.6, -0.26], [0.75, -0.5]], 0.03), noseA: 0.32, noseP: 2.2, tail: curve([[0.1, 0.3], [0.3, 0.1], [0.45, 0.02], [0.7, 0.0], [0.85, 0]], 0.03), tailA: 0.05, tailP: 3,
+    bottom: cv([[0, 0.08], [1, 0.055], [2, 0.06], [2.5, 0.14], [3, 0.34]]), kTop: cv([[0, 0.12], [1, 0.17], [1.5, 0.12], [2, 0.15], [3, 0.08]]), kN: 0.09, kT: 0.05, kB: 0.03, lip: 0.0, lipW: 0.05, gap: 0.03,
+    cabin: { ws: curve([[0.4 * h, wsB + 0.5], [0.58 * h, wsB], [0.82 * h, mix(wsB, wsT, 0.5)], [1.0 * h, wsT], [1.12 * h, wsT - 0.4]], 0.05), wsP: 0.75, roof: cv([[1.1, 0.94 * h], [1.42, 1.01 * h], [1.62, 1.05 * h], [1.85, 1.02 * h], [2.15, 0.9 * h], [2.5, 0.75 * h], [2.85, 0.63 * h], [3, 0.58 * h]]), roofCrown: 0.28, zb: cv([[0.8, 0.3], [1.05, 0.42], [1.4, 0.53], [1.7, 0.51], [2.1, 0.38], [2.5, 0.25], [3, 0.12]]), yb: 0.6 * h, tum: 0.42, curv: 0.35, kA: 0.16, kR: 0.22, kJ: cv([[0.8, 0.12], [1.5, 0.12], [2, 0.16], [3, 0.14]]) },
+  };
+  const k = new BodyKit(d, g), { skin, o } = k, near = k.near, C = g.cabin, ws = k.windscreen(0.6 * h, 1.0 * h, 0.03), side = k.sideGlass(() => 0.665 * h, 0.09, y => C.ws(y) - 0.3, y => X(1.66) - 0.4 * (y - 0.7 * h), 0.06);
+  const lamp = new Shape2([[hw * 0.6, 0.38], [hw * 0.6, 0.535], [hw * 0.7, 0.6], [hw * 0.92, 0.6], [hw * 0.95, 0.5], [hw * 0.9, 0.36]], 2), noseIn = new Shape2([[-0.36, 0.13], [-0.4, 0.235], [0.4, 0.235], [0.36, 0.13]], 2), brakeD = new Shape2([[hw * 0.56, 0.14], [hw * 0.56, 0.28], [hw * 0.9, 0.3], [hw * 0.93, 0.15]], 2);
+  const louv = (s: number, z0: number, z1: number, a: number) => new Shape2([[X(s) + a, z0], [X(s) + a, z1], [X(s) - a, z1], [X(s) - a, z0]], 1, 0.03), lf = louv(1, hw * 0.68, hw * 0.92, 0.17), lr = louv(2, hw * 0.68, hw * 0.92, 0.17), podIn = new Shape2([[X(1.42), 0.5 * h], [X(1.4), 0.24], [X(1.47), 0.2], [X(1.6), 0.36], [X(1.56), 0.51 * h]], 2);
+  const frontF = (s: Shape2) => (p: P3) => (p[0] < xF + 0.1 ? 0.3 : s.sd(p[2], p[1])), fL = frontF(lamp), deckV = new Shape2([[X(0.55), 0.06], [X(0.52), 0.36], [X(0.78), 0.4], [X(0.78), 0.08]], 2);
+  const rearO = new Shape2([[-hw * 0.93, 0.36], [-hw * 0.93, 0.5 * h], [hw * 0.93, 0.5 * h], [hw * 0.93, 0.36]], 1, 0.04);
+  k.prepare([ws, side, fL, frontF(noseIn), frontF(brakeD), k.topR(lf), k.topR(lr), k.topR(deckV, 0.3), k.sideR(podIn), k.rearR(rearO)]); k.arches(); k.floor();
+  k.glaze(ws, { hex: 0x0c1412, alpha: 0.12, frit: 0.02 }); k.glaze(side, { alpha: 0.24, frit: 0.02 });
+  k.pocket(fL, { by: [-0.14, 0, 0], floor: M.bucket, wall: M.black, cover: { hex: 0xdfe8ee, alpha: 0.05 } }); k.pocket(frontF(noseIn), { by: [-0.12, 0, 0], floor: M.mesh, wall: M.carbon }); k.pocket(frontF(brakeD), { by: [-0.14, 0, 0], floor: M.soot, wall: M.carbon }); for (const q of [lf, lr]) k.pocket(k.topR(q), { by: [0, -0.016, 0], floor: M.slat, wall: M.carbon }); k.pocket(k.topR(deckV, 0.3), { by: [-0.03, -0.07, 0], floor: M.slat, wall: M.carbon }); k.pocket(k.sideR(podIn), { by: [-0.14, 0, -0.1], floor: M.soot, wall: M.carbon }); k.pocket(k.rearR(rearO), { by: [0.1, 0, 0], floor: M.mesh, wall: M.carbon });
+  if (d.lod < 2) {
+    for (const [i, y] of [0.42, 0.485, 0.55].entries()) { const zz = hw * (0.72 + i * 0.022), q = skin.onFront(y, zz); if (!q) continue; const p: P3 = [q[0] - 0.05, y, zz]; k.projector(p, [1, 0, 0.03], 0.026, Em.Head, i === 0 ? 0xf3d777 : 0); const p2 = skin.onFront(y, zz + 0.09); if (p2) k.projector([p2[0] - 0.05, y, zz + 0.09], [1, 0, 0.05], 0.022, Em.Head); if (i === 1) { k.lamp([q[0], y, zz + 0.04], [1, 0.01, 0.06], Em.Head, 0.5, 6); o.headlights.push(p, [p[0], p[1], -p[2]]); } }
+    const drl: (P3 | null)[] = [[hw * 0.625, 0.395], [hw * 0.625, 0.53], [hw * 0.71, 0.58]].map(([z, y]) => skin.onFront(y, z)); o.trim.use(M.lampDrl); skin.ribbon(o.trim, drl, 0.014, -0.012);
+    o.trim.use(M.lampTail).both(() => { for (const zz of [hw * 0.9]) { const y = mix(0.38, rearTop - 0.12, 0.62), r = skin.onRear(rearTop - 0.17, zz); o.trim.at((r ? r[0] : xT) + 0.0, y - 0.04, zz); o.trim.rbox(0.03, 0.27, 0.022, 0.006); o.trim.pop(); } o.trim.use(M.lampBrake); o.trim.at((skin.onRear(rearTop - 0.17, hw * 0.8)?.[0] ?? xT) + 0.004, rearTop - 0.17, hw * 0.8); o.trim.rbox(0.03, 0.035, 0.17, 0.006); o.trim.pop(); }); const q: P3 = [xT - 0.01, rearTop - 0.17, hw * 0.86]; k.lamp(q, [-1, 0, 0.05], Em.Brake, 0.32, 2.5); k.lamp(q, [-1, 0, 0.05], Em.Tail, 0.32, 2.5); o.trim.use(M.lampBrake); o.trim.at(xT - 0.03, 0.3, 0); o.trim.rbox(0.03, 0.09, 0.1, 0.006); o.trim.pop();
+  }
+  // fin
+  { const pts = new Shape2([[X(1.72), C.roof(X(1.72)) - 0.03, 1], [X(1.95), H - 0.005, 0], [xT + 0.12, H - 0.02, 0.6], [xT + 0.1, 0.6 * h, 1], [X(2.4), C.roof(X(2.4)) - 0.06, 1]], near ? 3 : 1, 0.2).pts; o.paint.use(M.white); o.paint.extrude(pts, (x, y, s) => [x, y, s ? 0.007 : -0.007]); }
+  // roof scoop
+  { const rg: P3[][] = []; for (const [t, w0, h0] of [[0, 0.15, 0.09], [0.05, 0.16, 0.1], [0.3, 0.15, 0.09], [0.65, 0.1, 0.06], [1, 0.03, 0.01]] as const) { const x = mix(X(1.6), X(2.05), t), y = C.roof(x) - 0.03, a: P3[] = []; for (let j = 0; j <= 14; j++) { const s = (j / 14) * Math.PI, c = Math.cos(s), q = Math.sin(s); a.push([x, y + q ** 0.6 * h0, Math.sign(c) * Math.abs(c) ** 0.7 * w0]); } rg.push(a); } o.paint.use(M.white); o.paint.loft(rg, { open: true, crease: 50 }); o.trim.use(M.soot); o.trim.loft([rg[0], rg[0].map(p => [p[0] - 0.05, C.roof(p[0]) - 0.02, p[2] * 0.8] as P3)], { open: true, flip: true }); }
+  k.splitter({ y: 0.065, out: 0.05, back: xF + d.Rf + 0.03, t: 0.014 }); k.diffuser({ x0: xR - d.Rr * 0.4, x1: xT - 0.05, y0: 0.07, y1: 0.36, w: hw * 1.42, n: 8, h: 0.012 }); k.canards([[xN - 0.25, 0.34, 0.28, 0.05, 0.07]]);
+  k.wing({ x: xT + 0.3, y: H - 0.07, span: W * 0.96, chord: 0.31, pitch: 0.12, flap: true, plate: [0.46, 0.34], mounts: 0.24, mountX: xT + 0.45, mountY: 0.6 * h, swan: true });
+  o.trim.use(M.carbon).both(() => { o.trim.extrude([[xF - d.Rf - 0.04, hw * 0.6], [xR + d.Rr + 0.05, hw * 0.6], [xR + d.Rr + 0.07, hw - 0.005], [xF - d.Rf - 0.08, hw - 0.02]], (x, z, s) => [x, s ? 0.07 : 0.055, z], { flip: true }); });
+  // mirrors on the fenders
+  { const mx = xF - 0.12, q = skin.onTop(mx, hw * 0.74) ?? [mx, 0.8, hw * 0.74]; k.doorMirror([mx, q[1] + 0.0, q[2]], { w: 0.15, h: 0.085, out: 0.03, up: 0.1, carbon: true, l: 0.13 }); }
+  const xd = X(1.2); k.seam('side', [[xd, 0.66 * h], [xd - 0.02, 0.45], [X(1.32), 0.2], [X(1.62), 0.2], [X(1.66), 0.5 * h]]); k.seam('top', [[X(0.86), 0], [X(0.86), 0.4], [X(0.9), 0.56], [X(0.94), hw * 0.96]]); k.seam('top', [[X(1.82), hw * 0.95], [X(1.82), 0.56], [X(1.8), 0.4]]); for (const s of [1, -1]) k.exhaust([X(2.35), C.roof(X(2.35)) + 0.01, s * 0.075], 0.042, 0.16); k.wipers(false, 1); void bell; void tint; void add;
+  const ez = 0.2, eye: P3 = [wsT - 0.37, 1.0 * h - 0.155, ez], wh: P3 = [eye[0] + 0.5, eye[1] - 0.2, ez], wo = { rim: 0.2286, slick: true, color: d.pick([0x1b1c1e, 0xb88a3a], 'rimc'), caliper: d.accent }, rim = 'race' as const;
+  return k.finish({ eye, wheel: wh, wheelTilt: 0.3, wheelR: 0.15, wheelKind: 'gt', dash: { p: [0, 0.027, 0.0165], tilt: 0, w: 0.125, h: 0.072, onWheel: true }, shoulder: [eye[0] - 0.21, eye[1] - 0.2, ez], seat: [eye[0] + 0.12, eye[1] - 0.66, ez], seatTilt: 0.72 },
+    { race: true, fire: X(1.02), bulk: X(1.72), beltY: 0.63 * h, cage: 0, wheelF: wheelSpec(d, true, rim, wo), wheelR: wheelSpec(d, false, rim, wo), liveryAt: { doorX: X(1.27), doorY: 0.47, decalX: X(1.86) + 0.25, hoodX: X(0.3), hoodW: 0.8, roofX: X(1.55), sideY: 0.48 * h } });
+}

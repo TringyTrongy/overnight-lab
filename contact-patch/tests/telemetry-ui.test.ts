@@ -1,0 +1,30 @@
+import { describe, expect, it } from 'vitest';
+import type { CornerRow } from '../src/race/telemetry';
+import { byLoss, clampRange, findings, hull, isWhole, lossRate, MIN_SPAN, nearestSample, panBy, sameRoad, shortCorner, ticks, tracePath, zoomAt } from '../src/ui/telemetry/math';
+import { fmt } from '../src/ui/telemetry/graphs';
+const L = 4000;
+describe('range', () => {
+  it('zoom keeps the point under the pointer', () => { let r = { a: 0, b: L }; for (let i = 0; i < 6; i++) { const at = 1234, f0 = (at - r.a) / (r.b - r.a); r = zoomAt(r, at, 0.7, L); expect((at - r.a) / (r.b - r.a)).toBeCloseTo(f0, 6); } });
+  it('has limits both ways and stays on the lap', () => { let r = { a: 0, b: L }; for (let i = 0; i < 50; i++) r = zoomAt(r, 3990, 0.5, L); expect(r.b - r.a).toBeCloseTo(MIN_SPAN); expect(r.b).toBeLessThanOrEqual(L); for (let i = 0; i < 50; i++) r = zoomAt(r, 100, 2, L); expect(r).toEqual({ a: 0, b: L }); expect(isWhole(r, L)).toBe(true); });
+  it('pan stops at the ends', () => { expect(panBy({ a: 100, b: 600 }, -500, L)).toEqual({ a: 0, b: 500 }); expect(panBy({ a: 3000, b: 3500 }, 9999, L)).toEqual({ a: 3500, b: 4000 }); expect(clampRange({ a: -300, b: 100 }, L)).toEqual({ a: 0, b: 400 }); expect(clampRange({ a: 0, b: 30 }, 40)).toEqual({ a: 0, b: 40 }); });
+});
+describe('samples', () => {
+  it('nearest', () => { expect(nearestSample(12, 5, 100)).toBe(2); expect(nearestSample(12.6, 5, 100)).toBe(3); expect(nearestSample(-9, 5, 100)).toBe(0); expect(nearestSample(9999, 5, 100)).toBe(99); expect(nearestSample(3, 5, 0)).toBe(-1); });
+  it('ticks are round and inside', () => { expect(ticks(0, 260, 4)).toEqual([0, 100, 200]); expect(ticks(-0.32, 0.41, 4)).toEqual([-0.2, 0, 0.2, 0.4]); expect(ticks(5, 5, 4)).toEqual([5]); for (const t of ticks(-1.23, 7.7, 5)) { expect(t).toBeGreaterThanOrEqual(-1.23); expect(t).toBeLessThanOrEqual(7.7); } });
+  const rec = () => { const p: [number, number][] = []; return { p, moveTo(x: number, y: number) { p.push([x, y]); }, lineTo(x: number, y: number) { p.push([x, y]); } }; };
+  it('6000 samples on 900 pixels: few points, no spike lost, in order', () => { const n = 6000, a = new Float32Array(n).map((_, i) => Math.sin(i / 300)); a[3217] = 9; a[4100] = -7; const g = rec(), c = tracePath(g, a, n, 5, { a: 0, b: n * 5 }, 100, 900, v => v); expect(c).toBe(g.p.length); expect(c).toBeLessThan(900 * 3 + 5); const ys = g.p.map(q => q[1]); expect(Math.max(...ys)).toBe(9); expect(Math.min(...ys)).toBe(-7); for (let i = 1; i < g.p.length; i++) expect(g.p[i][0]).toBeGreaterThanOrEqual(g.p[i - 1][0]); expect(g.p[0][0]).toBeCloseTo(100, 0); });
+  it('zoomed in it draws every sample at its place, steps for gears', () => { const a = Float32Array.from({ length: 100 }, (_, i) => i), g = rec(); tracePath(g, a, 100, 5, { a: 50, b: 100 }, 0, 500, v => v); expect(g.p[0]).toEqual([0, 10]); expect(g.p[10]).toEqual([500, 20]); const s = rec(); tracePath(s, a, 100, 5, { a: 50, b: 60 }, 0, 100, v => v, true); expect(s.p).toEqual([[0, 10], [50, 10], [50, 11], [100, 11], [100, 12]]); });
+  it('loss rate finds where time goes', () => { const d = Float32Array.from({ length: 100 }, (_, i) => (i < 40 ? 0 : i < 60 ? (i - 40) * 0.01 : 0.2)), r = lossRate(d, 5, 3); expect(r[20]).toBe(0); expect(r[50]).toBeCloseTo(0.2, 3); expect(r[90]).toBeCloseTo(0, 5); });
+  it('hull', () => { const h = hull([0, 1, 1, 0, 0.5, 0.4], [0, 0, 1, 1, 0.5, 0.2], 6); expect(h.length).toBe(4); });
+  it('laps of another road are refused', () => { expect(sameRoad({ n: 800, ds: 5 }, 3997)).toBe(true); expect(sameRoad({ n: 780, ds: 5 }, 3997)).toBe(false); });
+  it('names and values', () => { expect(shortCorner('Turn 12')).toBe('12'); expect(shortCorner('Heron')).toBe('Heron'); expect(fmt({ id: 'speed', ch: 'speed' }, 50, false)).toBe('180 km/h'); expect(fmt({ id: 'speed', ch: 'speed' }, 50, true)).toBe('112 mph'); expect(fmt({ id: 'gLong', ch: 'gLong' }, -1.234, false)).toBe('−1.23 g'); expect(fmt({ id: 'gear', ch: 'gear' }, -1, false)).toBe('R'); expect(fmt({ id: 'throttle', ch: 'throttle' }, 0.5, false)).toBe('50%'); });
+});
+describe('findings', () => {
+  const row = (name: string, o: Partial<CornerRow> & { ref?: CornerRow['ref'] }): CornerRow => ({ name, dir: 1, s0: 500, apex: 540, s1: 580, entrySpeed: 50, minSpeed: 30, minAt: 540, exitSpeed: 45, brakeAt: 430, brakeBefore: 70, time: 5, delta: 0, deltaExit: 0, ref: { entrySpeed: 50, minSpeed: 30, exitSpeed: 45, brakeAt: 430 }, ...o });
+  const early = row('Turn 3', { brakeAt: 416, delta: 0.19, deltaExit: 0.02 }), exit = row('Turn 5', { exitSpeed: 43, delta: 0.02, deltaExit: 0.13 }), good = row('Turn 7', { brakeAt: 442, delta: -0.08 }), nothing = row('Turn 9', { delta: 0.004 });
+  it('says it plainly, worst first, one thing gained last', () => { const f = findings([nothing, exit, good, early], L); expect(f.map(q => q.text)).toEqual(['You brake 14 m earlier into Turn 3 and lose 0.21 s', 'You leave Turn 5 7 km/h slower and lose 0.15 s', 'You brake 12 m later into Turn 7 and gain 0.08 s']); });
+  it('speaks about another driver by name, in their units', () => { expect(findings([exit], L, { who: 'Hana', mph: true })[0].text).toBe('Hana leaves Turn 5 5 mph slower and loses 0.15 s'); }); // 101 against 96 mph, as the table prints them (4.5 before rounding)
+  it('speaks in feet to those who drive in miles', () => { expect(findings([early], L, { mph: true })[0].text).toContain('46 ft earlier'); });
+  it('handles braking across the line, missing brakes and no reference', () => { expect(findings([row('Turn 1', { brakeAt: L - 10, delta: 0.1, ref: { entrySpeed: 50, minSpeed: 30, exitSpeed: 45, brakeAt: 5 } })], L)[0].text).toContain('15 m earlier'); expect(findings([row('Kink', { delta: 0.1, ref: { entrySpeed: 50, minSpeed: 30, exitSpeed: 45, brakeAt: null } })], L)[0].text).toContain('the other lap does not'); expect(findings([row('Turn 1', { ref: null, delta: null, deltaExit: null })], L)).toEqual([]); });
+  it('sorts by loss without touching the input', () => { const a = [nothing, early, good]; expect(byLoss(a).map(r => r.name)).toEqual(['Turn 3', 'Turn 9', 'Turn 7']); expect(a[0].name).toBe('Turn 9'); });
+});
